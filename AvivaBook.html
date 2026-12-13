@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-lang="he" dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>אביבה · Aviva · HE / RO / HU / RU / EN / ES / ZH / AR / PT / FR</title><style>
+<html data-lang="he" dir="rtl" lang="he"><head><meta charset="utf-8"/><meta name="referrer" content="no-referrer"><meta content="width=device-width,initial-scale=1" name="viewport"/><title>אביבה · Aviva · HE / RO / HU / RU / EN / ES / ZH / AR / PT / FR</title><style>
 :root{--paper:#fffefa;--ink:#171411;--line:#ded7d0;--accent:#755443;--he-fs:17px;--ro-fs:16px;--lh:1.55}
 *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:#ece9e4;color:var(--ink);font-family:"Noto Serif Hebrew",Georgia,"Times New Roman",serif}
 .toolbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:.28rem;padding:.38rem .45rem;background:rgba(255,255,255,.985);border-bottom:1px solid #d5d0ca;font-family:Arial,sans-serif;direction:ltr}
@@ -142,6 +142,9 @@ html[data-lang="zh"] #coverMainTitle{font-family:"Songti SC","Noto Serif CJK SC"
  .new-edition .chapter-head h1{font-size:22px}
  .lang-ar .chapter-kicker,.lang-ar figcaption,.lang-zh .chapter-kicker,.lang-zh figcaption{font-size:11px}
 }
+
+#audioHelp{display:block;max-width:66ch;margin:5px auto 2px;padding:7px 10px;border-radius:6px;background:#fff1df;color:#5e3319;font:14px/1.45 Arial,sans-serif;white-space:normal;overflow-wrap:anywhere;text-align:start}
+#audioHelp[hidden]{display:none}
 </style></head><body>
 <div class="toolbar" id="toolbar"><div class="bar-controls">
 <button id="coverBtn" onclick="showCover()" title="כריכה">⌂</button>
@@ -151,7 +154,7 @@ html[data-lang="zh"] #coverMainTitle{font-family:"Songti SC","Noto Serif CJK SC"
 <select id="langBtn" aria-label="בחירת שפה" onchange="selectLanguage(this.value)"><option value="he" lang="he">HE · עברית</option><option value="ro" lang="ro">RO · Română</option><option value="hu" lang="hu">HU · Magyar</option><option value="ru" lang="ru">RU · Русский</option><option value="en" lang="en">EN · English</option><option value="es" lang="es">ES · Español</option><option value="zh" lang="zh">ZH · 简体中文</option><option value="ar" lang="ar">AR · العربية</option><option value="pt" lang="pt">PT · Português</option><option value="fr" lang="fr">FR · Français</option></select>
 <button id="menuBtn" onclick="toggleNavMenu()" aria-controls="navMenu" aria-expanded="false">☰</button>
 <span id="compactPage" aria-live="polite"><bdi id="compactNumber" dir="ltr">1 / 341</bdi><bdi id="compactChapter"></bdi></span>
-</div><div id="player" hidden>
+</div><div id="audioHelp" hidden role="alert"></div><div id="player" hidden>
 <button id="stopBtn" onclick="stopSpeech()">■</button><span id="now" dir="auto"></span><input id="seek" type="range" min="1" max="1" value="1" step="1" hidden><span id="timecode" dir="ltr" hidden></span>
 </div></div>
 <div class="nav-menu" id="navMenu"><div class="nav-row"><button id="menuCoverBtn" onclick="showCover()">⌂ כריכה</button><label><span id="pageLabel">עמוד</span> <input id="pageInput" max="341" min="1" onchange="goPage(this.value);closeNavMenu()" type="number" value="1"/> / 341</label></div><div class="nav-row"><select id="chapterSelect" onchange="goChapter(this.value);closeNavMenu()"><option value="">פרקים…</option><option value="1">1. הדרך למרגיטה</option><option value="2">2. ריח הרוקוט קרומפלי</option><option value="3">3. הריקוד שנשאר בלב</option><option value="4">4. לא אתחתן עם הג׳ינג׳י הזה</option><option value="5">5. קו גיר על הרצפה</option><option value="6">6. שלטים חדשים בעיר</option><option value="7">7. כד המים שעל אדן החלון</option><option value="8">8. סדנת הנעליים</option><option value="9">9. לילה של מלח ומים</option><option value="10">10. כיס עם קשרים</option><option value="11">11. הדלת הנסגרת</option><option value="12">12. נג׳וורד</option><option value="13">13. הבית שמתחת לבית</option><option value="14">14. שיעורים בשקט</option><option value="15">15. הכף, השעועית והשיר</option><option value="16">16. שמועות ממערב</option><option value="17">17. האור של אפריל</option><option value="18">18. הדרך חזרה</option><option value="19">19. מי שנשארה לבנות בית</option><option value="20">20. המחברת נפתחת בארץ ישראל</option><option value="21">21. חצי הכוס המלאה</option></select></div><div class="nav-row"><input id="search" onkeydown="if(event.key==='Enter')searchBook()" placeholder="חיפוש" type="search"/><button id="searchBtn" onclick="searchBook()">⌕</button></div><div class="nav-row" id="autoRow"><label id="autoLabel"><input type="checkbox" id="autoNext"><span id="autoText"></span></label></div><div class="nav-note" id="navNote">עברית נפתחת כברירת מחדל. איורי הפרקים תופסים בערך חצי מעמוד פתיחת הפרק.</div></div>
@@ -363,7 +366,12 @@ window.addEventListener('resize',positionMenu);
 // On-demand read-aloud. Prefer a matching device voice and fall back to online speech.
 let run=0,unit=0,engine='',audioState='idle',chunks=[],idx=0,utter=null,timer=0,selectedVoice=null;
 const hosts=['https://translate.google.com/translate_tts','https://translate.googleapis.com/translate_tts'];
+const playbackBlocked={"en":"The browser blocked playback. Allow sound for this site and press ▶ again.","he":"הדפדפן חסם את ההשמעה. אפשרו צליל באתר הזה ולחצו שוב על ▶.","ro":"Browserul a blocat redarea. Permiteți sunetul pe acest site și apăsați din nou ▶.","hu":"A böngésző letiltotta a lejátszást. Engedélyezze a hangot ezen a webhelyen, majd nyomja meg újra a ▶ gombot.","ru":"Браузер заблокировал воспроизведение. Разрешите звук на этом сайте и снова нажмите ▶.","es":"El navegador bloqueó la reproducción. Permite el sonido en este sitio y vuelve a pulsar ▶.","ar":"منع المتصفح تشغيل الصوت. اسمح بالصوت لهذا الموقع ثم اضغط على ▶ مرة أخرى.","pt":"O navegador bloqueou a reprodução. Permita o som neste site e pressione ▶ de novo.","fr":"Le navigateur a bloqué la lecture. Autorisez le son sur ce site et appuyez à nouveau sur ▶.","zh":"浏览器阻止了播放。请允许此网站播放声音，再按一次 ▶。"};
 function setAudio(state,message){
+ const hint=$('audioHelp');
+ hint.dir=root.dir;
+ hint.hidden=state!=='idle'||(message!==L.fail&&message!==playbackBlocked[lang]);
+ hint.textContent=hint.hidden?'':message;
  audioState=state;
  const playing=state==='speaking';
  $('playBtn').textContent=playing?'Ⅱ':'▶';label('playBtn',playing?L.pause:state==='paused'?L.resume:L.play);
@@ -416,9 +424,32 @@ function voice(){
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return null;
  const norm=x=>String(x).replace(/_/g,'-').toLowerCase().replace(/^iw\b/,'he').replace(/^cmn\b/,'zh');
  const rank=v=>100*Number(v.localService)+30*Number(norm(v.lang)===norm(L.locale))+10*Number(/enhanced|neural|natural|premium/i.test(v.name))+(lang==='zh'&&/cn|hans/.test(norm(v.lang))?15:0);
- try{return speechSynthesis.getVoices().filter(v=>norm(v.lang).split('-')[0]===lang&&!(lang==='zh'&&/yue|cantonese|粤语|粵語/i.test(v.lang+' '+v.name))).sort((a,b)=>rank(b)-rank(a))[0]||null}catch{return null}
+ try{return availableVoices().filter(v=>norm(v.lang).split('-')[0]===lang&&!(lang==='zh'&&/yue|cantonese|粤语|粵語/i.test(v.lang+' '+v.name))).sort((a,b)=>rank(b)-rank(a))[0]||null}catch{return null}
+}
+// Some browsers populate the voice list after the first getVoices call.
+function availableVoices(){
+ try{return window.speechSynthesis?.getVoices()||[]}catch{return []}
 }
 function sayStatus(){return L.reading+' · '+(idx+1)+'/'+chunks.length}
+function startWhenReady(id){
+ if(id!==run||audioState!=='speaking'||engine!=='pending')return;
+ clearTimeout(timer);
+ selectedVoice=voice();
+ if(selectedVoice)speakLocal(id);else playOnline(id,0);
+}
+function voicesReady(){
+ if(engine==='pending'&&audioState==='speaking'&&voice())startWhenReady(run)
+}
+try{window.speechSynthesis?.addEventListener('voiceschanged',voicesReady)}catch{}
+availableVoices();
+function playbackError(id,err,otherwise){
+ if(id!==run)return;
+ if(err?.name==='NotAllowedError'||err?.error==='not-allowed'){
+  console.warn('[Aviva] Browser denied playback',lang,engine);
+  return stopSpeech(playbackBlocked[lang]);
+ }
+ otherwise();
+}
 function speakLocal(id){
  if(id!==run||audioState==='paused')return;
  if(idx>=chunks.length)return finishVoice(id);
@@ -429,9 +460,9 @@ function speakLocal(id){
   const u=new SpeechSynthesisUtterance(chunks[idx]);utter=u;u.lang=(!['he','ro','hu'].includes(lang))?selectedVoice.lang.replace(/_/g,'-'):L.locale;u.voice=selectedVoice;u.rate=lang==='he'?.91:.96;
   u.onstart=()=>{if(valid()&&audioState==='speaking'){clearTimeout(timer);setAudio('speaking',sayStatus())}};
   u.onend=()=>{if(!valid())return;utter=null;clearTimeout(timer);idx++;speakLocal(id)};
-  u.onerror=fail;timer=setTimeout(fail,7500);
+  u.onerror=e=>{if(valid())playbackError(id,e,fail)};timer=setTimeout(fail,7500);
   speechSynthesis.speak(u);
- }catch{fail()}
+ }catch(err){if(valid())playbackError(id,err,fail)}
 }
 function playOnline(id,host){
  if(id!==run||audioState==='paused')return;
@@ -447,15 +478,18 @@ function playOnline(id,host){
 function loadAudio(id,src,failure,ended){
  clearMedia();const token=unit;engine='online';
  const valid=()=>id===run&&token===unit;
- const failed=()=>{if(valid()&&audioState==='speaking'){clearMedia();failure()}};
+ const failed=()=>{if(valid()&&audioState==='speaking'){
+  console.warn('[Aviva] Audio unavailable',new URL(src).hostname,'media code',media.error?.code||'timeout',lang);
+  clearMedia();failure()
+ }};
  media.onplaying=()=>{if(valid()&&audioState==='speaking'){clearTimeout(timer);setAudio('speaking',sayStatus())}};
  media.onwaiting=()=>{if(valid()&&audioState==='speaking'){clearTimeout(timer);timer=setTimeout(failed,10000)}};
  media.onended=()=>{if(valid()&&audioState==='speaking'){clearMedia();ended()}};
  media.onerror=failed;
  try{
   timer=setTimeout(failed,9000);media.src=src;media.load();
-  const pr=media.play();if(pr)pr.catch(failed);
- }catch{failed()}
+  const pr=media.play();if(pr)pr.catch(err=>{if(valid())playbackError(id,err,failed)});
+ }catch(err){if(valid())playbackError(id,err,failed)}
 }
 
 function readHere(){
@@ -467,7 +501,12 @@ function startVoice(){
  chunks=splitSpeech(visiblePageText());idx=0;
  if(!chunks.length)return stopSpeech(L.fail);
  selectedVoice=voice();setAudio('speaking',L.load);
- if(selectedVoice)speakLocal(run);else playOnline(run,0);
+ if(selectedVoice)return speakLocal(run);
+ if(window.speechSynthesis&&window.SpeechSynthesisUtterance&&!availableVoices().length){
+  const id=run;
+  engine='pending';timer=setTimeout(()=>startWhenReady(id),900);
+  voicesReady();
+ }else playOnline(run,0);
 }
 $('seek').addEventListener('change',()=>{
  if(audioState==='idle'||!chunks.length)return;
@@ -487,6 +526,7 @@ function toggleVoice(){
  }
  const id=run;
  setAudio('speaking',sayStatus());
+ if(engine==='pending'){startWhenReady(id);return}
  if(engine==='queued')return readHere();
  if(engine==='device'){
   if(!utter)return speakLocal(id);
@@ -494,7 +534,7 @@ function toggleVoice(){
  }else{
   const token=unit;
   const failed=()=>{if(id===run&&unit===token&&audioState==='speaking')playOnline(id,0)};
-  try{const pr=media.play();if(pr)pr.catch(failed)}catch{failed()}
+  try{const pr=media.play();if(pr)pr.catch(err=>{if(token===unit)playbackError(id,err,failed)})}catch(err){if(token===unit)playbackError(id,err,failed)}
  }
 }
 window.addEventListener('pagehide',()=>stopSpeech());
