@@ -202,9 +202,10 @@ function seal(s){
  s.event('seal',{points,extra});
  if(s.percent>=GOAL){s.mode='won';s.bonus=s.lives*100+s.level*250;s.score+=s.bonus;s.event('won')}
 }
-// Запас вокруг центра включает нос, хвост и весь поворот модели.
-// Карта сумм суши проверяет весь квадрат за четыре обращения к массиву.
-const CROC_R=1.92,PACE=.92,STRIDE=W+1;
+// Правила движения и столкновений не зависят от размера 3D-моделей.
+const CROC_R=.85,WOLF_R=.92,PACE=.92,STRIDE=W+1;
+const CROC_SCALE=.8,WOLF_SCALE=.85;
+// Карта сумм суши проверяет всю площадь за четыре обращения к массиву.
 function updateShore(s){
  const sums=s.shore||(s.shore=new Uint16Array((W+1)*(H+1)));
  for(let z=0;z<H;z++){
@@ -222,7 +223,7 @@ function fits(s,x,z,r){
  return t[hi+b]-t[lo+b]===t[hi+a]-t[lo+a]
 }
 // После замыкания линия становится берегом. Учитываем только тот же
-// водоём, включая карманы шириной от одной до трёх клеток.
+// водоём. Только в отрезанном кармане шириной в клетку уменьшаем модель.
 function fitAfterCut(s,e){
  if(fits(s,e.x,e.z,CROC_R)){e.r=CROC_R;return}
  const q=new Uint16Array(N),seen=new Uint8Array(N);
@@ -234,7 +235,7 @@ function fitAfterCut(s,e){
  for(let i=0;i<n;i++){
   let j=q[i];addCell(j-1);addCell(j+1);addCell(j-W);addCell(j+W)
  }
- for(let r of [CROC_R,1.39,.88,.38]){
+ for(let r of [CROC_R,.38]){
   let dist=Infinity,bx,bz;
   for(let k=0;k<n;k++){
    let i=q[k],x=i%W,z=floor(i/W);
@@ -280,9 +281,29 @@ function populate(s,rng,aspect){
   for(let p of spots)p.space=min(p.space,(p.x-x)**2+(p.z-z)**2)
  }
  if(s.level===1)s.crocs[0].angle=-2.2;
- const pack=[[19-clamp(aspect*1.924,1.82,3.45),24.35,1,1],[31,1,-1,1],[1,8,1,-1],[W-2,17,-1,1],[6,1,-1,-1]];
- const wolves=s.level===1?1:min(pack.length,2+floor((s.level-1)/3));
- for(let j=0;j<wolves;j++)spawn(s.wolves,...pack[j],0)
+ spawn(s.wolves,19-clamp(aspect*1.924,1.82,3.45),24.56,1,1,WOLF_R);
+ if(s.level>=8)spawn(s.wolves,31,1,-1,1,WOLF_R)
+}
+function wolfFits(x,z){
+ const a=WOLF_R-.5,b=B-.5;
+ return x>=a&&x<=W-1-a&&z>=a&&z<=H-1-a&&
+  (x<=b-WOLF_R||x>=W-B-.5+WOLF_R||z<=b-WOLF_R||z>=H-B-.5+WOLF_R)
+}
+// Перед входом в узкий участок направляем крокодила
+// к середине прохода. Меняется только знак скорости, обе оси остаются активны.
+function enterChannel(f,i,stride,back,pos,velocity,r,step){
+ if(f[i]===LAND)return velocity;
+ const left=f[i-stride]===LAND,right=f[i+stride]===LAND;
+ if(left===right)return velocity;
+ const inward=left?1:-1;
+ if(f[i+back-inward*stride]===LAND)return velocity;
+ if(f[i+2*inward*stride]!==LAND){
+  let far=i+3*inward*stride;
+  while(f[far]===LAKE||f[far]===LINE)far+=inward*stride;
+  return f[far+back]===LAND?velocity:inward
+ }
+ const offset=round(pos)+(left?.5:-.5)-pos;
+ return abs(offset)>1-r-step?(offset<0?-1:1):velocity
 }
 function moveEnemy(s,e,land,dt){
  // Скорость задана вдоль диагонали, а не отдельно по каждой оси.
@@ -291,7 +312,13 @@ function moveEnemy(s,e,land,dt){
   let r=min(CROC_R,e.r+step*.68);
   if(fits(s,e.x,e.z,r+.055))e.r=r
  }
- const can=(x,z)=>land?outer(round(x),round(z)):fits(s,x,z,e.r);
+ if(!land&&e.r>.5){
+  const frontX=round(e.x+e.vx*e.r)+e.vx,frontZ=round(e.z+e.vz*e.r)+e.vz;
+  const vz=enterChannel(s.field,index(frontX,round(e.z)),W,-e.vx,e.z,e.vz,e.r,step);
+  e.vx=enterChannel(s.field,index(round(e.x),frontZ),1,-W*e.vz,e.x,e.vx,e.r,step);
+  e.vz=vz;
+ }
+ const can=land?wolfFits:(x,z)=>fits(s,x,z,e.r);
  if(!can(e.x+step*e.vx,e.z))e.vx=-e.vx;
  if(!can(e.x,e.z+step*e.vz))e.vz=-e.vz;
  if(!can(e.x+step*e.vx,e.z+step*e.vz)){
@@ -305,14 +332,14 @@ function moveEnemy(s,e,land,dt){
 }
 function hazards(s){
  const p=s.p;
- if(!p.shield&&s.wolves.some(e=>near(p,e,.89)))return damage(s,'Волк настиг тебя');
+ if(!p.shield&&s.wolves.some(e=>near(p,e,.79)))return damage(s,'Волк настиг тебя');
  if(!s.trail.length)return;
  for(let e of s.crocs){
-  if(near(p,e,.37+.67*e.r/CROC_R))return damage(s,'Крокодил поймал тебя');
+  if(near(p,e,.37+.49*e.r/CROC_R))return damage(s,'Крокодил поймал тебя');
   if(s.field[index(round(e.x),round(e.z))]===LINE)return damage(s,'Крокодил задел след');
   for(let n of s.trail){
    let dx=e.x-n%W,dz=e.z-floor(n/W);
-   if(dx*dx+dz*dz<(.235+.435*e.r/CROC_R)**2)return damage(s,'Крокодил задел след');
+   if(dx*dx+dz*dz<(.235+.305*e.r/CROC_R)**2)return damage(s,'Крокодил задел след');
   }
  }
 }
@@ -968,11 +995,42 @@ function view(s,ratio,fp,ready=false){
  let dx=sin(yaw),dz=-cos(yaw);
  return {eye:[p.x-dist*dx+shake,height+shake,p.z-dist*dz],axisX:[cos(yaw),0,sin(yaw)],axisY:[dx*sin(pitch),cos(pitch),dz*sin(pitch)],forward:[dx*cos(pitch),-sin(pitch),dz*cos(pitch)],zoom:[zoom/ratio,zoom]};
 }
+// Только отрисовка. Сохраняем просвет воды у носа, хвоста, тени и волн.
+// При полном повороте радиус модели с анимацией меньше 1.66 до масштабирования.
+function crocPose(s,c,icon=false){
+ const x=c.x,z=c.z,k=CROC_SCALE*c.r/CROC_R,pad=k*.15,R=1.66*k+pad;
+ if(fits(s,x,z,R))return [1,0,0,0,1,0,0,0,1,x,0,z];
+ let west=R,east=R,north=R,south=R;
+ // Ближайшие видимые участки берега. На выпуклом углу ограничения
+ // переходят с одной оси на другую плавно, без скачка модели.
+ const x0=floor(x-R+.5),x1=floor(x+R+.5),z0=floor(z-R+.5),z1=floor(z+R+.5);
+ for(let j=z0;j<=z1;j++)for(let i=x0;i<=x1;i++){
+  const n=index(i,j);
+  if(s.field[n]!==LAND)continue;
+  const dx=abs(x-i)-.5,dz=abs(z-j)-.5;
+  if(dx>0&&s.field[n+(i<x?1:-1)]===LAND)continue;
+  if(dz>0&&s.field[n+(j<z?W:-W)]===LAND)continue;
+  const d=max(dx,dz),t=min(1,abs(dx-dz)/(.78*k)),soft=mix(d,R,t*(2-t));
+  const lx=dx>=dz?d:soft,lz=dz>=dx?d:soft;
+  if(i<x)west=min(west,lx);else east=min(east,lx);
+  if(j<z)north=min(north,lz);else south=min(south,lz)
+ }
+ // Отводим силуэт в сторону воды не более чем на четверть клетки.
+ // В узком месте уменьшаем только ту проекцию, которой не хватает места.
+ const ox=(east-west)*.36,oz=(south-north)*.36;
+ const ca=abs(cos(c.angle)),sa=abs(sin(c.angle));
+ const hx=icon?1.51:min(1.66,.94*ca+1.65*sa),
+       hz=icon?1.51:min(1.66,.94*sa+1.65*ca);
+ const sx=min(1,(min(west+ox,east-ox)-pad)/(k*hx)),
+       sz=min(1,(min(north+oz,south-oz)-pad)/(k*hz));
+ return [sx,0,0,0,1,0,0,0,sz,x+ox,0,z+oz]
+}
+
 function actorFrame(a,body,blobs,s,t,fp,ready,fx){
  const p=s.p,run=p.travel>=0&&!s.hit&&!s.waiting;
  body.clear();blobs.data.length=0;
- function blob(x,z,wx,wz,angle,alpha=.54){
-  let m=frame(ID,x,.047,z,angle),p=at(m,-wx,0,-wz),q=at(m,wx,0,-wz),u=at(m,wx,0,wz),v=at(m,-wx,0,wz),
+ function blob(x,z,wx,wz,angle,alpha=.54,base=ID){
+  let m=frame(base,x,.047,z,angle),p=at(m,-wx,0,-wz),q=at(m,wx,0,-wz),u=at(m,wx,0,wz),v=at(m,-wx,0,wz),
   A=[-1,-1,alpha],B=[1,-1,alpha],C=[1,1,alpha],D=[-1,1,alpha];
   blobs.tri(p,q,u,A,B,C);blobs.tri(p,u,v,A,C,D)
  }
@@ -1006,20 +1064,22 @@ function actorFrame(a,body,blobs,s,t,fp,ready,fx){
   m.ring(p.x,.128,p.z,.482,.062,0xffd814,white,16,4);body.put(m.finish());
  }
  for(let w of s.wolves){
-  let v=s.waiting||ready?t*.89:w.phase,sw=sin(v)*(s.waiting||ready?.04:.56),m=frame(ID,w.x,.065+abs(sw)*.086,w.z,w.angle,0,0,1.025);
+  let v=s.waiting||ready?t*.89:w.phase,sw=sin(v)*(s.waiting||ready?.04:.56),m=frame(ID,w.x,.043+abs(sw)*.071,w.z,w.angle,0,0,WOLF_SCALE);
   body.put(a.wbody,m);body.put(a.whead,frame(m,0,1.026,-.651,.066*sin(t*3),.031+.039*sin(v*2)));
   body.put(a.wtail,frame(m,0,.687,.58,sin(v*1.49)*.31,-.18+cos(v)*.134));
   for(let i of [-1,1])for(let j of [-1,1])body.put(a.wleg,frame(m,i*.208,.643,j*.425,0,j*i*sw));
-  blob(w.x,w.z,.709,1.31,w.angle,.69);
+  blob(w.x,w.z,.598,1.115,w.angle,.69);
  }
  for(let c of s.crocs){
-  let size=c.r/CROC_R,v=c.phase+t*.9,m=frame(ID,c.x,.056+.029*size*sin(v*2.49),c.z,c.angle,0,.039*sin(v),1.08*size);
+  const pose=crocPose(s,c),scale=CROC_SCALE*c.r/CROC_R,v=c.phase+t*.9;
+  const m=frame(pose,0,.05+.029*scale*sin(v*2.49),0,c.angle,0,.039*sin(v),scale);
   body.put(a.cbody,m);
   body.put(a.chead,frame(m,0,.013,-.4,.048*sin(v),.024*sin(v*1.46)));
   body.put(a.ctail,frame(m,0,.024,.576,-.461*sin(v)));
-  blob(c.x,c.z,.917*size,1.83*size,c.angle,.71);
+  blob(0,0,.75*scale,1.46*scale,c.angle,.71,pose);
   let rip=new Batch;
-  rip.local(c.x,.058,c.z,c.angle,0,0,size,()=>{
+  rip.m=pose;
+  rip.local(0,.058,0,c.angle,0,0,scale,()=>{
    for(let j of [-1,1])for(let i=0;i<14;i++){
     const pos=(k,d)=>[j*(.617+.077*sin(k*.447+v)+d+.134*cos(k*.276-2.1)),0,k*.16-1.19];
     let w=.039*sin((i+1)*PI/15)*(.58+.33*cos(v+i*.8));
@@ -1319,13 +1379,14 @@ function interfaceLayer(g,s,u){
   const X=o=>x+k*(o.x+.5),Y=o=>y+k*(o.z+.5);
   for(let a of s.stars)star(X(a),Y(a),max(3.1,.89*k));
   for(let a of s.crocs){
-   g.save();g.translate(X(a),Y(a));g.rotate(a.angle);
-   let r=min(1.116*k,a.r*k/1.54);g.scale(r,r);
-   poly([-.8,.39,-.82,-.59,-.47,-1.27,.47,-1.27,.82,-.59,.8,.39,.23,.74,-.195,1.33,-.26,.67],'#7ff737',ink,.263);
-   circ(-.4,-.29,.149,ink);circ(.4,-.29,.149,ink);g.restore();
+   const pose=crocPose(s,a,true),r=k*1.51*CROC_SCALE*a.r/CROC_R;
+   g.save();g.translate(x+k*(pose[9]+.5),y+k*(pose[11]+.5));
+   g.scale(r*pose[0],r*pose[8]);g.rotate(a.angle);
+   poly([-.69,.14,-.69,-.44,-.4,-.75,.4,-.75,.69,-.44,.69,.14,.26,.46,-.13,.86,-.25,.44],'#7ff737',ink,.208);
+   circ(-.32,-.28,.139,ink);circ(.32,-.28,.139,ink);g.restore();
   }
   for(let a of s.wolves){
-   g.save();g.translate(X(a),Y(a));let r=max(4.3,k*1.173);g.scale(r,r);
+   g.save();g.translate(X(a),Y(a));let r=k*1.056;g.scale(r,r);
    poly([0,1.07,-1,.145,-.87,-1.11,-.31,-.75,.31,-.75,.87,-1.11,1,.145],'#ff4852',ink,.238);
    circ(-.377,-.123,.15,ink);circ(.377,-.123,.15,ink);g.restore()
   }
@@ -1344,22 +1405,31 @@ function interfaceLayer(g,s,u){
  }
  if(ready||play||finished){
   const mapWidth=1.5*min(port?w*.344:w*.291,port?196:245,h*(small?.318:.289)),
-    yTop=ym+edge+4,xL=lft+edge,xR=rgt-edge,
+    yTop=ym+edge+4,xL=lft+edge,mapX=rgt-edge-4-mapWidth,mapCenter=mapX+mapWidth/2,
     r=port?clamp(w*.049,18,26):clamp(h*.036,18,28),step=max(r*2+9,45);
   if(finished){g.fillStyle='rgba(2,22,46,.55)';g.fillRect(0,0,w,h)}
-  const my=mini(cx-mapWidth/2,yTop,mapWidth);
-  const leftW=min(cx-mapWidth*.5-xL-11,243,port?178:h*.406),
+  const my=mini(mapX,yTop,mapWidth),
+    leftSpace=mapX-xL-14,leftW=min(leftSpace,243,port?178:h*.406),
     sx=xL+leftW/2,smallHud=leftW<89;
-  function toolbar(items){
-   let free=xR-cx-mapWidth/2-9,n=max(1,min(items.length,floor((free+5)/step)));
-   items.forEach(([name,label,ico],i)=>disc(name,xR-r-(i%n)*step,yTop+r+floor(i/n)*step,r,label,ico))
+  // В альбомном режиме кнопки идут слева от карты, на узких экранах — под счётом.
+  function toolbar(items,width,bottom){
+   const hit=max(42,2*r+3),limit=mapX-(port&&w<=340?8:12),start=lft+3,room=limit-start;
+   if(!port&&limit-xL-width-12>=step*(items.length-1)+hit){
+    items.forEach(([name,label,ico],i)=>disc(name,limit-hit/2-i*step,yTop+r,r,label,ico));
+    return
+   }
+   const cols=max(1,min(items.length,floor((room+1)/(hit+1)))),
+     gap=cols>1?min(step,(room-hit)/(cols-1)):step,span=(cols-1)*gap+hit,
+     x=clamp(xL+(width-span)/2,start,limit-span)+hit/2;
+   items.forEach(([name,label,ico],i)=>disc(name,x+(i%cols)*gap,bottom+10+hit/2+floor(i/cols)*step,r,label,ico))
   }
   const volume=['sound',sound?'Выключить звук':'Включить звук',sound?'sound':'mute'],
    expand=['full',u.full?'Выйти из полноэкранного режима':'На весь экран',u.full?'exit':'full'];
+  const brandWidth=min(leftSpace,port?w*.4:w*.269,small?h*.45:h*.36,302);
+  if(ready||finished)logo(xL+brandWidth*.489,yTop+brandWidth*.195,brandWidth);
   if(ready){
-   let bw=min(cx-mapWidth/2-xL-11,port?w*.273:w*.269,small?h*.45:h*.36,302);
-   logo(xL+bw*.489,yTop+bw*.195,bw);
-   toolbar([volume,['help','Как играть'],...(u.fullAvailable?[expand]:[])]);
+   let bw=brandWidth;
+   toolbar([volume,['help','Как играть'],...(u.fullAvailable?[expand]:[])],bw,yTop+bw*(record>0?.54:.42)+(record>0?16:0));
    let size=min(w*.172,h*.097,77),by=footer-h*(port?.158:.118),bw2=min(w*.708,size*4.25);
    button('start','ИГРАТЬ',cx,by,bw2,size,true,'play');
    let ty=min(footer-11,by+size*.5+max(21,size*.447));
@@ -1370,9 +1440,7 @@ function interfaceLayer(g,s,u){
    }
   }else{
    const S=min(1.22,leftW/174,h/545),panelH=smallHud?69:clamp(84*S,57,103);
-   const sideBar=!finished&&!port&&h<580;
-   let py=sideBar?yTop+panelH+4:my+9,pw=sideBar?leftW:mapWidth+5,
-     ph=clamp(pw*.135,19,27),px=sideBar?sx:cx;
+   let py=my+10,pw=mapWidth+5,ph=clamp(pw*.135,19,27),px=mapCenter;
    rr(px-pw*.5,py,pw,ph,ph*.417,ink,'#eafcffff',1.64);
    if(s.percent>0)rr(px-pw*.5+3,py+3,max(3,(pw-6)*min(1,s.percent/GOAL)),ph-6,6,grad(py,ph,'#08dcc6','#078c94'));
    const label=finished?'ЗАХВАЧЕНО  '+s.percent+'%':'СУША  '+s.percent+'% / 75%';
@@ -1390,7 +1458,7 @@ function interfaceLayer(g,s,u){
    text(digits,sx+(hideStar?0:leftW*.071),yTop+panelH*.49,min(size*1.31,leftW*(hideStar?.92:.66)/(digits.length*.685)),milk,.051);
    let hy=yTop+panelH*.783;
    for(let i=0;i<5;i++)heart(sx+(i-2)*leftW*.164,hy,min(size*.716,leftW*.078),s.lives>i);
-   toolbar([['pause','Пауза'],volume,['camera',fp?'Вид со спины':'Вид от первого лица'],...(u.fullAvailable&&!port&&w>670?[expand]:[])]);
+   toolbar([['pause','Пауза'],volume,['camera',fp?'Вид со спины':'Вид от первого лица'],...(u.fullAvailable&&!port&&w>670?[expand]:[])],leftW,yTop+panelH);
    drawPad();
    if(s.waiting){
     let str=fp?'Вперёд или поворот':u.touch?'Свайп или касание стрелки':'Стрелки или WASD';
