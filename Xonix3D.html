@@ -275,6 +275,7 @@ function seal(s){
  s.score+=points;s.power=min(1,s.power+added/s.water*1.7);s.version++;
  s.trail=[];stopPlayer(s.p);
  updateShore(s);for(let c of s.crocs)fitAfterCut(s,c);
+ for(let w of s.wolves)turnToLand(s,w);
  s.event('seal',{points,extra});
  if(s.percent>=GOAL){s.mode='won';s.bonus=s.lives*100+s.level*250;s.score+=s.bonus;s.event('won')}
 }
@@ -283,6 +284,7 @@ const CROC_R=.85,WOLF_R=.92,PACE=.92,STRIDE=W+1;
 const CROC_SCALE=.8,WOLF_SCALE=.85;
 // Карта сумм суши проверяет всю площадь за четыре обращения к массиву.
 function updateShore(s){
+ markBridges(s);
  const sums=s.shore||(s.shore=new Uint16Array((W+1)*(H+1)));
  for(let z=0;z<H;z++){
   let row=0;
@@ -292,11 +294,12 @@ function updateShore(s){
   }
  }
 }
-function fits(s,x,z,r){
+function fits(s,x,z,r,land=false){
  const a=floor(x-r+.5),b=floor(x+r+.5)+1,c=floor(z-r+.5),d=floor(z+r+.5)+1;
  if(a<0||c<0||b>W||d>H)return false;
  const t=s.shore,lo=c*STRIDE,hi=d*STRIDE;
- return t[hi+b]-t[lo+b]===t[hi+a]-t[lo+a]
+ const count=t[hi+b]-t[lo+b]-t[hi+a]+t[lo+a];
+ return count===(land?(b-a)*(d-c):0)
 }
 // После замыкания линия становится берегом. Учитываем только тот же
 // водоём. Только в отрезанном кармане шириной в клетку уменьшаем модель.
@@ -360,10 +363,108 @@ function populate(s,rng,aspect){
  spawn(s.wolves,19-clamp(aspect*1.924,1.82,3.45),24.56,1,1,WOLF_R);
  if(s.level>=8)spawn(s.wolves,31,1,-1,1,WOLF_R)
 }
-function wolfFits(x,z){
- const a=WOLF_R-.5,b=B-.5;
- return x>=a&&x<=W-1-a&&z>=a&&z<=H-1-a&&
-  (x<=b-WOLF_R||x>=W-B-.5+WOLF_R||z<=b-WOLF_R||z>=H-B-.5+WOLF_R)
+// Каждый замкнутый участок становится частью общей суши. Если на нём
+// есть мост шириной в одну клетку, помечаем ось моста и его входы.
+function markBridges(s){
+ const f=s.field,lanes=s.bridges||(s.bridges=new Uint8Array(N));
+ lanes.fill(0);
+ for(let z=B;z<H-B;z++)for(let x=B;x<W-B;x++){
+  const i=index(x,z);
+  if(f[i]!==LAND)continue;
+  const west=f[i-1]===LAND,east=f[i+1]===LAND,north=f[i-W]===LAND,south=f[i+W]===LAND;
+  if((west&&((north&&f[i-W-1]===LAND)||(south&&f[i+W-1]===LAND)))||
+     (east&&((north&&f[i-W+1]===LAND)||(south&&f[i+W+1]===LAND))))continue;
+  lanes[i]=3;
+  if(west)lanes[i-1]|=1;if(east)lanes[i+1]|=1;
+  if(north)lanes[i-W]|=2;if(south)lanes[i+W]|=2;
+ }
+}
+function wolfFits(s,x,z){
+ if(fits(s,x,z,WOLF_R,true))return true;
+ const a=round(x),b=round(z);
+ if(!inside(a,b))return false;
+ const lane=s.bridges[index(a,b)];
+ // На узком мосту лапы идут по оси. Радиус встречи с игроком прежний.
+ if(!(lane&1&&abs(z-b)<.11||lane&2&&abs(x-a)<.11))return false;
+ return fits(s,x,z,.39,true)
+}
+// В момент захвата волк меняет курс к ближайшей новой суше.
+// Дальше он снова патрулирует по диагонали, не преследуя игрока.
+function turnToLand(s,w){
+ // При расширении узкого моста центр прохода может сдвинуться
+ // на полклетки. Выбираем ближайшую допустимую опору на той же суше.
+ if(!wolfFits(s,w.x,w.z)){
+  let best=Infinity,px=w.x,pz=w.z;
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){
+   const x=(round(2*w.x)+i)*.5,z=(round(2*w.z)+j)*.5,d=(x-w.x)**2+(z-w.z)**2;
+   if(d<best&&wolfFits(s,x,z)){best=d;px=x;pz=z}
+  }
+  w.x=px;w.z=pz
+ }
+ w.axis=0;w.seek=true;
+ let best=Infinity,dx=0,dz=0;
+ for(let i=0;i<N;i++)if(s.freshTiles[i]){
+  const a=i%W-w.x,b=floor(i/W)-w.z,d=a*a+b*b;
+  if(d<best){best=d;dx=a;dz=b}
+ }
+ if(abs(dx)>.1)w.vx=dx>0?1:-1;
+ if(abs(dz)>.1)w.vz=dz>0?1:-1;
+}
+// Выравниваем курс перед проходом в одну или две клетки, не меняя скорость.
+function dryGate(s,x,z,axis,pos,velocity,step){
+ if(!inside(x,z)||outer(x,z))return velocity;
+ const i=index(x,z),f=s.field;
+ if(f[i]!==LAND)return velocity;
+ const a=f[i-axis]===LAND,b=f[i+axis]===LAND;
+ let target=round(pos);
+ if(a&&b)return velocity;
+ if(a||b){
+  const side=a?-1:1;
+  if(f[i+2*side*axis]===LAND)return side;
+  target+=.5*side
+ }
+ return abs(target-pos)>step?Math.sign(target-pos):velocity
+}
+
+// На изгибе узкого моста выбираем свободное продолжение пути.
+function steerWolf(s,e,step){
+ const x=e.x,z=e.z,range=.60;
+ // Не пропускаем вход, если волк в этот момент движется к внешнему краю.
+ if(e.seek){
+  const a=round(x),b=round(z);
+  if(!outer(a,b))e.seek=false;
+  else if(a>=B&&a<W-B){
+   const row=b<B?B:H-B-1;
+   if(s.freshTiles[index(a,row)]){
+    e.vz=b<B?1:-1;e.vx=dryGate(s,a,row,1,x,e.vx,step);return
+   }
+  }else if(b>=B&&b<H-B){
+   const col=a<B?B:W-B-1;
+   if(s.freshTiles[index(col,b)]){
+    e.vx=a<B?1:-1;e.vz=dryGate(s,col,b,W,z,e.vz,step);return
+   }
+  }
+ }
+ const left=wolfFits(s,x-range,z),right=wolfFits(s,x+range,z),
+       up=wolfFits(s,x,z-range),down=wolfFits(s,x,z+range);
+ const across=left||right,along=up||down;
+ if(e.axis===1&&across&&(e.vx>0?right:left)&&!(up&&down))return;
+ if(e.axis===2&&along&&(e.vz>0?down:up)&&!(left&&right))return;
+ if(across&&(!along||e.axis===2&&!(e.vz>0?down:up))){
+  if(e.axis===2&&left!==right)e.vx=right?1:-1;
+  e.axis=1;
+  return
+ }
+ if(along&&(!across||e.axis===1&&!(e.vx>0?right:left))){
+  if(e.axis===1&&up!==down)e.vz=down?1:-1;
+  e.axis=2;
+  return
+ }
+ e.axis=0;
+ const fx=round(x+e.vx*WOLF_R)+e.vx,fz=round(z+e.vz*WOLF_R)+e.vz;
+ const vz=dryGate(s,fx,round(z),W,z,e.vz,step);
+ e.vx=dryGate(s,round(x),fz,1,x,e.vx,step);
+ e.vz=vz
 }
 // Перед входом в узкий участок направляем крокодила
 // к середине прохода. Меняется только знак скорости, обе оси остаются активны.
@@ -388,13 +489,14 @@ function moveEnemy(s,e,land,dt){
   let r=min(CROC_R,e.r+step*.68);
   if(fits(s,e.x,e.z,r+.055))e.r=r
  }
+ if(land&&s.captured)steerWolf(s,e,step);
  if(!land&&e.r>.5){
   const frontX=round(e.x+e.vx*e.r)+e.vx,frontZ=round(e.z+e.vz*e.r)+e.vz;
   const vz=enterChannel(s.field,index(frontX,round(e.z)),W,-e.vx,e.z,e.vz,e.r,step);
   e.vx=enterChannel(s.field,index(round(e.x),frontZ),1,-W*e.vz,e.x,e.vx,e.r,step);
   e.vz=vz;
  }
- const can=land?wolfFits:(x,z)=>fits(s,x,z,e.r);
+ const can=land?(x,z)=>wolfFits(s,x,z):(x,z)=>fits(s,x,z,e.r);
  if(!can(e.x+step*e.vx,e.z))e.vx=-e.vx;
  if(!can(e.x,e.z+step*e.vz))e.vz=-e.vz;
  if(!can(e.x+step*e.vx,e.z+step*e.vz)){
