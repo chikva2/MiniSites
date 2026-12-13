@@ -842,6 +842,134 @@ body[data-view=clinic]{--ink:#133f61}
 }
 @media(max-width:365px){.tone8 .rolebar span svg{display:none}#dialog .talkRow .talkTab svg{width:1em;height:1em}}
 
+.trainerStrip{font-size:15px;line-height:1.23;color:#086453;display:flex;align-items:center;justify-content:flex-start;gap:7px;margin:4px 0 12px}
+.trainerStrip svg{width:1.4em;height:1.4em}
+#dialog .trainerStrip{justify-content:center}
+#caseDock[data-stage=lab] #casePad .eyebrow{color:#0b736a;margin:0 0 9px;font-size:15px}
+#caseDock[data-stage=lab] #casePad .eyebrow bdi{color:#104e70;background:#ffec9a;border-radius:24px;padding:4px 11px}
+#caseDock[data-stage=lab] #casePad .labGoal{background:#e1f7ef;color:#08614f;padding:10px 13px;line-height:1.33;margin:10px 0 15px;border-radius:13px}
+#caseDock[data-stage=lab] #casePad h3{font-size:18px}
+.labChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#casePad .labChoices .choice{display:flex;flex-direction:column;justify-content:start;padding:8px 4px;text-align:center;gap:5px;line-height:1.22;font-size:16px;overflow-wrap:anywhere}
+#casePad .labChoices .thumb{width:96%;height:clamp(57px,8.8vmin,85px)}
+#casePad .labChoices .choice:nth-child(1){background:#e0fcf3;border-color:#9be3d2;box-shadow:0 3px #5dc9ba}
+#casePad .labChoices .choice:nth-child(3){background:#f4ebff;border-color:#dcc5fa;box-shadow:0 3px #bc9ae4}
+#casePad .choice.tryAgain{background:#fff4e5;border-color:#eeab50}
+#caseDock[data-stage=lab] #trailNav button{white-space:normal;line-height:1.08;min-width:0;padding-inline:.53em}
+#caseDock[data-stage=lab] #trailNav #labPark{background:#007c67}
+#caseDock[data-stage=lab] #trailNav #labDemo{background:#6540a4}
+#caseDock[data-stage=lab] .backText{margin:4px;white-space:normal}
+#stagePins .pickPin{z-index:1}
+#dialog .demoKid{display:flex;align-items:center;text-align:start;gap:13px;background:#e5f9fb;border-radius:18px;padding:10px 13px;margin:9px 0}
+.demoKid .portrait{width:63px}
+.demoKid small{display:block;color:#006553;margin-top:5px;font-size:15px}
+.demoKid strong{font-size:19px}
+#dialog .demoThread{--hue:#065a6a;--wash:#ddf7ee}
+#dialog #pauseClinic,#dialog #labFamily,.dialog .soft{white-space:normal;overflow-wrap:anywhere}
+#dialog .meetContext{font-size:16px;text-align:start;margin-bottom:5px;line-height:1.4}
+#dialog .meetScene{font-size:18px;line-height:1.32;text-align:start;margin:16px 0 9px}
+#dialog .phraseOpen{margin:8px 0;background:#e8f3fe;font-size:16px}
+.phraseOpen span{flex:1}.phraseOpen bdi{font-size:14px;min-width:max-content}
+.parkPreview canvas{width:190px;max-height:18vh;object-fit:contain}
+#parkActions{position:absolute;display:flex;align-items:center;gap:10px;justify-content:center;bottom:calc(var(--low) + 60px);left:50%;transform:translateX(-50%);width:min(560px,97vw)}
+#parkActions button{flex:1;max-width:max-content;min-height:45px;white-space:normal;line-height:1.15;font-size:16px}
+#parkActions #parkSession{background:#00745d}
+#parkActions #parkOutreach{background:#693dac}
+#parkUI .pin.built{height:clamp(48px,11vmin,122px);width:clamp(55px,14vmin,161px);align-items:flex-end}
+.pin.built span{display:block;font-size:clamp(13px,1.63vmin,18px);padding:5px 10px;background:#0d4565f7;color:white;border:2px solid white;border-radius:20px;box-shadow:0 3px #052b5159}
+#parkHead strong{max-width:70vw;white-space:normal;line-height:1.06}
+#parkHint{white-space:normal;width:max-content;line-height:1.2}
+@media (orientation:portrait){
+ #caseDock[data-stage=lab]{max-height:60%}
+ #caseDock[data-stage=lab] #trailNav svg{display:none}
+ #caseDock[data-stage=lab] #casePad .eyebrow{margin-bottom:5px}
+ #caseDock[data-stage=lab] #casePad .labGoal{margin:6px 0 11px;padding:7px 10px}
+ #parkHead{top:12%}
+ #parkActions{bottom:calc(var(--low) + 76px);gap:6px}
+ #parkActions button{font-size:14px;padding:8px 12px}
+ #parkActions svg{display:none}
+ #parkUI .pin.built{height:calc(14vw + 10px);width:21vw}
+ .pin.built span{font-size:clamp(11.5px,3.1vw,15px);width:23.4vw;white-space:normal;line-height:1.04;padding:3px 1px}
+ #parkHint{bottom:calc(var(--low) + 14px);font-size:14px}
+ #casePad .labChoices .choice{font-size:14px}
+}
+@media(max-height:695px) and (orientation:portrait){
+ #caseDock[data-stage=lab] #casePad .thumb{height:41px}
+ #caseDock[data-stage=lab] #casePad .eyebrow{font-size:13px}
+ #caseDock[data-stage=lab] #casePad .labChoices{margin:8px 0}
+ #caseDock[data-stage=lab] #casePad .labChoices .choice{font-size:13px}
+ #caseDock[data-stage=lab] #casePad .labGoal{margin:4px 0 7px;font-size:15px}
+ #parkActions{bottom:calc(var(--low) + 43px)}
+ #parkHint{bottom:var(--low)}
+}
+@media(orientation:landscape) and (max-height:650px){
+ #parkActions{bottom:var(--low)}
+ #parkHint{bottom:auto;top:calc(var(--top) + 47px);font-size:14px}
+ #parkActions button{font-size:14px;padding:.4em .62em;min-height:38px}
+ #parkHead{display:flex;gap:13px;align-items:center}
+ #parkHead .stats{margin-top:0}
+ #parkUI .pin.built{height:16vh}
+ .pin.built span{font-size:12px;padding:2px 5px}
+}
+@media(max-width:490px){#dialog .meetScene{font-size:16px}#dialog .meetContext{font-size:15px}.trainerStrip{font-size:14px}}
+
+
+/* Keep park labels outside the models and a large tap area on the equipment. */
+#parkUI .pin.built span{position:absolute;top:calc(50% + 1.51 * var(--unit));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(4.8 * var(--unit));line-height:1.07;white-space:normal}
+#parkUI .pin.built:before{content:"";position:absolute;inset:-4% -13% -13%}
+#parkActions button{overflow-wrap:anywhere}
+#dialog .demoGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+#dialog .demoGrid button{height:auto;min-width:0;gap:4px;white-space:normal;padding:9px 3px}
+#dialog .demoGrid small{font-size:15px;line-height:1.1;min-height:2.24em;align-items:center;display:flex;justify-content:center}
+#dialog .demoGrid b{font-size:20px}
+#dialog .demoGrid button:disabled{opacity:1;filter:saturate(.4);color:#3e6171;background:#e6eef3}
+#dialog .demoGrid button>svg{height:17px}
+#dialog .pitchEnd{width:100%;margin:12px auto 0;font-size:16px;white-space:normal}
+@media(orientation:portrait){
+ #parkUI .pin.built{width:21.3vw;height:17.3vw}
+ #parkUI .pin.built span{width:23.3vw;max-width:none;min-height:24px;padding:4px 1px;display:grid;place-items:center;top:calc(100% + 1.8vw);border-radius:14px;overflow-wrap:anywhere}
+ #parkUI .pin.built:nth-child(-n+3) span{top:auto;bottom:calc(100% + 2.4vw)}
+ #parkUI .pin.built:before{inset:-10% -3%}
+}
+@media(orientation:portrait) and (min-width:365px) and (max-width:490px){
+ body[data-view=clinic] #mark{width:min(16.2vw,74px);top:calc(var(--top) + 3px)}
+ #caseScore{left:calc(50% - 60px);font-size:clamp(11px,3.1vw,14px);padding-inline:3px;min-width:0}
+ #caseScore span,#caseScore span+span{padding-inline:4px;gap:.22em}
+}
+@media(max-width:395px) and (orientation:portrait){
+ #caseScore span,#caseScore span+span{padding-inline:2px}
+ #caseScore{font-size:11.5px}
+}
+@media(max-height:665px) and (orientation:portrait){
+ #care.labOn #spot{display:none}
+ #caseDock[data-stage=lab] #casePad{padding-block:10px}
+ #caseDock[data-stage=lab] .backText{margin:0;padding-block:5px}
+ #caseDock[data-stage=lab] #casePad h3{margin:6px 0 4px;font-size:15px}
+ #caseDock[data-stage=lab] #casePad h2{margin-block:3px;font-size:18px}
+ #caseDock[data-stage=lab] #casePad .labGoal{font-size:14px;padding-block:5px}
+}
+@media(max-width:450px),(max-height:535px){
+ #dialog .demoGrid{gap:9px 6px}
+ #dialog .demoGrid small{font-size:12.5px}
+ #dialog .demoGrid button{padding:6px 3px}
+ #dialog .demoGrid b{font-size:17px}
+}
+@media(max-width:365px) and (orientation:portrait){
+ #parkActions button{font-size:13px;line-height:1.04;padding-inline:7px}
+}
+
+
+#walkOffer{display:none}
+@media(orientation:portrait) and (min-height:745px) and (max-aspect-ratio:1/2){
+ #walkOffer{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);display:flex;align-items:center;text-align:start;background:#fffdfa;color:#164368;border:2px solid white;box-shadow:0 4px #0b668999;border-radius:20px;width:min(90vw,470px);gap:11px;font-size:clamp(14px,3.7vw,18px);line-height:1.25;white-space:normal;padding:10px 14px}
+ #walkOffer strong{display:block;color:#057865;font-size:.93em;margin-bottom:3px}
+ #walkOffer .portrait{flex:none;width:49px;height:49px}
+ #walkOffer span:nth-child(2){flex:1}
+ #walkOffer svg{color:#0e9282;width:22px;flex:none}
+ #walkOffer .offerLine{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.52em}
+}
+
+
 </style>
 </head>
 <body data-view="ready">
@@ -887,7 +1015,7 @@ body[data-view=clinic]{--ink:#133f61}
 </div>
 <div id="parkUI" class="layer" hidden>
  <button class="round" id="parkBack"></button><button class="round" id="parkMusic"></button>
- <div id="parkHead"></div><div id="lots"></div><div class="toast" id="parkHint"></div>
+ <div id="parkHead"></div><button id="walkOffer"></button><div id="parkActions"></div><div id="lots"></div><div class="toast" id="parkHint"></div>
 </div>
 <div id="toast" class="toast" role="status" hidden></div>
 <div id="veil" hidden><section class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="caption"></section></div>
@@ -1616,6 +1744,7 @@ function token(g,p,j){
  }
 }
 function hurdle(g,d){
+ if(pilot.step){quad(g,-2.28,2.28,d-.24,d+.24,.045,teal);quad(g,-2.28,2.28,d-.081,d+.081,.055,cream);return}
  let [x,y,s]=project(0,0,d);
  shadow(g,x,y,s*3.6,s*.301,.45);
  for(let i of [-1,1]){
@@ -1638,7 +1767,7 @@ function objects(g){
   let x=e.lane*laneWidth,ground=project(x,0,d);
   if(e.high)hurdle(g,d);
   shadow(g,ground[0],ground[1],ground[2]*.731,ground[2]*.197,.39);
-  token(g,project(x,e.high?1.67:.965,d),i)
+  if(!e.high)showHoop(g,project(x,.965,d),i);else if(!pilot.step)token(g,project(x,1.67,d),i)
  }
 }
 function player(g){
@@ -1692,7 +1821,7 @@ function paint(){
  }else{
   wooden(g);poles(g);objects(g)
  }
- if(onBoard())hands(g);else player(g);
+ if(mode==='play')teammate(g);if(onBoard())hands(g);else player(g);
  drawFx(g)
 }
 
@@ -1734,30 +1863,88 @@ try{
 }catch(e){canSave=false}
 function persist(){try{localStorage.setItem(saveKey,JSON.stringify(save));canSave=true}catch(e){canSave=false}}
 const L=(he,en,ru)=>[he,en,ru][save.lang],lvl=()=>L('שלב','Level','Уровень'),stars=()=>L('כוכבים','stars','звёзд'),fruits=()=>L('נקודות','Points','Очки');
-function info(i){
- return [
-  L('טיילת הכוכבים','Star Boardwalk','Звёздная набережная'),
-  L('שביל האיזון','Balance Trail','Тропа равновесия'),
-  L('קפיצה מעל הגלים','Wave Hops','Прыжки над волнами'),
-  L('זיכרון בתנועה','Memory Steps','Движение и память'),
-  L('נשימה עם הים','Ocean Breathing','Дыхание моря'),
-  L('מרוץ המפרץ','Bay Dash','Забег у залива'),
-  L('רוח גבית','Tailwind Sprint','Попутный ветер'),
-  L('שיווי משקל בתנועה','Steady Stride','Держи равновесие'),
-  L('קפיצות בקצב','Jump to the Beat','Ритм прыжков'),
-  L('ריקוד הצבעים','Colour Dance','Танец цветов'),
-  L('בועות של רוגע','Calm Bubbles','Пузыри спокойствия'),
-  L('אליפות האי','Island Cup','Кубок острова')
- ][i]
+const demoData=[["friends","הזמנה למסלול משותף|Inviting a playmate|Приглашение в игру","הדגימו להורה איך עוברים בין חישוקים. כל מעבר הוא הזמנה לתור נוסף.|Show a parent how to move between hoops. Each crossing invites another turn.|Покажите родителю переходы между обручами. Каждый переход приглашает сделать ещё один ход.","עידו מביט בחבר ונעצר. ״הוא יכול לבוא איתי?״|Ido stops and looks at a friend. “Can he come with me?”|Идо смотрит на друга и останавливается. «А можно с ним?»","נזמין את החבר ונחכה בכל חישוק עד ששניהם מוכנים.|Invite the friend and wait at each hoop until both are ready.|Пригласим друга и подождём обоих у каждого обруча.","נראה קודם לעידו את שאר המסלול לבד.|First show Ido the rest of the course on his own.|Сначала покажем Идо остальной путь по отдельности.","עידו ביקש שותף. נעבור להדגמה עם עצירה לפני כל בחירה.|Ido asked for a partner. The demo will wait at each choice.|Идо попросил напарника. Дальше на каждом выборе будет пауза."],["path","בחירת קצב על השביל|Choosing a pace|Выбираем темп","הדגימו ליעל מעבר בין סימונים. עקבו אחרי שביל הטורקיז ובדקו מתי לעצור.|Show Yael how to follow the turquoise path between markers. Watch for a reason to pause.|Покажите Яэль путь между метками. Следите, когда нужна пауза.","יעל עוצרת לפני הפנייה ומושיטה יד. ״רגע, זה מהר לי.״|Yael reaches out before the turn. “Wait, that’s fast.”|Перед поворотом Яэль протягивает руку. «Мне слишком быстро».","נעצור, נציע יד ונראה את הפנייה לאט יותר.|Pause, offer a hand and show the turn more slowly.|Остановимся, предложим руку и медленно покажем поворот.","נסביר שוב לאיזה צבע כדאי לשים לב.|Explain again which color to watch.|Ещё раз объясним, за каким цветом следить.","יעל סימנה שהקצב קשה לה. המשך ההדגמה ינוע לאט יותר.|Yael asked for time. The rest of the demo will move more slowly.|Яэль попросила замедлиться. Дальше показ пойдёт медленнее."],["jump","צעד או ניתור|Step or hop|Шаг или прыжок","הדגימו לתמר ניתור בין הסימונים וחכו לשמוע איזו דרך היא מעדיפה.|Demonstrate a hop between markers and listen for Tamar’s preference.|Покажите Тамар прыжок между метками и узнайте, что ей удобнее.","״אני רוצה קודם לעבור בצעד.״ תמר מצביעה על הרצפה.|“Can I step across first?” Tamar points to the floor.|«Я хочу сначала пройти шагом». Тамар показывает на пол.","נחליף את המשוכות בסימונים שטוחים ונעבור בצעד.|Swap hurdles for floor marks and step across.|Заменим препятствия плоскими метками и пройдём шагом.","נציע לה לצפות בי מדגימה עוד שני ניתורים.|Offer to show her two more hops.|Предложим посмотреть ещё два прыжка.","היא בחרה צעד. כעת לחיצה מעבירה את הדמות מעל פס שטוח.|She chose to step. A tap now steps across a flat strip.|Она выбрала шаг. Теперь нажатие означает шаг через плоскую полоску."],["steps","הוראה אחת בכל פעם|One cue at a time|Одна подсказка за раз","הדגימו להורה רצף תנועות לפי הצורות. לחצו עליהן לפי הסדר שהוצג.|Show a parent how to model a sequence. Tap the shapes in the order shown.|Покажите родителю последовательность движений. Нажимайте фигуры по порядку.","איתי זוכר את שתי התנועות הראשונות ושואל שוב מה בא אחריהן.|Itai remembers two moves and asks again what comes next.|Итай помнит два движения и переспрашивает, что дальше.","נקצר לשתי תנועות ונאפשר לו להוביל.|Use two moves and let him lead.|Оставим два движения и предложим ему вести.","נציג את הרצף המלא בצבעים חדשים.|Show the whole sequence in different colors.|Покажем всю цепочку в других цветах.","נתרגל זוג תנועות שאיתי זוכר ונשאיר לו מקום ליזום.|Use the pair Itai recalls and leave room for initiative.|Продолжим с парой, которую Итай помнит, и дадим ему проявить инициативу."],["bedtime","סימן למעבר למנוחה|A cue for winding down|Сигнал к отдыху","הדגימו להורה בועה שגדלה ונעלמת כסימן לסיום משחק. את הכפתור מחזיקים באצבע. הנשימה חופשית.|Show a parent a bubble that grows and fades to mark the end of play. Hold with your finger and breathe normally.|Покажите родителю, как пузырь растёт и исчезает в конце игры. Удерживайте кнопку пальцем. Дышите свободно.","אבא של גיל אומר שבערב הוא צריך יותר זמן בין הסימן לסיום המשחק.|Gil’s dad says he needs more time between the cue and the end of play.|Папа Гиля говорит, что от сигнала до конца игры ему нужно больше времени.","נאריך את הזמן שבו אפשר לשחרר את הבועה.|Allow more time to release the bubble.|Дадим больше времени, чтобы отпустить пузырь.","נוסיף עוד שני סימנים לפני הסיום.|Add two more signals before the end.|Добавим ещё два сигнала перед концом игры.","החלון הזהוב יתארך. דברו על סימן שאפשר להשתמש בו גם בלי מסך.|The gold interval will last longer. Discuss a cue that works off screen too.|Золотое кольцо задержится дольше. Обсудите знак, для которого не нужен экран."],["rhythm","עצירה במעבר|Pausing at transitions|Остановка при переходе","הדגימו מעבר בין חישוקים וניתור. שימו לב אם נטע מצליחה לזהות מתי לעצור.|Demonstrate lane changes and hops. Notice whether Neta knows when to stop.|Покажите переходы и прыжки. Замечает ли Нета, когда пора остановиться?","נטע ממשיכה גם כשהשיר נגמר. היא שואלת מתי התור הבא.|Neta keeps going after the song ends and asks when her next turn begins.|Песня закончилась, но Нета продолжает. Она спрашивает, когда её очередь.","נוסיף סימן חזותי ונחכה לפני כל שינוי.|Add a visual cue and wait before each change.|Добавим видимый знак и паузу перед каждым изменением.","נשמיע שוב את אותו השיר ונשמור על הקצב.|Repeat the same song at the same pace.|Повторим ту же песню в прежнем темпе.","הכפתור המואר מסמן מה יקרה. כשדרוש שינוי בהדגמה נחכה לפעולה שלכם.|A lit control previews the next action. The demo waits for your input at each change.|Подсветка покажет следующее действие. При каждой смене игра дождётся вас."],["kick","לעצור ליד מטרה|Stopping by a target|Остановка у цели","הראו להורה איך מגיעים לצד המטרה ובוחרים מתי להמשיך. הדמות מייצגת את ההדגמה שלכם.|Show a parent how to approach a target and choose when to continue. The avatar demonstrates for you.|Покажите родителю, как подойти к цели и выбрать момент продолжения. Персонаж демонстрирует за вас.","איתן עובר ליד הכדור ואומר ״לא ראיתי איפה לעצור״.|Eitan passes the ball. “I couldn’t see where to stop.”|Эйтан проходит мимо мяча. «Я не увидел, где остановиться».","נאט ונראה את מקום העצירה לפני ההמשך.|Slow down and show the stopping point before continuing.|Замедлимся и покажем место остановки.","נמנה יחד כמה פעמים עבר ליד הכדור.|Count how many times he passed the ball.|Посчитаем, сколько раз он прошёл мимо мяча.","נוריד מהירות ונדגיש את הנתיב כדי שאפשר יהיה לזהות את המטרה מראש.|A slower pace and lane cues make the target easier to spot in advance.|Снизим скорость и подсветим дорожку, чтобы цель была видна заранее."],["walk","גבול בין משטחים|Changing surfaces|Переход между поверхностями","הדגימו להורה מה עושים ליד קצה השביל. את בחירת הדרך משאירים ליולי.|Show a parent how to pause at an edge. Yuli can choose the path.|Покажите родителю паузу у края дорожки. Выбор пути оставьте Юли.","יולי עוצרת שוב באותו מעבר ומביטה בהורה.|Yuli stops at the same transition again and looks at her parent.|Юли опять замирает у того же перехода и смотрит на родителя.","נחכה ונראה לה מעבר אחד בכל פעם.|Wait and show her one crossing at a time.|Подождём и покажем один переход за раз.","נסביר להורה כמה מעברים נשארו עד הסוף.|Tell the parent how many crossings remain.|Скажем родителю, сколько переходов осталось.","ההדגמה תמתין בכל שינוי כיוון. שימו לב לבחירה שלה בקצה.|The demo will wait at each turn. Watch what she chooses at the edge.|Показ остановится перед сменой направления. Заметьте, что она выберет."],["jump","נחיתה בקצב לבחירה|Landing at a chosen pace|Приземление в своём темпе","הדגימו רצף ניתורים ושימו לב מתי תמר רוצה להתכונן לנחיתה הבאה.|Show a sequence of hops and listen for when Tamar wants to prepare again.|Покажите серию прыжков и прислушайтесь, когда Тамар готова продолжать.","״אפשר לראות קודם מתי לקפוץ?״ תמר מצביעה על הסימון הבא.|“Can I see when to jump first?” Tamar points to the next mark.|«Можно сначала посмотреть, когда прыгать?» Тамар показывает на следующую метку.","נוסיף רמז מקדים ונחכה לסימן שהיא מוכנה.|Show a cue in advance and wait for her readiness signal.|Заранее покажем подсказку и подождём её сигнала.","נעניק מדבקה על כל נחיתה בסוף המסלול.|Offer a sticker for each landing at the end.|В конце дорожки дадим наклейку за каждое приземление.","עכשיו הכפתור יאיר לפני התנועה. הבחירה מתי להמשיך נשארת בידיכם.|The button now lights up before a move. You control when to continue.|Кнопка загорится перед движением. Вы решите, когда продолжить."],["rhythm","חיקוי והובלה|Imitating and leading|Повторять и вести","הדגימו איך חוזרים על רצף קצר של נטע. אפשר להפעיל את הרצף שוב.|Show how to echo Neta’s short sequence. Replay it if needed.|Покажите, как повторить короткую серию Неты. При желании посмотрите ещё раз.","נטע מצביעה על שני צבעים. ״עכשיו תעשו כמוני, רק את אלה.״|Neta points at two colors. “Copy just these now.”|Нета показывает на два цвета. «Теперь за мной, только эти».","נחזור על שתי התנועות שבחרה.|Echo her two chosen moves.|Повторим два выбранных движения.","נשאל איזו תנועה שלישית נוכל להוסיף.|Ask which third move to add.|Спросим, какое третье движение добавить.","הילדה הובילה. כעת תראו בכל תור רק שתי צורות.|She led the activity. From here you’ll see only two shapes per turn.|Ведущей стала Нета. Теперь за ход появятся две фигуры."],["rest","הפוגה בגן|Quiet break at preschool|Пауза в саду","הציגו לגננת סימן חזותי שקט לפני מנוחה. החזיקו את הכפתור ושחררו בזהב בקצב רגוע.|Show the teacher a quiet visual transition. Hold the control and release at gold, breathing normally.|Покажите воспитателю спокойный сигнал к отдыху. Удерживайте кнопку и отпускайте на золотом. Дышите свободно.","הגננת מספרת שעלמה צריכה רגע להיפרד מהמשחק לפני שניגשים לפינת המנוחה.|The teacher says Alma needs a moment to finish playing before quiet time.|По словам воспитателя, Альме нужно время попрощаться с игрой перед отдыхом.","נאריך את הסימן וניתן לה לסמן בעצמה את הסיום.|Extend the cue and let her signal when she’s finished.|Продлим сигнал и позволим ей самой показать, когда закончила.","נבחר שלושה צבעים חדשים לבועה הבאה.|Pick three new colors for the next bubble.|Выберем три новых цвета для следующего пузыря.","נאריך את חלון השחרור וניתן זמן למעבר. אין צורך להתאים נשימה למסך.|Allow a longer release window for the transition. No need to match breathing to the screen.|Дадим больше времени на переход. Подстраивать дыхание под экран не нужно."],["friends","מסלול הורה וילד|A family circuit|Семейная дорожка","הדגימו להורה כיצד לשלב בחירה בין חישוקים, עצירה וניתור. בסוף תנסחו הזמנה למשחק נוסף.|Model choosing hoops, pausing and hopping for a parent. Finish by inviting the family to play again.|Покажите родителю выбор обруча, паузу и прыжок. В конце пригласите семью сыграть снова.","עידו מצביע על אבא. ״עכשיו אבא יראה לי מה עושים, לאט.״|Ido points to Dad. “Dad can show me now, slowly.”|Идо показывает на папу. «Теперь папа покажет, медленно».","נעביר לאבא את התור ונאט את ההדגמה.|Give Dad a turn and slow down the demonstration.|Передадим ход папе и замедлим показ.","נראה לאבא מה לעשות בבית אחרי שנסיים לבד.|Finish alone and show Dad what to do at home later.|Завершим сами, а потом покажем папе, что делать дома.","ההורה מקבל תפקיד כבר במפגש. נמשיך לאט עם רמזים לתנועה הבאה.|The parent gets a role during the visit. Continue slowly with cues for the next move.|Родитель участвует уже сейчас. Продолжим медленно, с подсказками для следующего движения."]];
+const meetData=[["פגישה עם שרה ומאיר, זוג חרדי והורים להדס בת ארבעה חודשים|Meeting Sarah and Meir, Haredi parents of four-month-old Hadas|Встреча с Сарой и Меиром из семьи харедим. Их дочке Адас четыре месяца","שלום אביטל, שנינו באנו ללמוד עיסוי. מה בעצם התפקיד שלך?|Hi Avital. We both came to learn infant massage. What’s your role?|Здравствуйте, Авиталь. Мы оба пришли учиться детскому массажу. Что вы делаете на встрече?","נעים מאוד. אני מלווה הורים ותינוקות. אראה לכם על בובה איך להציע מגע ונלמד יחד לקרוא את התגובות של הדס.|Lovely to meet you. I coach parents with babies. I’ll demonstrate on a doll and we’ll learn to read Hadas’s responses together.|Рада знакомству. Я работаю с родителями и малышами. Покажу на кукле, как предложить прикосновение, и вместе понаблюдаем за реакциями Адас.","ברוכים הבאים. אני אביטל, עוסקת בספורט טיפולי הוליסטי. תרצו לשמוע על כל הסדנאות שלי לתינוקות?|Welcome. I’m Avital, a holistic sports practitioner. Would you like to hear about my infant workshops?|Добро пожаловать. Я Авиталь, специалист по холистическим двигательным занятиям. Рассказать о моих программах для малышей?","הסבירי מה תדגימי ומה ההורים ילמדו לראות אצל הדס. כך שניהם יודעים איך להשתתף.|Explain what you’ll demonstrate and what to watch for in Hadas. Both parents can see how to take part.|Объясните, что покажете и за чем будете наблюдать. Оба родителя поймут свою роль.","אחרי האמבטיה היא לפעמים מחייכת ולפעמים מסובבת את הראש. קשה לנו להבין אותה.|After her bath she sometimes smiles and sometimes turns away. We’re unsure what she wants.|После ванны она то улыбается, то отворачивается. Как понять, чего она хочет?","תוכלו לתאר מה קרה אתמול מהרגע שעטפתם אותה במגבת עד שסובבה את הראש?|Could you walk me through yesterday, from wrapping her in the towel until she turned away?|Расскажите, как было вчера с момента, когда вы завернули её в полотенце, до того, как она отвернулась.","בואו נעבור על כל סדר הערב שלכם, מהארוחה האחרונה עד שהיא נרדמת.|Let’s go through your entire evening, from her last feed until she falls asleep.|Давайте разберём весь вечер, от последнего кормления до засыпания.","בקשי דוגמה אחת. רצף קצר עוזר לך ולהורים לזהות את הרגע שמבלבל אותם.|Ask for one example. A short sequence helps everyone find the moment that puzzles them.|Попросите привести один пример. Так проще найти момент, который вызывает вопросы.","אתמול זה קרה כשהושטתי יד. חשוב לנו שרק אנחנו ניגע בה ושהיא תישאר לבושה.|Yesterday it happened when I reached out. We want only us to touch her and we’d like her to stay dressed.|Вчера она отвернулась, когда я протянула руку. Нам важно, чтобы она была одета и только мы к ней прикасались.","כמובן. הדס תישאר לבושה אצלכם. יש לי בובה נוספת אם תרצו לתרגל רק על הבובות.|Of course. Hadas can stay dressed in your arms. I have a second doll if you’d like to practise entirely on dolls.|Конечно. Адас останется одетой у вас на руках. У меня есть вторая кукла, если захотите всё попробовать только на куклах.","אני תמיד מתחילה בהדגמה קצרה. אחרי שתראו אותה נדבר על ההעדפות שלכם לגבי התרגול.|I always start with a brief demonstration. After that we can discuss your practice preferences.|Я всегда начинаю с короткого показа. После него обсудим ваши пожелания к занятию.","כבדי את הגבול שאמרו לך ותני אפשרות לתרגל בלי לגעת בתינוקת כלל.|Honor the boundary they stated and offer practice without touching the baby at all.|Уважайте пожелание семьи и предложите вариант без прикосновений к малышке.","ניקח את הבובות. מה נעשה אם הדס שוב תסובב את הראש?|Let’s use the dolls. What if Hadas turns away again?|Давайте на куклах. Что делать, если Адас опять отвернётся?","בואו נדגים עצירה. אני מסובבת את ראש הבובה, אתם עוצרים את המגע ומחכים. אפשר גם לסיים כאן.|Let’s practise stopping. I’ll turn the doll’s head. You stop touching and wait. You can finish there too.|Давайте отрепетируем паузу. Я поверну голову куклы, вы уберёте руки и подождёте. На этом можно и закончить.","נעצור אם היא מפנה את הראש. בינתיים אדגים על הבובה את כל המפגש מתחילתו ועד סופו.|We’ll stop if she turns away. For now I’ll demonstrate the whole session on the doll.|Если она отвернётся, остановимся. А пока покажу на кукле всё занятие от начала до конца.","תני להורים לתרגל בעצמם את העצירה שעליה שאלו. גם סיום הוא בחירה לגיטימית.|Let them rehearse the pause they asked about. Ending the activity is a valid choice too.|Дайте родителям самим отрепетировать паузу, о которой они спросили. Закончить тоже можно.","אין לנו ווטסאפ. איך נזכור את מה שעשינו היום?|We don’t use WhatsApp. How can we remember what we did today?|У нас нет WhatsApp. Как нам запомнить сегодняшнее занятие?","נכתוב יחד על כרטיס את סימן העצירה של הדס. תרצו שאצלצל ביום ראשון לשמוע איך היה?|Let’s write Hadas’s pause cue on a card. Would you like a call on Sunday to see how things went?|Запишем на карточке сигнал Адас для паузы. Хотите, я позвоню в воскресенье и спрошу, как всё прошло?","תוכלו להתקשר לקליניקה בשעות הקבלה ואשמח לחזור איתכם על ההדגמה בפגישה הבאה.|You can call during office hours and I’ll gladly repeat the demonstration at your next visit.|Можно позвонить в часы приёма, а при следующей встрече я с удовольствием повторю показ.","השאירי להם תזכורת שימושית כבר עכשיו ובקשי רשות לפני שיחת המשך.|Give them a useful reminder now and ask permission before following up.|Оставьте памятку сразу и согласуйте повторный звонок."],["שיחה עם הוריו של יאיר בן הארבע, משפחה דתית־לאומית|Talking with the parents of four-year-old Yair, a religious Zionist family|Беседа с родителями четырёхлетнего Яира из семьи религиозных сионистов","הגננת הציעה לנו לדבר איתך. את עובדת גם עם ילדים שפשוט רוצים לשחק עם האחים שלהם?|His preschool teacher suggested we talk. Do you also work with children who just want to play with their siblings?|Воспитательница посоветовала к вам обратиться. Вы работаете и с детьми, которые просто хотят играть с братьями и сёстрами?","כן, אני אביטל. אני עוזרת לילדים להצטרף למשחקי תנועה עם המשפחה. מה יאיר היה שמח לעשות איתם?|Yes, I’m Avital. I help families explore ways to join in through movement. What would Yair love to do with them?|Да, я Авиталь. Помогаю семьям через движение найти способ включиться в игру. Что Яир хотел бы делать вместе с ними?","כן, יש לי מסלולי תנועה אישיים וקבוצתיים. תרצו לשמוע באילו ימים מתקיימת כל פעילות?|Yes, I offer individual and group movement sessions. Would you like to hear which days each runs?|Да, у меня есть индивидуальные и групповые занятия. Рассказать, по каким дням они проходят?","חברי את תחום העיסוק שלך לרצון של יאיר והזמיני את ההורים לספר עליו.|Connect your role to Yair’s wish and invite his parents to tell you about him.|Свяжите свою работу с желанием Яира и предложите родителям рассказать о нём.","בשבת בגינה הוא אומר שגם הוא רוצה לשחק בכדור. כשהגדולים רצים, הוא מתיישב לידנו.|At the park on Shabbat he says he wants to play ball too. When the older kids run, he sits beside us.|В шаббат в парке он тоже хочет играть в мяч. Когда старшие бегут, садится рядом с нами.","היה רגע שבו הוא כן הצטרף, אפילו לשנייה? מה קרה אז עם הכדור?|Was there a moment when he joined in, even briefly? What happened with the ball then?|Был момент, когда он включился в игру, хотя бы на секунду? Что тогда происходило с мячом?","כמה זמן אתם נשארים בדרך כלל בגינה, וכמה זמן הגדולים משחקים בכדור?|How long do you usually stay at the park, and how long do the older kids play ball?|Сколько времени вы обычно проводите в парке и как долго старшие играют в мяч?","חפשי רגע של השתתפות. הוא יכול לגלות לך מה כבר עובד בלי לנחש למה יאיר מתיישב.|Look for a moment of participation. It can reveal what works without guessing why Yair sits down.|Найдите момент участия. Он подскажет, что уже получается, без догадок о том, почему Яир садится.","כשהאחות הגדולה גלגלה לו כדור, הוא החזיר לה. הוא ביקש שלא נעודד אותו בקול מול כולם.|When his older sister rolled him the ball, he rolled it back. He asked us not to cheer in front of everyone.|Когда старшая сестра покатила ему мяч, он вернул его. Просил не подбадривать его громко при всех.","נכבד את זה. איך הוא אוהב שאתם מראים לו ששמתם לב, אם בכלל?|We’ll respect that. How does he like you to show you noticed, if at all?|Учтём его просьбу. Как ему нравится, чтобы вы отмечали его успех, и нужно ли это вообще?","נוכל לתרגל במקום שקט בקליניקה. תרצו שאבדוק מתי החדר פנוי רק בשבילכם?|We could practise in a quiet room at the clinic. Shall I check when it’s free just for you?|Можно попробовать в тихом кабинете. Проверить, когда он будет свободен только для вас?","בררי איך יאיר רוצה שיגיבו אליו בגינה עצמה. אפשר גם לתת למשחק להמשיך בשקט.|Ask how Yair wants adults to respond at the park itself. Quietly letting play continue is an option.|Уточните, какой реакции Яир хочет именно в парке. Можно просто дать игре продолжаться.","חיוך קטן מספיק לו. אחותו רוצה לעזור, אבל גם להמשיך לשחק עם החברים שלה.|A small smile is enough. His sister wants to help but also wants to play with her friends.|Ему хватает улыбки. Сестра хочет помочь, но и с друзьями поиграть тоже.","אם שניהם ירצו, ננסה גלגול אחד הלוך וחזור. אחר כך היא תבחר אם להמשיך או לחזור לחברים.|If they both want to, let’s try one roll each way. Then she can choose to stay or rejoin her friends.|Если оба захотят, попробуем один раз прокатить мяч туда и обратно. Потом сестра решит, остаться или вернуться к друзьям.","אפשר לקבוע זמן קבוע למשחק של שניהם ולבקש מהאחות לבחור משחק אחר לכל שבוע.|You could set aside a regular time for them and ask his sister to choose a new game each week.|Можно выделить постоянное время для совместной игры и предложить сестре каждую неделю выбирать новую игру.","הציעי צעד קטן ששניהם יכולים לבחור בו. השאירי לאחות מקום להיות שותפה למשחק.|Offer one small step both can choose. Give his sister room to be a playmate.|Предложите короткий шаг по желанию обоих. Оставьте сестре роль партнёра по игре.","ואיך נדע אם שווה לבוא אלייך שוב?|How will we know whether another visit would help?|Как понять, стоит ли прийти к вам ещё раз?","אחרי הגינה תשאלו את יאיר מה ירצה לעשות שוב. אם נשאר קושי, נוכל לחשוב יחד על המפגש הבא.|After the park, ask Yair what he’d like to do again. If something is still hard, we can discuss another visit.|После прогулки спросите Яира, что он хотел бы повторить. Если трудность останется, обсудим новую встречу.","אשלח לכם כמה רעיונות למשחקי כדור ואפרט אילו מהם אפשר לתרגל אצלי בפגישה נוספת.|I’ll send some ball games and explain which ones we could practise at another visit.|Пришлю несколько игр с мячом и поясню, какие можно попробовать у меня на следующей встрече.","סכמי איך לשמוע מיאיר מה היה משמעותי עבורו לפני שמחליטים על המשך.|Agree on how to hear what mattered to Yair before deciding whether to continue.|Договоритесь, как узнать у Яира, что важно ему самому, прежде чем решать, продолжать ли занятия."],["פגישת היכרות עם אמא של תמר בת השש. האם לומדת רמב״ם בקביעות|First visit with the mother of six-year-old Tamar. Mum studies Rambam regularly|Первая встреча с мамой шестилетней Тамар. Мама регулярно изучает Рамбама","אני לומדת רמב״ם כל בוקר. תוכלי לחבר את מה שאת עושה למה שהוא כותב על הבריאות?|I study Rambam every morning. Could you connect your work to what he says about health?|Я каждое утро изучаю Рамбама. Как ваша работа связана с тем, что он пишет о здоровье?","בהלכות דעות ד, א הרמב״ם קושר בריאות לעבודת ה׳. אני אביטל, ובמפגשים שלי נבדוק מה יעזור לתמר ליהנות מתנועה.|In De’ot 4, law 1, Rambam connects health with serving God. I’m Avital. We’ll explore what helps Tamar enjoy moving.|В четвёртой главе «Деот» (п. 1) Рамбам связывает здоровье со служением Всевышнему. Я Авиталь. Мы посмотрим, что помогает Тамар двигаться с удовольствием.","אשמח להכין לך דף מקורות על בריאות הגוף. נוכל להקדיש את פגישת ההיכרות ללימוד משותף.|I’d be happy to prepare readings on caring for the body. We could spend our first visit studying them together.|Могу подготовить подборку текстов о заботе о теле. Первую встречу можно посвятить их совместному изучению.","היעני להזמנה של האם והבחיני בין הערך שבמקור לבין המשחק שאת מציעה כיום.|Follow the mother’s invitation and distinguish the value in the text from the game you offer today.|Откликнитесь на просьбу мамы и разграничьте идею из источника и современную игру.","תמר עומדת ליד החישוקים בחוג ואומרת שהיא רוצה לקפוץ, אבל בסוף מוותרת.|Tamar stands by the hoops in class and says she wants to jump, but ends up sitting out.|На занятии Тамар стоит у обручей, говорит, что хочет прыгать, но так и не решается.","מה קורה ממש לפני שהיא מוותרת? יש משהו שהיא אומרת או מראה לך?|What happens just before she decides to sit out? Does she say or show you anything?|Что происходит прямо перед тем, как она отказывается? Она что-то говорит или показывает?","אילו עוד חוגים היא ניסתה השנה? אולי נוכל למצוא פעילות שאהבה במיוחד.|What other classes has she tried this year? Maybe we can find an activity she especially liked.|На какие ещё занятия она ходила в этом году? Может, найдём то, что ей особенно понравилось.","התמקדי ברגע הבחירה של תמר. תיאור מדויק יכוון את שאלת ההמשך שלך.|Focus on Tamar’s moment of choice. A precise description will guide your next question.|Обратите внимание на момент выбора Тамар. Его описание поможет задать следующий вопрос.","היא אומרת שהחישוק רחוק. אני חוששת שאם נקל עליה, היא תרגיש שמוותרים לה.|She says the hoop is too far. I worry that making it easier might feel like giving up on her.|Она говорит, что обруч далеко. Боюсь, если упростим задание, она решит, что мы в неё не верим.","את רוצה שהיא תרגיש שאת מאמינה בה. איך נראה לך שתגיב אם היא עצמה תבחר את המרחק?|You want her to know you believe in her. How do you think she’d feel about choosing the distance herself?|Вам важно, чтобы она чувствовала вашу веру в неё. Как она отнесётся к тому, чтобы самой выбрать расстояние?","אפשר להתחיל בבחירת צבע החישוק. יש צבע שהיא אוהבת במיוחד בחוג?|We could start with the color of the hoop. Does she have a favorite in class?|Можно начать с выбора цвета обруча. Есть ли у неё любимый цвет на занятиях?","שקפי את החשש של האם והציעי לתמר בחירה שקשורה בדיוק למרחק שהזכירה.|Reflect the mother’s concern and give Tamar a choice about the distance she mentioned.|Покажите, что услышали тревогу мамы, и предложите Тамар выбрать именно то расстояние, о котором она говорит.","היא אוהבת להחליט. מה אגיד לה כשנעמוד יחד ליד החישוק?|She likes deciding. What can I say when we stand by the hoop together?|Она любит решать сама. Что мне сказать, когда мы встанем рядом с обручем?","תמר, איפה להניח את החישוק? אם תרצי, תוכלי לצעוד פנימה או רק להראות לי את המקום.|Tamar, where should I put the hoop? Would you like to step inside or just show me?|Тамар, куда положить обруч? Хочешь шагнуть внутрь или просто показать мне место?","את יכולה לספר לה איך גם את חששת מדברים חדשים כשהיית ילדה ואיך למדת לנסות.|You could tell her how you felt about new things as a child and how you learned to try.|Можно рассказать ей, как вы в детстве боялись нового и как научились пробовать.","תני לאם משפט שתוכל לומר במקום. השאירי לתמר אפשרות להוביל גם בלי לקפוץ.|Give the mother words she can use on the spot. Let Tamar lead even without jumping.|Дайте маме фразу для этой ситуации. Тамар сможет вести игру и без прыжка.","בעלי ישאל אם זה תרגיל של הרמב״ם. מה אספר לו כשאחזור הביתה?|My husband will ask if this is an exercise from Rambam. What should I tell him at home?|Муж спросит, это упражнение из Рамбама? Как мне объяснить ему дома?","תוכלי לומר שהמקור נתן לנו השראה לדבר על הבריאות. את משחק החישוק בחרנו היום לפי מה שתמר סיפרה.|You can say the text inspired our conversation about health. We chose the hoop game today based on what Tamar told us.|Скажите, что текст вдохновил нас на разговор о здоровье. Игру с обручем мы подобрали сегодня по рассказу Тамар.","תוכלי להראות לו את הפרק שקראת ולספר לו שתמר תתנסה במשחק חישוק במפגש הבא.|You could show him the chapter you read and tell him Tamar can try a hoop game at our next visit.|Можете показать ему прочитанную главу и рассказать, что на следующей встрече Тамар сможет поиграть с обручем.","הבהירי מה למדתן מהמקור ומי בחר במשחק. כך תימנעי מייחוס התרגיל לרמב״ם.|Explain what you drew from the text and who chose the game. This avoids attributing the exercise to Rambam.|Уточните, какую мысль вы взяли из текста и кто выбрал игру. Так упражнение не будет приписано Рамбаму."],["שיחת ערב עם אבא של אריאל בן שנתיים וחצי לפני קריאת שמע|Evening call with the father of two-and-a-half-year-old Ariel before bedtime Shema|Вечерний разговор с папой Ариэля перед чтением «Шма». Мальчику два с половиной года","אשתי ביקשה שאתקשר. אני זה שמשכיב את אריאל. גם אבא יכול ללמוד אצלך מה לעשות בערב?|My wife asked me to call. I put Ariel to bed. Can a dad learn evening routines with you too?|Жена попросила позвонить. Ариэля укладываю я. Папы тоже могут у вас научиться проводить вечер?","בשמחה, אני אביטל. בהדרכת הורים נתחיל מהערב שלך עם אריאל ונחפש משחק קצר שמתאים לשניכם.|Of course, I’m Avital. In parent coaching we’ll start with your evenings together and find a short game that suits you both.|Конечно. Я Авиталь. На встрече для родителей разберём ваш вечер с Ариэлем и подберём короткую игру для вас двоих.","אני מקיימת מפגשי הדרכה לכל המשפחה. מתי נוח לשניכם להגיע לשיחה על שגרת הערב?|I offer coaching for the whole family. When could both of you come to talk about your evening routine?|Я консультирую всю семью. Когда вам обоим удобно прийти и обсудить вечерний распорядок?","פני ישירות לאבא שמכיר את ההשכבה. תני לו מקום כשותף בתכנון כבר בשיחת הטלפון.|Address the father who knows bedtime firsthand. Involve him in planning from the first call.|Обратитесь к папе, который сам укладывает сына. С первого звонка вовлеките его в планирование.","ברגע שאני פותח את הסידור לקריאת שמע הוא מתחיל לרוץ מסביב למיטה.|The minute I open the prayer book for the Shema, he starts running around the bed.|Стоит мне открыть сидур для чтения «Шма», как он начинает бегать вокруг кровати.","מה אתם עושים בדקות שלפני פתיחת הסידור? ואיך הוא יודע שזמן המשחק נגמר?|What are you doing just before you open the prayer book? How does he know playtime is over?|Чем вы заняты перед тем, как открываете сидур? Как он узнаёт, что игра закончилась?","באיזו שעה אתם מתחילים לקרוא בדרך כלל, ובאיזו שעה הוא נרדם בסוף?|What time do you usually start reading and when does he fall asleep?|Во сколько вы обычно начинаете читать и во сколько он в итоге засыпает?","בררי איך נראה המעבר בין המשחק לתפילה. כך תזהי איפה אפשר לשלב סימן מוכר.|Explore the transition from play to prayer. That helps you find a place for a familiar cue.|Выясните, как семья переходит от игры к молитве. Так вы найдёте место для знакомого сигнала.","אחותו עושה איתו תחרות ריצה עד הדלת. חשוב לי לשמור על קריאת שמע כמו שאבא שלי עשה איתי.|His sister races him to the door. I want to keep saying the Shema just as my father did with me.|Они с сестрой наперегонки бегут к двери. Мне важно читать «Шма» так же, как со мной читал мой папа.","נשמור על קריאת שמע שלכם. תרצה שנחשוב עם אחותו איך לסיים את המרוץ לפני שאתה פותח את הסידור?|We’ll keep your Shema as it is. Shall we invite his sister to help plan how the race ends before you open the prayer book?|Сохраним ваш обычай. Предложим сестре придумать, как завершить забег, прежде чем вы откроете сидур?","אולי אחותו תשחק עם אריאל בחדר אחר בזמן שאתה מכין את הסידור? איזה משחק שקט היא מכירה?|She could play with Ariel in another room while you get the prayer book ready. What quiet game does she know?|Пока вы готовите сидур, сестра могла бы поиграть с Ариэлем в другой комнате. Какие тихие игры она знает?","אמרי במפורש מה יישאר כפי שהוא. שתפי את האחות במציאת סיום למשחק שהיא כבר אוהבת.|Name what will stay the same. Involve his sister in finding an ending to a game she already enjoys.|Скажите прямо, что останется по-прежнему. Предложите сестре придумать финал любимой игры.","היא אוהבת להמציא לנו משימות. מה אפשר לנסות שלושתנו הערב?|She loves inventing tasks for us. What could the three of us try tonight?|Она любит придумывать нам задания. Что можно попробовать сегодня втроём?","תנו לה לבחור חיה שצועדת בשקט. שלושתכם תחזרו מהדלת בצעדים שלה, ובמיטה תסמנו ביד שנגמר המשחק.|Let her choose a quiet animal. All three of you walk back from the door like that animal and wave at the bed to end the game.|Пусть выберет зверька, который тихо ходит. Втроём пройдите от двери его шагами, а у кровати помашите рукой в знак окончания игры.","בקש ממנה להכין למחר רשימה של חיות שקטות ונבחר ביחד אחת מהן לפעם הבאה.|Ask her to make a list of quiet animals for tomorrow and we’ll pick one together next time.|Попросите её подготовить к завтрашнему дню список тихих зверят. Вместе выберем одного на следующую встречу.","הציעי דרך לשלב את שלושתם כבר הערב, עם תפקיד לאחות וסימן סיום שאריאל יכול לראות.|Give all three a way to join tonight, with a role for his sister and a visible ending for Ariel.|Предложите занятие для всех троих уже сегодня, с ролью для сестры и заметным для Ариэля сигналом окончания.","אם הוא בכל זאת יבקש עוד סיבוב, מה כדאי שאספר לך מחר?|If he still asks for another round, what should I tell you tomorrow?|Если он всё-таки попросит ещё один круг, о чём вам завтра рассказать?","ספר לי מה עשה כשהנפתם יד ומה קרה אחר כך. אם תרצה, נחשוב יחד איך להתאים את הסיום.|Tell me what he did when you waved and what happened next. If you’d like, we can adapt the ending together.|Расскажите, как он отреагировал на взмах руки и что было дальше. Если захотите, вместе изменим окончание игры.","רשום באיזו שעה נכנסתם לחדר ובאיזו שעה יצאת ממנו. נוכל להשוות לזמנים של אתמול.|Write down when you entered the room and when you left. We can compare those times with yesterday’s.|Запишите, когда вошли в комнату и когда из неё вышли. Сравним со вчерашним временем.","כווני את האב להתבונן במה שקרה סביב הסימן שבחרתם. הימנעי מהבטחה שהילד יירדם מיד.|Ask the father to observe the response to your chosen cue. Avoid promising immediate sleep.|Попросите папу понаблюдать за реакцией на выбранный сигнал. Не обещайте мгновенного засыпания."],["ערב אימהות בגן פרטי. אמא של אסתי בת השלוש ניגשת אלייך בצד|Mothers’ evening at a private preschool. Three-year-old Esti’s mother takes you aside|Вечер для мам в частном саду. Мама трёхлетней Эсти подходит к вам наедине","שמעתי את ההסבר שלך בקבוצה. אפשר לשאול בשקט מה את עושה עם ילדה שמתביישת לרקוד?|I heard your group talk. Can I ask privately how you work with a girl who feels shy dancing?|Я слушала ваше выступление. Можно наедине спросить, как вы работаете с девочкой, которая стесняется танцевать?","בטח, בואי נשב במקום שקט. אני מלווה ילדים דרך משחקי תנועה ומתחילה במה שנעים לילדה לעשות.|Of course, let’s find a quiet spot. I work through movement games, starting with what the child feels comfortable doing.|Конечно, присядем в тихом месте. Я работаю через двигательные игры и начинаю с того, что девочке комфортно делать.","בשמחה. אוכל לתת לך דף עם פירוט משחקי התנועה שהצגתי היום לכל האימהות.|Certainly. I can give you a handout describing the movement games I showed the group today.|Конечно. Могу дать вам памятку с описанием двигательных игр, которые я сегодня показала группе.","עני לבקשה לפרטיות כבר במשפט הראשון והסבירי בקצרה איך את מתחילה לעבוד עם ילדה.|Respond to the privacy request in your opening sentence and briefly explain how you start with a child.|Сразу откликнитесь на просьбу о приватности и кратко объясните, как начинаете работу с ребёнком.","בבית אסתי ממציאה ריקודים. במסיבה בגן היא מתחבאת מאחורי החצאית שלי.|Esti makes up dances at home. At preschool parties she hides behind my skirt.|Дома Эсти придумывает танцы. На праздниках в саду прячется за мою юбку.","כשהיא לידך במסיבה, מה היא עושה בזמן השיר? היא אומרת לך אם היא רוצה להצטרף?|When she’s beside you at a party, what does she do during the song? Does she tell you whether she wants to join?|Что она делает во время песни, когда стоит рядом с вами? Говорит ли она, хочет ли присоединиться?","איזה ריקוד היא הכי אוהבת להמציא בבית? נוכל להכין רשימת שירים שהיא כבר מכירה.|What dance does she most enjoy making up at home? We could list the songs she knows.|Какой танец ей больше всего нравится придумывать дома? Можно составить список знакомых песен.","בררי מה אסתי רוצה כשהיא בגן. היכולת לרקוד בבית עדיין משאירה לה בחירה בקבוצה.|Find out what Esti wants at preschool. Dancing at home still leaves her a choice in a group.|Уточните, чего Эсти хочет в саду. Умение танцевать дома оставляет ей право выбора в группе.","היא מסמנת בידיים שהיא רוצה. חשוב לנו שתתלבש כרגיל ושלא יצלמו או יעלו תמונות לקבוצה.|She gestures that she wants to. We want her in her usual clothes, with no photos taken or posted to the group.|Она жестами показывает, что хочет. Нам важна привычная одежда. Мы против съёмки и публикации снимков в группе.","נתאים את המשחק לבגדים שלה. אצלי אין צורך בצילום או בפרסום. לפני פעילות בגן נוודא עם הצוות איך לשמור על זה.|We’ll adapt the game to her clothing. My sessions need no photos or posts. Before a group activity, we’ll agree on privacy with the staff.|Подберём игру под её одежду. Мне не нужны съёмка или публикации. До занятия в саду согласуем с персоналом, как обеспечить приватность.","אני יכולה להראות לך את חדר התנועה ולספר לך איך בדרך כלל מתארגנים שם לקראת פעילות קבוצתית.|I can show you the movement room and explain how the staff usually prepare it for a group activity.|Могу показать зал и рассказать, как обычно готовят его к групповому занятию.","הבחיני בין מה שבשליטתך לבין מה שתבררי עם הגן. התייחסי במפורש גם ללבוש וגם לצילום.|Distinguish what you control from what you’ll check with the preschool. Address clothing and photos directly.|Разграничьте, что зависит от вас и что нужно уточнить в саду. Прямо ответьте про одежду и съёмку.","נניח שתישאר לידי בחגיגה. איך אוכל להשתתף איתה בלי למשוך תשומת לב?|Suppose she stays beside me at the celebration. How can I join her without drawing attention?|Допустим, она останется рядом со мной на празднике. Как поучаствовать с ней, не привлекая внимания?","הציעי לה להמציא תנועה קטנה באצבעות, רק בשביל שתיכן. אם תרצה, חקי אותה במקום שבו אתן עומדות.|Invite her to invent a tiny finger movement just for you two. If she likes, copy it right where you’re standing.|Предложите ей придумать маленькое движение пальцами только для вас двоих. Если она захочет, повторите за ней прямо там, где стоите.","אתן יכולות לבחור בבית שיר אהוב ולהכין לו יחד ריקוד שלם לקראת החגיגה.|You could choose a favorite song at home and prepare a whole dance together before the celebration.|Можно выбрать дома любимую песню и подготовить к празднику целый танец.","הציעי השתתפות שאפשר לנסות מהמקום. אפשרי לאסתי לבחור גם את התנועה וגם את גודל הקהל.|Offer participation from where they are. Let Esti choose both the movement and the size of her audience.|Предложите участвовать прямо с места. Дайте Эсти выбрать и движение, и размер аудитории.","אשמח לדבר עם הגננת, אבל אני רוצה לבחור מה לספר לה. איך נמשיך?|I’d like to speak to the teacher, but I want to choose what to share. How do we proceed?|Хочу поговорить с воспитательницей и сама выбрать, чем поделиться. Как поступим?","ננסח יחד בקשה קצרה שתישאר אצלך. את תחליטי מה להעביר לגננת ואם תרצי שאצטרף לשיחה.|Let’s draft a short request for you to keep. You decide what to share and whether you’d like me to join the conversation.|Вместе составим короткую просьбу для вас. Вы решите, что передать воспитательнице и приглашать ли меня к разговору.","אוכל לתת לך עלון כללי על הפעילות שלי בגן. אם תרצי, קחי אותו לשיחה עם הגננת.|I can give you a general leaflet about my preschool activities. Take it to the teacher if you’d like.|Могу дать вам буклет о моих занятиях в саду. Если хотите, возьмите его на встречу с воспитательницей.","עזרי לאם לנסח את הבקשה שלה והשאירי בידיה את ההחלטה מה לשתף ואת מי לצרף.|Help the mother phrase her request and leave decisions about sharing and participation with her.|Помогите маме сформулировать просьбу и оставьте ей выбор, чем делиться и кого приглашать."],["בגן הפרטי של אורה ברמת אביב עם ההורים של ארי בן השנתיים וחצי|At Ora’s private preschool in Ramat Aviv with Ari’s parents. Ari is two and a half.|В частном саду Оры в Рамат-Авиве с родителями Ари. Ему два с половиной года.","נעים מאוד, אביטל. את שותפה של אורה? נראה אותך בגן בבוקר?|Nice to meet you, Avital. Are you Ora’s partner? Will we see you here in the mornings?|Приятно познакомиться, Авиталь. Вы партнёр Оры? Будете здесь по утрам?","נעים מאוד. אני עובדת באופן עצמאי. אורה מארחת אותי בערב למפגשי תנועה ומשחק עם ילדים והורים.|Lovely to meet you. I work independently. Ora hosts my evening movement and play sessions for children and parents.|Очень приятно. Я работаю самостоятельно. По вечерам провожу у Оры подвижные игры для детей и родителей.","אני מכירה את אורה עוד מהגן בגבעתיים. אשמח להראות לכם את החדר שבו ניפגש.|I’ve known Ora since her preschool in Givatayim. I’d love to show you our room.|Мы знакомы с Орой ещё по садику в Гиватаиме. Могу показать вам комнату для занятий.","הבהירי מה התפקיד שלך ומתי פוגשים אותך. כך ההורים יודעים למי לפנות בבוקר.|Explain your role and hours so parents know who handles mornings.|Объясните свою роль и часы работы. Тогда родители поймут, к кому обращаться утром.","ארי רץ בשמחה לגן, אבל בחצר הוא לא מצטרף למשחקי הכדור.|Ari runs into preschool happily but stays out of ball games in the yard.|Ари с радостью бежит в сад, но во дворе не играет с ребятами в мяч.","מה הוא עושה כשילד אחד מגלגל אליו כדור? ומה קורה כשעוד ילדים מצטרפים?|What does he do when one child rolls him a ball? What changes when others join?|Что он делает, если один ребёнок катит ему мяч? А когда подходят другие дети?","איזה כדור הוא הכי אוהב בבית? נוכל להביא כדור דומה לגן.|Which ball does he like best at home? We could bring a similar one to preschool.|Какой мяч ему больше нравится дома? Можно принести похожий в сад.","בררי מה משתנה בין משחק בזוג למשחק בקבוצה לפני שתבחרי ציוד.|Explore what changes between pair and group play before choosing equipment.|Сначала уточните, чем игра вдвоём отличается от игры в группе. Потом подбирайте инвентарь.","בזוג הוא מחזיר את הכדור. אנחנו רוצים לבוא שנינו, אבל אבא חוזר מאוחר מערבית.|He rolls it back one on one. We’d both like to come, but Dad gets home late from evening prayers.|Вдвоём он катит мяч обратно. Мы оба хотим прийти, но папа поздно возвращается с вечерней молитвы.","באילו ערבים תספיקו להגיע יחד כשארי עוד ערני? נתאם שעה שמתאימה לכם ולו.|Which evenings could you both come while Ari still has energy? We’ll agree on a time that suits all three of you.|В какие вечера вы оба успеете прийти, пока Ари ещё бодр? Согласуем время, удобное для всех троих.","נוכל להתחיל עם אחד מכם. בסוף המפגש אכתוב להורה השני מה עשינו.|We could start with one parent. I’ll write up what we did for the other one.|Для начала можно прийти одному из вас. Второму я напишу, чем мы занимались.","התייחסי לרצון של שניהם להגיע ובדקי גם איך ארי מרגיש בשעה המוצעת.|Acknowledge that both want to attend and check how Ari usually feels at that hour.|Учтите желание обоих прийти и уточните, как Ари обычно чувствует себя в это время.","ביום שני יש לנו ערב פנוי. איך נוכל שנינו להשתתף בלי להעמיס עליו?|We’re free Monday evening. How can we both join in without overwhelming him?|В понедельник вечером мы свободны. Как поучаствовать обоим, чтобы Ари не устал?","אחד מכם יגלגל איתו כדור. השני יחכה לידכם ויצטרף אם ארי יגלגל אליו. תרצו לנסות?|One of you can roll the ball with him. The other waits nearby and joins if Ari rolls it their way. Shall we try?|Один из вас покатает с ним мяч. Второй подождёт рядом и включится, если Ари покатит мяч к нему. Попробуем?","נשב שלושתנו מול ארי ונדגים מסירות בינינו. נציע לו לבחור למי למסור ראשון.|All three of us could sit facing Ari and demonstrate passing. He could choose who gets his first pass.|Мы втроём сядем напротив Ари и покажем, как передаём мяч. Пусть он выберет, кому дать его первым.","התחילי במה שכבר נעים לארי ותני לו להזמין שותף נוסף בעצמו.|Start with what Ari enjoys and let him invite another player.|Начните с того, что Ари уже любит, и дайте ему самому пригласить ещё одного игрока.","ומה אנחנו משלמים אם באים שנינו? אפשר להחליט אחר כך אם להמשיך?|How much do we pay if we both come? Can we decide later whether to continue?|А сколько мы заплатим, если придём вдвоём? Можно потом решить, продолжать ли занятия?","בגן של אורה אתם משלמים 450 ₪ למפגש ערב משפחתי. נבדוק שעה ליום שני, ואחרי המפגש תחליטו אם להמשיך.|At Ora’s you pay ₪450 for the family’s evening session. Let’s check Monday times. You can decide about continuing afterward.|У Оры вы платите 450 ₪ за вечернюю встречу всей семьи. Уточним время в понедельник. После встречи решите, хотите ли продолжать.","נבדוק קודם איזו שעה פנויה ביום שני. אשלח לכם את המחיר ואת פרטי המפגש לפני שתקבעו.|Let’s check which times are open Monday. I’ll send the fee and visit details before you book.|Сначала уточним свободные часы в понедельник. До записи я пришлю вам цену и подробности встречи.","עני ישירות על המחיר ועל האפשרות להחליט בהמשך. השאירי את השעה פתוחה עד שתאושר.|Answer both the fee and commitment questions. Leave the time open until confirmed.|Сразу назовите цену и объясните, когда можно принять решение. Время ещё нужно согласовать."],["שיחת טלפון עם אמא של תמר בת השנה וחצי לקראת שבת|A call before Shabbat with the mother of Tamar, 18 months|Звонок перед шаббатом маме полуторагодовалой Тамар","שלום אביטל, יש לנו רק טלפון כשר לשיחות. אפשר לקבל ממך הדרכה גם ככה?|Hello Avital, we have a kosher phone for calls only. Can we still get coaching?|Здравствуйте, Авиталь. У нас кошерный телефон только для звонков. Нам подойдёт ваша консультация?","בשמחה. אני מדריכה הורים דרך משחק עם הילד. נוכל לדבר בטלפון ולתרגל יחד במפגש, בלי צורך בסרטונים.|Of course. I coach parents through play with their child. We can talk by phone and practise together in person. No videos needed.|Конечно. Я показываю родителям, как играть с ребёнком. Обсудим всё по телефону и попробуем при встрече. Видео не понадобится.","יש לי גם חומר שאפשר לקרוא במחשב. תרצי שאבדוק אילו דפי הדרכה זמינים במייל?|I also have materials you can read on a computer. Shall I check which handouts are available by email?|У меня есть материалы для чтения на компьютере. Узнать, какие памятки можно выслать по электронной почте?","אשרי מיד שאפשר להשתתף בדרך שנוחה לה, בלי להניח שיש לה גישה למחשב.|Confirm that her preferred way works without assuming computer access.|Сразу подтвердите, что удобный ей способ подходит. Не у всех есть доступ к компьютеру.","ביום שישי כשאני מתחילה להכין את הבית לשבת, תמר נתלית לי על הרגליים.|On Fridays when I start getting the house ready for Shabbat, Tamar clings to my legs.|По пятницам, когда я начинаю готовить дом к шаббату, Тамар цепляется за мои ноги.","בפעם האחרונה שזה קרה, מה עשית רגע לפני שהיא נצמדה אלייך? מה היא ניסתה לעשות?|Last time, what were you doing just before she held on? What was she trying to do?|Что вы делали в прошлый раз, когда она к вам прижалась? А что пыталась сделать Тамар?","כמה זמן בערך נמשכות ההכנות לשבת אצלכם? אולי נוכל לתכנן לה כמה משחקים לזמן הזה.|Roughly how long do your Shabbat preparations take? We could plan a few games to fill that time.|Сколько примерно длятся приготовления к шаббату? Можно придумать для неё несколько игр на это время.","בקשי תיאור של רגע אחד. כך תוכלי לזהות מה תמר רוצה לעשות לצד אמא.|Ask about a single moment to discover what Tamar wants to do alongside Mum.|Попросите описать один эпизод. Так легче понять, что Тамар хочет делать рядом с мамой.","כשאני מקפלת מגבות היא מושכת אותן מהסל. אני רוצה לשתף אותה, אבל בשישי אין לי זמן להכין פעילות.|She pulls towels from the basket when I fold them. I want her involved but have no time to set up a game on Friday.|Пока я складываю полотенца, она вытаскивает их из корзины. Хочу её привлечь, но в пятницу некогда готовить игру.","נישאר עם הסל והמגבות שכבר לידך. באיזה חלק מהקיפול היית שמחה לתת לה תפקיד קטן?|Let’s use the basket and towels already there. Which part of the task would you like her to help with?|Оставим корзину и полотенца, которые уже под рукой. В какой части дела вам хотелось бы дать ей поучаствовать?","אולי ביום חמישי בערב נכין סל צעצועים מיוחד ליום שישי ונניח אותו לידך?|Could we put together a Friday toy basket on Thursday evening and set it beside you?|Может, в четверг вечером приготовим особую корзину игрушек для пятницы и поставим рядом с вами?","שמרי על שתי הבקשות שלה, לשתף את תמר ולחסוך הכנות.|Keep both priorities in view, including Tamar and avoiding extra preparation.|Учтите обе просьбы мамы. Ей хочется привлечь Тамар к делу и обойтись без подготовки.","הייתי שמחה שהיא תגיש לי מגבת. מה לומר כדי שזה יהיה משחק?|I’d love her to hand me a towel. What could I say to make it a game?|Хочу, чтобы она подавала мне полотенце. Как превратить это в игру?","שבי לידה, הושיטי כף יד ושאלי בניגון אם יש מגבת בשבילך. חכי לראות אם תמר רוצה למסור לך.|Sit beside her and hold out a hand. Ask in a singsong voice if there’s a towel for you. Wait to see if she wants to pass one.|Сядьте рядом и протяните ладонь. Нараспев спросите, найдётся ли для вас полотенце. Подождите, захочет ли Тамар его передать.","אפשר לשיר יחד שיר שאתן אוהבות בזמן הקיפול ולתת לתמר להוציא מגבות לפי הקצב שלה.|You could sing a favourite song as you fold and let Tamar take towels out at her own pace.|Можно петь любимую песенку, пока вы складываете полотенца, а Тамар пусть достаёт их в своём темпе.","הדגימי לאמא הזמנה קצרה למסירה והשאירי לתמר זמן לענות בתנועה.|Model a brief invitation to pass a towel and allow time for Tamar to respond with a gesture.|Покажите маме короткое приглашение передать полотенце и дайте Тамар время ответить движением.","אפשר משהו כתוב שאקח הביתה? לפני שבת אני כבר לא פנויה לשיחות.|Can I take something home on paper? I can’t take calls just before Shabbat.|Можно взять с собой памятку на бумаге? Перед шаббатом мне уже не до звонков.","אכין כרטיס עם ציור של היד והמגבת והמשפט שבחרת. תרצי שנדבר ביום ראשון או שתתקשרי כשתרצי?|I’ll draw the hand and towel on a card with your chosen phrase. Shall we talk Sunday, or would you rather call when ready?|Нарисую ладонь и полотенце на карточке и запишу вашу фразу. Созвонимся в воскресенье или вы сами позвоните, когда удобно?","אכתוב לך כמה משחקים לשבוע הקרוב על דף אחד ואשאיר למטה את שעות המענה שלי.|I’ll write a few games for the week on one sheet and add my phone hours at the bottom.|Запишу несколько игр на неделю на одном листе, а внизу укажу, в какие часы можно звонить.","תני לה תזכורת למשחק שבחרה ותאמי המשך במועד שנוח לה.|Give her a reminder of the game she chose and agree on a convenient follow-up.|Оставьте напоминание о выбранной игре и согласуйте удобное время следующего разговора."],["פגישת היכרות עם ההורים של מיכל בת החמש שמתלבטים ורוצים להתייעץ עם הרב|Meeting Michal’s parents. She is five and they want to consult their rabbi.|Знакомство с родителями пятилетней Михаль. Перед решением они хотят посоветоваться с раввином.","לפני שנקבע נרצה לשאול את הרב שלנו. איך נסביר לו מה את עושה?|We’d like to ask our rabbi before booking. How can we explain your work?|Перед записью хотим посоветоваться с нашим раввином. Как объяснить ему, чем вы занимаетесь?","בשמחה. אני אביטל, מלווה ילדים והורים במשחקי תנועה. יחד מתבוננים במה שנוח לילדה ומתאימים את המשחק לתגובות שלה.|Of course. I’m Avital. I guide children and parents in movement games. Together we notice what feels comfortable and adapt to the child’s responses.|Конечно. Я Авиталь, веду подвижные игры с детьми и родителями. Вместе смотрим, что удобно ребёнку, и меняем игру по его реакции.","אוכל לתת לכם את רשימת המשחקים והאביזרים שלי כדי שיהיו לכם כמה דוגמאות להראות לרב.|I could give you my list of games and equipment so you have examples to show your rabbi.|Могу дать вам список игр и инвентаря, чтобы у вас были примеры для раввина.","תארי בפשטות מה את עושה ומה תפקיד המשפחה, כדי שיוכלו להסביר במילים שלהם.|Describe your role and the family’s part simply so they can explain it in their own words.|Простыми словами объясните свою роль и участие семьи. Тогда родители смогут пересказать это сами.","באירועים משפחתיים כשהמוזיקה מתחילה מיכל מכסה את האוזניים ורצה אלינו.|At family celebrations Michal covers her ears and runs to us when the music starts.|На семейных праздниках Михаль закрывает уши и бежит к нам, как только включают музыку.","כשהיא מגיעה אליכם, מה היא מבקשת? איפה באירוע היא בוחרת להיות כשאתם נותנים לה לבחור?|When she comes to you, what does she ask for? Where does she choose to be when she has a say?|О чём она просит, когда прибегает к вам? Где на празднике ей самой хочется побыть?","איזו מוזיקה בדרך כלל משמיעים באירועים האלה? אילו שירים היא אוהבת לשמוע בבית?|What music is usually played at these events? Which songs does she enjoy at home?|Какая музыка обычно звучит на этих праздниках? Какие песни ей нравятся дома?","הקשיבי לבקשה של מיכל ולבחירת המקום שלה כדי להבין מה כבר עוזר לה.|Listen for Michal’s request and where she chooses to go to understand what already helps.|Уточните, о чём просит Михаль и куда хочет пойти. Это подскажет, что ей уже помогает.","היא מבקשת לצאת איתנו למבואה. אם נתייעץ, נצטרך לספר לרב את כל הסיפור שלה?|She asks us to go into the lobby with her. If we consult our rabbi, do we need to share her whole story?|Она просит выйти с ней в фойе. Когда будем советоваться с раввином, придётся рассказывать о ней всё?","אתם תבחרו מה לשתף. אוכל להכין תיאור כללי של המפגש בלי שם ובלי פרטים אישיים. את השאלה לרב תנסחו בעצמכם.|You decide what to share. I can describe the session without names or personal details. You can put your question to the rabbi in your own words.|Вы решите, чем делиться. Я опишу встречу без имён и личных подробностей. Вопрос раввину вы сформулируете сами.","אכין לכם סיכום של השיחה לעיון בבית. תוכלו לעבור עליו יחד ולבחור מה מתאים למסור.|I’ll prepare a summary of our conversation for you to read at home. You can decide together what to pass on.|Подготовлю для вас запись нашей беседы. Дома вы сможете вместе выбрать, что передать.","הציעי מראש תיאור כללי והשאירי את ההחלטה על פרטים אישיים בידי ההורים.|Offer a general description up front and leave decisions about personal details to the parents.|Сначала предложите общее описание. Решение о личных подробностях оставьте родителям.","יש דוגמה למשחק שאפשר להסביר לו? חשוב לנו שמיכל תוכל לצאת גם בלי לדבר.|Can you give us an example to describe? We want Michal to be able to leave without speaking.|Можно пример игры для нашего разговора? Хотим, чтобы Михаль могла попроситься выйти без слов.","בחדר שקט נבחר עם מיכל סימן ביד. נלך יחד וכשהיא תסמן, נעצור ונלווה אותה למקום שבחרה.|In a quiet room we can choose a hand signal with Michal. We’ll walk together, stop at her signal and go with her to her chosen spot.|В тихой комнате выберем с Михаль жест. Пойдём вместе, по её сигналу остановимся и проводим её в выбранное место.","נשחק בחדר שקט ונצייר יחד מפה של האולם והמבואה. היא תוכל לצבוע את הפינות האהובות עליה.|We could draw a map of the hall and lobby together in a quiet room. She can colour her favourite places.|В тихой комнате вместе нарисуем план зала и фойе. Она сможет раскрасить любимые уголки.","הראי איך תכבדי את הסימן של מיכל בפועל. כך ההורים יודעים איך להגיב בלי לבקש הסבר ברגע רועש.|Show how you will honor her signal so parents can respond without asking for an explanation in the noise.|Покажите, как откликнуться на жест Михаль. Родителям не придётся просить её объясняться посреди шума.","ניקח את הדוגמה ונדבר איתו. אפשר לחזור אלייך רק אחרי שנחליט?|We’ll take that example and talk to him. Can we contact you once we’ve decided?|Возьмём этот пример и поговорим с раввином. Можно связаться с вами, когда примем решение?","כמובן. הנה התיאור הכללי והמספר שלי. אם תבחרו להמשיך, נתחיל מבחירת הסימן עם מיכל.|Of course. Here’s the general outline and my number. If you decide to continue, we’ll start by choosing a signal with Michal.|Конечно. Вот общее описание и мой номер. Если решите продолжить, начнём с выбора жеста вместе с Михаль.","אפשר להשאיר את ההחלטה פתוחה. תרצו שאתקשר בסוף השבוע לשמוע אילו שאלות עלו?|We can leave the decision open. Would you like me to call at the end of the week to hear what questions came up?|Можно пока ничего не решать. Хотите, я позвоню в конце недели и узнаю, какие вопросы возникли?","כבדי את הבקשה שהם ייזמו את השיחה הבאה והזכירי מה תהיה נקודת ההתחלה.|Respect their wish to make the next call and remind them where you would start.|Уважайте их желание позвонить самим и напомните, с чего начнётся встреча."],["שאלות בזום אחרי ערב היכרות עם אמא של יעל בת השלוש|A Zoom conversation after a parent night with the mother of three-year-old Yael|Вопросы в Zoom после родительской встречи с мамой трёхлетней Яэль","כשאת אומרת ספורט טיפולי הוליסטי, זה כמו ריפוי בעיסוק? את מאבחנת את הילדים?|When you say holistic therapeutic sport, is that like occupational therapy? Do you diagnose children?|Что такое холистический спорт для детей? Это эрготерапия? Вы проводите диагностику?","אני מלווה התפתחות דרך משחקי תנועה והדרכת הורים. אני מתעניינת גם בשגרה בבית ובגן. אינני מרפאה בעיסוק ואיני מאבחנת.|I support development through movement play and parent coaching. I also ask about daily life at home and preschool. I’m not an occupational therapist and I don’t diagnose.|Я помогаю развитию через подвижные игры и работу с родителями. Учитываю жизнь дома и в саду. Я не эрготерапевт и не провожу диагностику.","אני עובדת עם ילדים בגילים שונים ומשלבת תנועה, משחק ושיחה עם ההורים. אוכל להראות לך מערך לדוגמה.|I work with different ages, combining movement, play and parent conversations. I can show you a sample session.|Я работаю с детьми разного возраста, совмещаю движение, игру и беседу с родителями. Могу показать пример занятия.","הגדירי מה את מציעה ועני במפורש על שאלת האבחון והמקצוע.|Explain what you offer and answer both questions about diagnosis and professional scope directly.|Расскажите, что предлагаете. Прямо ответьте на вопросы о диагностике и квалификации.","יעל יכולה לצייר שעות. במפגש בגן היא רוצה להצטרף לילדים ולא יודעת איך.|Yael could draw for hours. At preschool circle time she wants to join the others but doesn’t know how.|Яэль может рисовать часами. На общем занятии в саду она хочет присоединиться к ребятам, но не знает как.","מה קורה כשילדה אחת מתיישבת לצייר לידה? איך יעל מראה שהיא רוצה לשחק איתה?|What happens when one child sits beside her to draw? How does Yael show she wants to play together?|Что происходит, когда рядом садится рисовать одна девочка? Как Яэль показывает, что хочет поиграть с ней?","מה יעל הכי אוהבת לצייר? נוכל לאסוף כמה ציורים שלה ולבחור איזה מהם להביא למפגש.|What does Yael most enjoy drawing? We could pick a few of her pictures and choose one for the visit.|Что Яэль больше всего любит рисовать? Можно собрать несколько рисунков и выбрать один для встречи.","השתמשי באהבה לציור כדי לברר איך יעל כבר יוצרת קשר עם ילדה אחת.|Use her love of drawing to explore how she already connects with one other child.|Через любимое рисование выясните, как Яэль уже общается с одним ребёнком.","היא מושיטה לה צבע. אגב, אנחנו משפחה דתית אבל אני מעדיפה הסברים בלי ציטוטים מהמקורות.|She offers her a crayon. By the way, we’re observant but I prefer explanations without religious quotations.|Она протягивает девочке мелок. К слову, мы религиозная семья, но я предпочитаю объяснения без цитат из священных текстов.","בשמחה, נדבר דרך דוגמאות מהגן. כשיעל מושיטה צבע היא כבר מזמינה מישהי לעשות איתה משהו.|Of course, let’s use preschool examples. When Yael offers a crayon she’s already inviting someone to do something with her.|Конечно, возьмём примеры из сада. Протягивая мелок, Яэль уже приглашает другого ребёнка заняться чем-то вместе.","אני מבינה. לפני שנמשיך תרצי לפרט אילו סוגי הסברים נוחים לך ואילו פחות?|I understand. Before we go on, would you like to explain which kinds of examples you like and which you don’t?|Понимаю. Хотите перед продолжением подробнее рассказать, какие объяснения вам подходят, а какие нет?","קבלי את ההעדפה שכבר הביעה וחזרי לדוגמה שלה. אין צורך שתצדיק את הבחירה.|Accept her stated preference and return to her example. She needn’t justify her choice.|Примите пожелание мамы и вернитесь к её примеру. Ей незачем объяснять свой выбор.","איך עוברים מהצבע שהיא מושיטה למשחק תנועה עם חברה?|How do we go from handing over a crayon to playing a movement game with a friend?|Как перейти от передачи мелка к подвижной игре с подругой?","אפשר להזמין את יעל לצייר קו באוויר ולתת לחברה לחקות אותה. אחר כך יעל תבחר אם להתחלף.|Invite Yael to draw a line in the air for her friend to copy. Then Yael can decide if she wants to swap roles.|Предложим Яэль провести линию в воздухе, а подруге повторить движение. Потом Яэль решит, хочет ли поменяться ролями.","נוכל להכין יחד סדרת כרטיסים עם ציורי תנועות ולהראות ליעל איך משחקים בכל כרטיס בנפרד.|We can prepare movement cards together and show Yael how to play with each one on her own.|Можно подготовить карточки с движениями и показать Яэль, как играть с каждой из них отдельно.","חברי בין התנועה המוכרת לה לבין תור של חברה במשחק אחד קצר.|Link a familiar movement with a friend’s turn in one brief game.|Свяжите знакомое движение с ходом подруги в одной короткой игре.","ואם אחליט לבדוק גם ריפוי בעיסוק, איך לסכם את מה שראינו בלי לתת ליעל תווית?|If I decide to look into occupational therapy too, how can I describe what we’ve seen without labeling Yael?|Если я решу обратиться и к эрготерапевту, как описать наши наблюдения без ярлыков?","כתבי שהיא מציעה צבע לחברה ובמפגש הקבוצתי מחכה בצד. תוכלי להביא את הדוגמאות למרפאה בעיסוק ולשאול מה כדאי לברר.|Write that she offers a friend a crayon and waits on the edge of the group. Bring those examples to an occupational therapist and ask what to explore.|Запишите, что она предлагает подруге мелок, а в группе ждёт в стороне. С этими примерами можно спросить эрготерапевта, что стоит уточнить.","אשלח לך את תיאור משחק הקו באוויר. תוכלי להראות אותו למרפאה בעיסוק אם תבחרי להיפגש איתה.|I’ll send the air-drawing game description. You can show it to an occupational therapist if you decide to meet one.|Я пришлю описание игры с линией в воздухе. Можете показать его эрготерапевту, если решите к нему обратиться.","תני לאמא מילים לתיאור התנהגות שראתה והותירי את ההערכה לבעלת המקצוע.|Give Mum language for what she observed and leave assessment to the qualified professional.|Помогите маме описать то, что она видела. Оценку оставьте профильному специалисту."],["אחרי הגן בשיחה עם אבא של שמואל בן החמש, שלומד בגן חרדי|After pickup with the father of Shmuel, five, who attends a Haredi preschool|После занятий с отцом пятилетнего Шмуэля из ультраортодоксального детского сада","שלום אביטל, יש לי כמה דקות עד האוטובוס. את עובדת גם עם המלמד של הילדים?|Hello Avital, I have a few minutes before my bus. Do you work with the children’s teacher too?|Здравствуйте, Авиталь. У меня несколько минут до автобуса. Вы работаете и с меламедом детей?","נעים מאוד. אני מדריכה משפחות במשחקי תנועה. אם תרצו, נוכל לתאם עם המלמד רעיון קצר שיתאים לגן. מה מעסיק אותך?|Good to meet you. I coach families in movement play. With your agreement we can discuss a simple idea with the melamed. What’s on your mind?|Рада знакомству. Я веду подвижные игры с семьями. С вашего согласия можем обсудить с меламедом идею для сада. Что вас беспокоит?","אשמח לספר לך על המפגשים שלי עם ילדים וצוותים. נוכל לקבוע זמן לשיחה ארוכה יותר בטלפון.|I’d be happy to describe my work with children and staff. We could arrange a longer conversation by phone.|Буду рада рассказать о работе с детьми и педагогами. Можем договориться о более долгом разговоре по телефону.","עני בקצרה על שיתוף הפעולה ותני לאבא לנצל את הדקות שיש לו.|Answer briefly about collaboration so Dad can use the few minutes he has.|Коротко ответьте о сотрудничестве, чтобы папа успел задать свой вопрос.","כששמואל יוצא ממשחק בחצר כדי לשתות, הוא לא מצליח להשתלב שוב. המלמד רוצה לעזור.|When Shmuel leaves a game in the yard to get a drink, he struggles to rejoin. His teacher wants to help.|Когда Шмуэль отходит попить, ему сложно вернуться в игру во дворе. Меламед хочет помочь.","איך נראה הרגע שבו הוא חוזר? מה עזר לו בפעם האחרונה שהצליח להצטרף שוב?|What happens when he comes back? What helped the last time he managed to rejoin?|Что происходит, когда он возвращается? Что помогло в последний раз, когда ему удалось снова включиться?","כמה פעמים בשבוע זה קורה? אפשר לבקש מהמלמד לספור כמה פעמים שמואל יוצא מהמשחק.|How often does that happen? We could ask the teacher to count how many times Shmuel leaves the game.|Как часто это бывает? Можно попросить меламеда посчитать, сколько раз Шмуэль выходит из игры.","מקדי את השיחה בחזרה למשחק. חפשי עם אבא מה כבר עבד פעם אחת.|Focus on rejoining the game. Find out with Dad what worked once before.|Сосредоточьтесь на возвращении в игру. Узнайте у папы, что уже однажды помогло.","כשחבר שמר לו תור הוא חזר. אפשר לדבר עם המלמד בלי שכל הצוות ישמע מה סיפרתי על הבית?|He came back when a friend saved him a turn. Can we talk to the teacher without sharing our home life with the whole staff?|Когда друг сохранил за ним очередь, он вернулся. Можно поговорить с меламедом, не рассказывая всем педагогам про наш дом?","נכתוב יחד שאלה על החזרה למשחק בלבד. תוכל למסור אותה בעצמך, או לאשר לי למי לפנות ומה לומר.|Let’s draft a question just about rejoining play. You can pass it on yourself or tell me exactly whom I may contact and what I may say.|Составим вопрос только о возвращении в игру. Передайте его сами или согласуйте со мной, к кому я могу обратиться и что сказать.","נוכל לקבוע שיחה אישית בשעה שקטה עם המלמד. תרצה לבדוק מתי נוח לו לדבר?|We could arrange a quiet time for a private call with the teacher. Would you like to ask when he’s free?|Можем договориться о личном разговоре с меламедом в спокойное время. Хотите узнать, когда ему удобно?","הפרידי בין הסכמה ליצור קשר לבין הסכמה לשתף מידע. בררי את שתיהן.|Agree separately on permission to make contact and on what may be shared.|Отдельно согласуйте сам контакт и то, какие сведения можно сообщить.","אני מעדיף לדבר איתו בעצמי. איזה משחק אוכל להציע לו להפסקה הבאה?|I’d rather speak to him myself. What game can I suggest for the next break?|Я лучше поговорю с ним сам. Какую игру предложить на следующую перемену?","אפשר להציע משחק גלגול כדור בזוג. כששמואל חוזר, החבר שואל אם לשמור לו את הגלגול הבא. ננסה את זה יחד?|Suggest rolling a ball in pairs. When Shmuel returns, his partner asks if he wants the next roll. Shall we try it together?|Предложите катать мяч в парах. Когда Шмуэль вернётся, напарник спросит, оставить ли ему следующий ход. Попробуем вместе?","אפשר להציע למלמד להדגים לילדים מסלול של שלוש תחנות כדור בתחילת ההפסקה ולתת להם לבחור תחנה.|The teacher could demonstrate three ball stations at the start of the break and let children choose one.|Меламед может в начале перемены показать три упражнения с мячом и предложить детям выбрать одно.","בני את המשחק סביב ההזמנה ששמואל כבר הגיב אליה. תני לאבא דרך להדגים אותה למלמד.|Build on the invitation Shmuel already responded to. Give Dad a way to demonstrate it to the teacher.|Используйте приглашение, на которое Шмуэль уже откликнулся. Покажите папе, как объяснить игру меламеду.","האוטובוס מגיע. מה לשאול את המלמד מחר כשאני אוסף את שמואל?|My bus is coming. What should I ask the teacher at pickup tomorrow?|Подходит автобус. О чём завтра спросить меламеда, когда заберу Шмуэля?","שאל מה שמואל עשה כשהציעו לו תור אחרי שחזר. אם תרצה, ספר לי אחר כך מה שמעת ונחשוב יחד על ההמשך.|Ask what Shmuel did when someone offered him a turn on his return. If you like, tell me what you hear and we’ll consider the next step.|Спросите, что сделал Шмуэль, когда ему предложили ход после возвращения. Если захотите, расскажите мне, и обсудим следующий шаг.","אכין לך דף מעקב עם כמה שאלות על כל ההפסקות השבוע. תוכל לקחת אותו ממני בפעם הבאה.|I’ll prepare a sheet with questions about all the breaks this week. You can pick it up next time.|Я подготовлю лист наблюдений с вопросами обо всех переменах за неделю. Заберёте его в следующий раз.","סיימי בשאלה אחת שאבא יוכל לזכור בדרך לאוטובוס. השאירי את הפנייה למלמד בידיו.|Close with one question Dad can remember on his way to the bus. Leave the teacher conversation to him.|Завершите одним вопросом, который папа запомнит по дороге к автобусу. Дайте ему самому поговорить с меламедом."]];
+
+let pilot={};
+function showDemos(){clinicSave();shut();ready(highest());sound('click')}
+function info(i){return tr(demoData[i][1])}
+function cardDemo(k){
+ return '<div class="demoKid"><span class="portrait" id="coachHead"></span><div><strong>'+caseLabel(k)+'</strong><small>'+tr(children[k].theme)+'</small></div></div>'
 }
+function startGame(){
+ if(mode!=='ready'||modal)return;
+ const [k,,brief]=demoData[level];
+ const role=L('אתם מדגימים להורה. במהלך המשחק נעצור כדי להתאים את הפעילות לתגובת הילד.','You’re demonstrating for a parent. Pause mid-game to adapt to the child’s response.','Вы показываете игру родителю. В середине будет пауза, чтобы учесть реакцию ребёнка.');
+ panel('brief',info(level),cardDemo(k)+'<p>'+tr(brief)+'</p>'+banner(goalText())+'<p class="fine">'+role+'</p>'+A('beginDemo',icon('play')+L('התחלת הדגמה','Start demo','Начать показ'),'go')+A('briefLevels',L('בחירת שלב','Choose level','Выбрать уровень'),'backText'));
+ drawThumb('coachHead',portraitArt(k));action('beginDemo',()=>{shut();runDemo()});action('briefLevels',levels)
+}
+function checkDemo(){
+ if(pilot.asked||modal||mode!=='play')return;
+ if(speed>0?active<2||jumpTime>=0:kind==='memory'?hits<1||memState!==2:hits<1||breathState!==0)return;
+ pilot.asked=true;pilot.flip=Math.random()>.5;demoChoice()
+}
+function demoChoice(){
+ const [k,,,cue,good,other,why]=demoData[level];
+ let h=cardDemo(k)+'<div class="thread demoThread"><div class="incoming">'+tr(cue)+'</div></div>';
+ if(pilot.adapted){
+  h+=banner(tr(why),'ok')+'<div class="workStat"><span>'+L('התאמת הפעילות','Adaptation','Адаптация')+'</span><bdi dir="ltr">+'+pilot.bonus+' ★</bdi></div>'+A('demoResume',icon('play')+L('המשך עם ההתאמה','Try the adjustment','Продолжить с изменением'),'go')
+ }else{
+  if(pilot.retry)h+=banner(L('מה הילד מבקש כרגע? נסו אפשרות אחרת.','What does the child want right now? Try the other option.','Чего сейчас хочет ребёнок? Попробуйте другой ответ.'));
+  h+='<div class="stack">'+[0,1].map(i=>A('adjust'+i,'<span class="stepN">'+(i+1)+'</span><span>'+tr(i===+pilot.flip?good:other)+'</span>','choice')).join('')+'</div>'
+ }
+ panel('adapt',L('איך נתאים את המשחק?','How would you adapt?','Как изменить игру?'),h+A('leaveDemo',goClinic(),'backText'),false);
+ drawThumb('coachHead',portraitArt(k));action('leaveDemo',()=>enterClinic());
+ if(pilot.adapted)action('demoResume',()=>{shut();refresh();setHint(goalText());if(kind==='memory')memHint()});
+ else for(let j of [0,1])action('adjust'+j,()=>{
+  if(j!==+pilot.flip){pilot.retry=true;sound('miss');demoChoice();return}
+  pilot.adapted=true;pilot.bonus=pilot.retry?5:15;
+  if([1,6,11].includes(level))speed*=.68;
+  if(kind==='memory')pilot.pairs=true;
+  if(kind==='calm')pilot.extra=2;
+  if(level===2)pilot.step=true;if(level===0)pilot.wait=elapsed+.642;
+  sound('coin');demoChoice()
+ })
+}
+function showHoop(g,p,i){
+ const [x,y,s]=p,gy=y+s*.967,color=[teal,'#ff7046','#9067f5'][i%3];
+ oval(g,x,gy+s*.03,s*.781,s*.213,'#74362488');
+ oval(g,x,gy,s*.782,s*.24,cream);oval(g,x,gy,s*.739,s*.21,color);oval(g,x,gy,s*.541,s*.131,'#ffd08b');
+ const a=prop('cueGear'+level,()=>stamp(138,140,1.698,.283,.808,()=>{
+   if(level===6)gameBall(0,.468,0,.458);
+   else if(kind==='balance'){tube(0,.161,0,.568,.453,.293,teal,21);tube(0,.35,0,.44,.44,.135,sun)}
+   else marker(0,0,1.11)
+ }));
+ if(kind==='balance'||level===6)showStamp(g,a,x,gy,s*.68);else showStamp(g,a,x+(events[i].lane<0?1:-1)*s*1.019,gy-.061*s,s*.527);
+ spark(g,x+.056*s,gy-s*(.961+.096*sin(T*3+i)),s*.172)
+}
+function roleIntro(){
+ return '<div class="trainerStrip">'+icon('careHands')+simName()+'</div>'
+}
+
+
+function teammate(g){
+ if(!pilot.adapted||!(level===0||level===11))return;
+ const adult=level===11,cam=onBoard(),right=px<=0?1:-1;
+ const offset=pilot.mateOffset??right*1.19;
+ const [x,y,s]=project(px+offset,0,cam?1.9:.547);
+ const phase=round(13*travel/2.25)%13,cycle=phase*TAU/13,st=adult?5:11;
+ const form=prop('partner-'+st+'-'+phase,()=>stamp(172,222,2.47,.153,.935,()=>runner(cycle/4,'run',PI,cycle+.47,0,0,0,st)));
+ const scale=s*(adult?.936:.809);
+ shadow(g,x+.071*scale,y,.62*scale,.167*scale,.32);
+ showStamp(g,form,x,y-jumpHeight*scale,scale)
+}
+
+
 function goalText(){
+ if(pilot.step)return L('לחצו לצעד מעל הפס','Tap to step across the line','Нажмите для шага через полоску');
  switch(kind){
  case 'memory':return L('זכרו את הסדר וחזרו עליו','Watch the shapes, then repeat','Запомни и повтори фигуры')
  case 'calm':return L('מלאו את הבועה ושחררו כשהטבעת זהובה','Grow the bubble and release at gold','Отпусти пузырь, когда кольцо станет золотым')
  case 'jump':return L('לחצו לקפיצה לפני כל משוכה','Jump just before each hurdle','Прыгай перед каждым барьером')
  case 'balance':return L('עקבו אחרי שביל הטורקיז','Follow the turquoise path','Следуй по бирюзовой дорожке')
- case 'combo':return L('אספו כוכבים וקפצו מעל משוכות','Collect stars and jump the hurdles','Собирай звёзды и прыгай через барьеры')
- default:return L('עברו בין הנתיבים ואספו '+goal+' כוכבים','Switch lanes and collect '+goal+' stars','Меняй дорожки и собери '+goal+' звёзд')
+ case 'combo':return L('עברו בחישוקים וקפצו מעל משוכות','Follow hoops and hop over hurdles','Двигайтесь по обручам и прыгайте')
+ default:return L('עברו בין הנתיבים לפי החישוקים','Switch lanes to follow the hoops','Меняйте дорожку по обручам')
  }
 }
 let audioCtx,master;
@@ -1807,7 +1994,8 @@ function shut(){
 }
 function back(){
  if(modal.startsWith('care-')){careBack();return}
- if(modal==='result')return;
+ if(modal==='pitchZone'&&mode==='result'){resultDialog();return}
+ if(modal==='result'||modal==='adapt')return;
  if((modal==='help'||modal==='language'||modal==='levels'||modal==='profile')&&backModal==='pause'){pauseGame();return}
  if(modal==='levels'&&backModal==='result'){resultDialog();return}
  shut();refresh()
@@ -1822,7 +2010,7 @@ function help(){
  const memoryHelp=L('צפו ברצף, ואז לחצו על הצורות באותו סדר. לחצו על ״שוב״ כדי לצפות ברצף פעם נוספת.','Watch the sequence and tap the shapes in order. Choose Repeat to see it again.','Посмотри на фигуры и нажми их в том же порядке. Нажми «Повтор», чтобы увидеть подсказку.');
  const calmHelp=L('לחצו לחיצה ארוכה כדי להגדיל את הבועה. כשהטבעת הופכת לזהב, שחררו. אפשר לשאוף ולנשוף בנחת בקצב הבועה.','Press and hold to grow the bubble. Release when the ring turns gold. You can breathe in and out gently with the bubble.','Удерживай кнопку, чтобы надуть пузырь. Отпусти, когда кольцо станет золотым. Можно спокойно дышать в ритме пузыря.');
  const keyboard=kind==='calm'?L('מקש הרווח','Hold Space','Удерживай пробел'):kind==='memory'?'1 · 2 · 3':kind==='jump'?'↑ / Space · C':kind==='combo'?'← → / A D · ↑ / Space · C':'← → / A D · C';
- panel('help',info(level),'<p>'+(kind==='memory'?memoryHelp:kind==='calm'?calmHelp:kind==='jump'?L('לחצו על כפתור הקפיצה או החליקו למעלה לפני כל משוכה.','Tap jump or swipe up just before each hurdle.','Нажми кнопку прыжка или смахни вверх перед барьером.'):kind==='combo'?runHelp:L('הריצה אוטומטית. מחליקים לצדדים או לוחצים על החצים כדי לאסוף כוכבים.','You run automatically. Swipe sideways or tap the arrows to collect stars.','Бег автоматический. Смахивай в стороны или нажимай стрелки, чтобы собирать звёзды.'))+'</p><div class="bonus" dir="ltr">'+keyboard+'</div><p>'+L('אספו נקודות כדי לבנות מתקנים בפארק. כל מתקן נותן נקודות בונוס.','Earn points to build your park. Every facility adds a scoring bonus.','Строй спортивный парк за очки. Каждый объект даёт бонус к счёту.')+'</p><div class="stack">'+(speed?A('assist',assistText(),'soft'+(save.assist?' selected':''))+A('cam',cameraText()):'')+A('pick',L('בחירת דמות','Choose player','Выбрать героя'))+A('ok',L('הבנתי','Got it','Понятно'),'go')+'</div>');
+ panel('help',info(level),'<p>'+(kind==='memory'?memoryHelp:kind==='calm'?calmHelp:kind==='jump'?L('לחצו על כפתור הקפיצה או החליקו למעלה לפני כל משוכה.','Tap jump or swipe up just before each hurdle.','Нажми кнопку прыжка или смахни вверх перед барьером.'):kind==='combo'?runHelp:L('הדמות נעה בעצמה. החליקו לצדדים או לחצו על החצים כדי לעבור בחישוקים.','The avatar moves automatically. Swipe or tap arrows to follow the hoops.','Персонаж движется сам. Смахивайте или нажимайте стрелки, чтобы пройти через обручи.'))+'</p><div class="bonus" dir="ltr">'+keyboard+'</div><p>'+L('אספו נקודות כדי לבנות מתקנים בפארק. כל מתקן נותן נקודות בונוס.','Earn points to build your park. Every facility adds a scoring bonus.','Строй спортивный парк за очки. Каждый объект даёт бонус к счёту.')+'</p><div class="stack">'+(speed?A('assist',assistText(),'soft'+(save.assist?' selected':''))+A('cam',cameraText()):'')+A('pick',L('בחירת דמות','Choose player','Выбрать героя'))+A('ok',L('הבנתי','Got it','Понятно'),'go')+'</div>');
  if(speed){action('assist',toggleAssist);action('cam',toggleCamera)}action('pick',profile);action('ok',back)
 }
 function cameraText(){return icon('eye')+(save.firstPerson?L('מבט מהעיניים','First person','От первого лица'):L('מבט מאחור','Chase camera','Вид сзади'))}
@@ -1831,13 +2019,13 @@ function toggleCamera(){
  if(modal&&$('cam'))$('cam').innerHTML=cameraText();
  if(!modal)toast(save.firstPerson?L('ריצה בגוף ראשון','First-person run','Бег от первого лица'):L('מצלמה מאחור','Chase camera','Камера сзади'))
 }
-function assistText(){return L('הדרכה משלב 6','Guide from level 6','Помощь с уровня 6')+' · '+(save.assist?'✓':L('כבויה','Off','Выкл.'))}
+function assistText(){return L('סיוע בכיוון','Direction cues','Подсказки')+' · '+(save.assist?'✓':L('כבויה','Off','Выкл.'))}
 function toggleAssist(){
  save.assist=!save.assist;persist();sound('click');$('assist').innerHTML=assistText();$('assist').classList.toggle('selected',save.assist)
 }
 function profile(){
  if(!modal)backModal='';
- panel('profile',L('בחירת דמות','Choose a player','Выбери героя'),'<div class="rail">'+[0,1,2].map(i=>A('face'+i,'','soft face'+(save.avatar===i?' selected':''),'aria-label="'+(i+1)+'"')).join('')+'</div><p>'+L('אפשר להחליף דמות בלחיצה עליה לפני הריצה.','Tap your player before a run to switch.','До старта нажми на героя, чтобы сменить его.')+'</p>');
+ panel('profile',L('דמות להדגמה','Demo avatar','Кто покажет игру'),'<div class="rail">'+[0,1,2].map(i=>A('face'+i,'','soft face'+(save.avatar===i?' selected':''),'aria-label="'+(i+1)+'"')).join('')+'</div><p>'+L('אפשר להחליף דמות בלחיצה עליה לפני הריצה.','Tap your player before a run to switch.','До старта нажми на героя, чтобы сменить его.')+'</p>');
  for(let i=0;i<3;i++){
   let a=stamp(243,400,1.68,.015,.977,()=>runner(0,'ready',-.08,0,0,0,0,i));$('face'+i).appendChild(a.c);
   action('face'+i,()=>{save.avatar=i;persist();sound('start');back()})
@@ -1847,13 +2035,13 @@ function highest(){let n=save.ratings.indexOf(0);return n<0?11:n}
 function rating(n){return '<div class="rating">'+[0,1,2].map((v)=>'<span class="'+(n>v?'':'dim')+'">'+icon('star')+'</span>').join('')+'</div>'}
 function levels(){
  backModal=modal;let unlocked=highest();
- panel('levels',L('מפת השלבים','Levels','Уровни'),'<div class="grid">'+Array.from({length:12},(_,i)=>A('lv'+i,'<b>'+(i+1)+'</b>'+(i<=unlocked?rating(save.ratings[i]):icon('lock')),'soft'+(i===level?' selected':''),(i>unlocked?'disabled ':'')+'title="'+info(i)+'" aria-label="'+(i+1)+' '+info(i)+'"')).join('')+'</div><p>'+L('ניקוד מצטבר','Total score','Всего очков')+' · '+save.total+'</p>'+(save.best[level]?'<div class="bonus">'+L('שיא בשלב','Level best','Рекорд уровня')+' '+(level+1)+' · '+save.best[level]+'</div>':''));
+ panel('levels',L('הדגמות למטפלים','Practitioner demos','Показ занятий'),'<div class="grid demoGrid">'+Array.from({length:12},(_,i)=>A('lv'+i,'<b>'+(i+1)+'</b><small dir="auto">'+info(i)+'</small>'+(i<=unlocked?rating(save.ratings[i]):icon('lock')),'soft'+(i===level?' selected':''),(i>unlocked?'disabled ':'')+'title="'+info(i)+'" aria-label="'+(i+1)+' '+info(i)+'"')).join('')+'</div><p>'+L('ניקוד מצטבר','Total score','Всего очков')+' · '+save.total+'</p>'+(save.best[level]?'<div class="bonus">'+L('שיא בשלב','Level best','Рекорд уровня')+' '+(level+1)+' · '+save.best[level]+'</div>':''));
  for(let i=0;i<=unlocked;i++)action('lv'+i,()=>{sound('click');shut();ready(i)})
 }
 function pauseGame(){
  if(mode!=='play')return;
- panel('pause',pauseText(),'<p>'+info(level)+'</p><div class="stack">'+A('resume',L('ממשיכים','Resume','Продолжить')+icon('play'),'go')+A('restart',icon('repeat')+L('מתחילים מחדש','Restart level','Начать заново'))+(speed?A('cam',cameraText()):'')+A('pauseLevels',L('שלבים','Levels','Уровни'))+A('instructions',icon('help')+L('איך משחקים','How to play','Как играть'))+A('langs',icon('language')+'עברית · EN · RU')+'</div>');
- if(speed)action('cam',toggleCamera);action('resume',back);action('restart',()=>{shut();ready(level)});action('pauseLevels',levels);action('instructions',help);action('langs',languages)
+ panel('pause',pauseText(),'<p>'+info(level)+'</p><div class="stack">'+A('resume',L('ממשיכים','Resume','Продолжить')+icon('play'),'go')+A('restart',icon('repeat')+L('מתחילים מחדש','Restart level','Начать заново'))+(speed?A('cam',cameraText()):'')+A('pauseLevels',L('שלבים','Levels','Уровни'))+A('instructions',icon('help')+L('איך משחקים','How to play','Как играть'))+A('langs',icon('language')+'עברית · EN · RU')+A('pauseClinic',goClinic())+'</div>');
+ if(speed)action('cam',toggleCamera);action('resume',back);action('restart',()=>{shut();ready(level)});action('pauseLevels',levels);action('instructions',help);action('langs',languages);action('pauseClinic',()=>enterClinic())
 }
 function setHint(s,flag=''){
  if($('hint').textContent!==s)$('hint').textContent=s;
@@ -1872,18 +2060,18 @@ function stats(){
 function refresh(){
  if(mode==='clinic'){syncClinic();return}
  show('care',false);show('meter',true);show('dock',true);show('clinicBack',mode==='ready');
- $('clinicBack').innerHTML=icon('file')+L('למפגשים','Sessions','Занятия');
+ $('clinicBack').innerHTML=icon('file')+L('לתרגול','Practice','Практика');
  document.documentElement.dir=save.lang===0?'rtl':'ltr';document.documentElement.lang=['he','en','ru'][save.lang];
- document.title='Move Bay • '+L('מפרץ התנועה','Holistic Sports','Парк движения');
+ document.title='Move Bay • '+simName();
  document.body.dataset.view=mode;
  show('hud',mode!=='park');show('parkUI',mode==='park');
  let idle=mode==='ready',playing=mode==='play',mem=kind==='memory',calm=kind==='calm';
  $('language').innerHTML=icon('language')+['HE','EN','RU'][save.lang];title('language','עברית / English / Русский');
  soundIcon();$('menu').innerHTML=icon(idle?'help':'pause');title('menu',idle?L('איך משחקים','How to play','Как играть'):pauseText());
  $('levelLabel').innerHTML='<span class="word">'+lvl()+'</span>'+icon('flag')+' '+(level+1);$('levelLabel').title=info(level);title('levelLabel',lvl()+' '+(level+1)+' · '+info(level));
- $('town').innerHTML=townI+'<span>'+L('הפארק שלי','My park','Мой парк')+'</span>';
+ $('town').innerHTML=townI+'<span>'+L('לפארק','Park','Парк')+'</span>';
  $('levels').innerHTML=mapI+'<span>'+L('שלבים','Levels','Уровни')+'</span>';
- $('start').innerHTML=icon('play')+L('מתחילים','Play','Играть');
+ $('start').innerHTML=icon('play')+L('הדגמה','Demo','Показ');
  $('repeat').innerHTML=icon('repeat')+L('שוב','Repeat','Повтор');
  show('start',idle);show('levels',idle);show('town',idle);show('tools',idle||playing);
  show('playKeys',playing&&!calm);show('breathe',playing&&calm);show('repeat',playing&&mem);
@@ -1894,9 +2082,10 @@ function refresh(){
   $(key).style.setProperty('--pad',padColors[j]);
   title(key,(mem?[L('משולש','Triangle','Треугольник'),L('עיגול','Circle','Круг'),L('מעוין','Diamond','Ромб')]:[L('שמאלה','Left','Влево'),L('קפיצה','Jump','Прыжок'),L('ימינה','Right','Вправо')])[j])
  }
+ if(pilot.step){title('middle',L('צעד','Step','Шаг'));$('middle').innerHTML='<svg aria-hidden="true" viewBox="0 0 32 32" fill="currentColor"><g transform="rotate(-12 9 12)"><ellipse cx="9" cy="10" rx="5" ry="7"/><ellipse cx="9" cy="21" rx="3.8" ry="3.3"/></g><g transform="rotate(12 22 16)"><ellipse cx="22" cy="15" rx="5" ry="7"/><ellipse cx="22" cy="26" rx="3.8" ry="3.3"/></g></svg>'}
  show('middle',mem||kind==='combo'||kind==='jump');
  show('left',kind!=='jump');show('right',kind!=='jump');
- if(idle)setHint(goalText());
+ if(idle)setHint(info(level));
  if(playing&&calm)calmHint();
  if(playing&&mem)memHint();
  stats()
@@ -1934,6 +2123,7 @@ function clearTouch(){
  if(holding){holding=false;breathVal=0;breathClock=0;breathState=0}
 }
 function ready(n){
+ inPractice=false;pilot={};
  horizon=H*(W/H<.8?.322:.302);level=clamp(n,0,11);[kind,goal,speed]=courses[level];sky=null;
  travel=hits=misses=score=combo=elapsed=lane=desired=px=jumpHeight=memState=memTimer=breathVal=breathState=breathClock=active=feedback=perfect=beatTime=0;
  angle=.44;jumpTime=-1;memLight=-1;particles=[];result=null;holding=false;
@@ -1946,7 +2136,7 @@ function ready(n){
  finish=d+.65;
  mode='ready';clearTouch();lightKey(-1);refresh();show('toast',false)
 }
-function startGame(){
+function runDemo(){
  if(mode!=='ready'||modal)return;
  unlockAudio();sound('start');mode='play';elapsed=0;
  if(kind==='memory')showSequence();
@@ -1989,7 +2179,7 @@ function endLevel(){
  mode='celebrate';resultTime=0;lightKey(-1);jumpHeight=0;clearTouch();
  const won=hits>=goal,total=speed>0?events.length:goal;
  const medals=won?(misses===0&&hits===total?3:hits/total>=.799&&misses<=2?2:1):0;
- const bonus=won?15+medals*5:0,bank=round((score+bonus)*facilityCount()*.05);
+ const bonus=(won?15+medals*5:0)+(pilot.bonus||0),bank=round((score+bonus)*facilityCount()*.05);
  const earned=score+bonus+bank;
  result={won,medals,total,bonus,bank,earned,newBest:won&&earned>save.best[level]};
  save.total+=earned;save.coins+=earned;
@@ -2002,8 +2192,8 @@ function skillName(){
  switch(kind){
   case 'balance':return L('שיווי משקל ותכנון תנועה','Balance and movement planning','Равновесие и планирование')
   case 'memory':return L('זיכרון חזותי ותנועה','Visual memory and movement','Зрительная память и движение')
-  case 'calm':return L('נשימה וקצב אישי','Breathing and rhythm','Дыхание и ритм')
-  case 'jump':return L('קפיצה ותזמון','Jumping and timing','Прыжки и чувство времени')
+  case 'calm':return L('סימן חזותי למנוחה','A visual cue for rest','Зрительный сигнал к отдыху')
+  case 'jump':return pilot.step?L('התאמה מניתור לצעד','Adapting a jump to a step','Переход от прыжка к шагу'):L('קפיצה ותזמון','Jumping and timing','Прыжки и чувство времени')
   case 'combo':return L('תיאום ותגובה לשינויים','Coordination and reaction','Координация и реакция')
   default:return L('התמצאות במרחב','Spatial awareness','Ориентирование в пространстве')
  }
@@ -2012,13 +2202,14 @@ function resultDialog(){
  mode='result';
  const {won,medals,total,bonus,bank,earned}=result;
  let row=(a,b,cl='')=>'<div class="rec '+cl+'"><span>'+a+'</span><span dir="ltr">'+b+'</span></div>';
- panel('result',won?(level===11?L('אלופי המפרץ!','Bay champions!','Чемпионы залива!'):L('השלב הושלם!','Level complete!','Уровень пройден!')):L('כמעט הצלחתם!','Nearly there!','Почти получилось!'),
+ panel('result',won?(level===11?L('כל ההדגמות הושלמו!','All demos complete!','Все показы пройдены!'):L('השלב הושלם!','Level complete!','Уровень пройден!')):L('כמעט הצלחתם!','Nearly there!','Почти получилось!'),
  (won?rating(medals)+'<p class="bonus">'+skillName()+'</p>':'<p>'+L('המטרה לשלב הזה היא','This level needs','Цель уровня')+' '+goal+' · '+L('נסו עם הדרכה','Try with the guide','Попробуй с подсказками')+'</p>')+
- row(info(level),hits+' / '+total)+row(fruits(),score)+(bonus?row(L('בונוס סיום','Finish bonus','Бонус за финиш'),'+'+bonus,'bonus'):'')+(bank?row(L('בונוס פארק','Park bonus','Бонус парка'),'+'+bank,'bonus'):'')+
+ row(info(level),hits+' / '+total)+row(fruits(),score)+(bonus?row(L('התאמה וסיום','Adaptation and finish','Адаптация и финиш'),'+'+bonus,'bonus'):'')+(bank?row(L('בונוס פארק','Park bonus','Бонус парка'),'+'+bank,'bonus'):'')+
  row(L('נוסף לתקציב','Added to budget','Добавлено в бюджет'),'<span class="cost">'+icon('coin')+' +'+earned+'</span>')+
  (!canSave?'<p>'+L('ההתקדמות תישמר רק עד לסגירת המשחק.','Progress lasts for this session only.','Прогресс доступен до закрытия игры.')+'</p>':'')+
- A('next',won?(level===11?L('לפארק שלי','My park','Мой парк'):L('לשלב','Level','Уровень')+' '+(level+2)):L('ניסיון מודרך','Guided retry','С подсказками'),'go')+
- '<div class="rail">'+A('again',icon('repeat')+L('שוב','Replay','Ещё раз'))+A('endPark',level===11?L('שלבים','Levels','Уровни'):L('לפארק','Park','Парк'))+'</div>',false);
+ A('next',won?(level===11?parkName():L('לשלב','Level','Уровень')+' '+(level+2)):L('ניסיון מודרך','Guided retry','С подсказками'),'go')+
+ '<div class="rail">'+A('again',icon('repeat')+L('שוב','Replay','Ещё раз'))+A('endPark',level===11?L('שלבים','Levels','Уровни'):L('לפארק','Park','Парк'))+'</div>'+A('inviteDemo',icon('horn')+inviteTitle(),'soft pitchEnd')+A('demoToKid',icon('kids')+L('תרגול עם ','Practise with ','С ребёнком · ')+tr(children[demoData[level][0]].name),'backText')+A('demoOut',goClinic(),'backText'),false);
+ action('inviteDemo',()=>pitchZone(zoneOf(demoData[level][0]),-1));action('demoToKid',()=>Lab.start(demoData[level][0]));action('demoOut',()=>enterClinic());
  action('next',()=>{
   if(won&&level===11){shut();ready(11);openPark();return}
   if(!won){save.assist=true;persist()}
@@ -2046,21 +2237,22 @@ function runStep(dt){
  px=lerp(px,desired,1-Math.exp(-dt*14));
  if(jumpTime>=0){
   jumpTime+=dt;let f=clamp(jumpTime/.882,0,1);
-  jumpHeight=1.293*4*f*(1-f);
+  jumpHeight=(pilot.step?.123:1.293)*4*f*(1-f);
   if(f>=1)jumpTime=-1
  }
  if(elapsed<.443)return;
+ if(pilot.adapted&&(level===0||level===11)){const old=pilot.mateOffset??(px<=0?1.19:-1.19);pilot.mateOffset=lerp(old,lane<0?1.19:lane>0?-1.19:old<0?-1.19:1.19,min(1,7.7*dt));if(pilot.wait>elapsed)return}
  let e=events[active],delta=speed*dt,lead=e?e.d-travel:100;
- let assist=(level<=2||save.assist)&&hits<goal;
+ let assist=(level<=2||save.assist||pilot.adapted)&&(hits<goal||pilot.adapted);
  if(e){
   let correct=e.lane===lane;
   let k=!correct?(lane<e.lane?2:0):e.high&&jumpTime<0?1:-1;
   const showCoach=assist&&lead<speed*(k===1?.54:1.081);
   if(showCoach&&k>=0){
-   lightKey(k);setHint([L('שמאלה','Go left','Влево'),L('קפצו עכשיו!','Jump now!','Прыгай!'),L('ימינה','Go right','Вправо')][k],'coach')
+   lightKey(k);setHint(pilot.step?goalText():[L('שמאלה','Go left','Влево'),L('קפצו עכשיו!','Jump now!','Прыгай!'),L('ימינה','Go right','Вправо')][k],'coach')
   }else{
    lightKey(-1);
-   if(feedback<elapsed)setHint(hits>=goal?L('כוכבי בונוס','Bonus stars','Бонусные звёзды'):kind==='balance'?L('הישארו על השביל','Stay on the trail','Держись тропы'):kind==='jump'?goalText():L('אספו כוכבים','Collect stars','Собирай звёзды'))
+   if(feedback<elapsed)setHint(hits>=goal?L('תרגול נוסף','Extra practice','Ещё практика'):kind==='balance'?L('הישארו על השביל','Stay on the trail','Держись тропы'):kind==='jump'?goalText():L('עקבו אחרי החישוקים','Follow the hoops','Следуйте по обручам'))
   }
   if(assist){
    let gateAt=speed*(e.high?.371:.354);
@@ -2069,8 +2261,9 @@ function runStep(dt){
   travel+=delta;
   if(e.d-travel<=.087){
    const valid=abs(px-e.lane*laneWidth)<.949&&(!e.high||jumpHeight>.38||assist&&jumpTime>=0);
+   if(pilot.adapted&&level===0)pilot.wait=elapsed+.642;
    if(valid){hit(e.high?15:10);setHint(combo>1?L('רצף','Streak','Серия')+' \u2066×'+combo+'\u2069':L('נהדר!','Nice!','Супер!'),'ok')}
-   else{miss();setHint(L('ממשיכים לכוכב הבא','On to the next star','Вперёд, к следующей звезде'))}
+   else{miss();setHint(L('לסימון הבא','Next marker','К следующей метке'))}
    feedback=elapsed+.673;e.resolved=true;active++;lightKey(-1)
   }
  }else{
@@ -2079,7 +2272,7 @@ function runStep(dt){
  if(travel>=finish)endLevel()
 }
 function showSequence(){
- memSequence=courses[level][3][hits].slice();
+ memSequence=courses[level][3][hits].slice(0,pilot.pairs?2:undefined);
  memPos=memIdx=0;memTimer=.535;memState=0;memLight=-1;memBeat=level===3?.784:.623;lightKey(-1);memHint()
 }
 function memHint(){
@@ -2134,7 +2327,7 @@ function breatheOut(){
  const held=max(breathClock,(performance.now()-breathStart)/1000);
  if(breathState!==4){
   breathVal=clamp(held/breathLimit,0,1);
-  breathState=breathVal>=.868 && held<=breathLimit+(level===4?1.61:.92)?2:4
+  breathState=breathVal>=.868 && held<=breathLimit+(level===4?1.61:.92)+(pilot.extra||0)?2:4
  }
  holding=false;
  if(breathState===2){breathState=3;hit(33);note(659,1.92,0,.32,'sine',262)}
@@ -2147,7 +2340,7 @@ function calmStep(dt){
   const time=max(breathClock,(performance.now()-breathStart)/1000);
   breathVal=min(1,time/breathLimit);
   if(breathState===1&&breathVal>.868){breathState=2;calmHint();note(790,.49)}
-  if(time>breathLimit+(level===4?1.61:.92)){breathState=4;breatheOut()}
+  if(time>breathLimit+(level===4?1.61:.92)+(pilot.extra||0)){breathState=4;breatheOut()}
  }else if(breathState>=3){
   breathVal=max(0,breathVal-dt/(breathState===3?2.31:.77));
   if(breathVal<=0){if(hits>=goal)endLevel();else{breathClock=0;breathState=0;calmHint()}}
@@ -2208,7 +2401,7 @@ function update(dt){
  if(particles.length)particles=particles.filter(p=>p.age<p.life);
  if(mode==='play'){
   elapsed+=dt;
-  if(kind==='memory')memoryStep(dt);else if(kind==='calm')calmStep(dt);else runStep(dt)
+  if(kind==='memory')memoryStep(dt);else if(kind==='calm')calmStep(dt);else runStep(dt);checkDemo()
  }else if(mode==='celebrate'){
   resultTime+=dt;if(resultTime>1.081)resultDialog()
  }
@@ -2218,76 +2411,57 @@ function update(dt){
 // Park simulation. Each occupied plot attracts a visitor and adds a score multiplier.
 let parkImage=null,parkScale,parkY,parkX,moveFrom=-1;
 const lotPositions=[[-5,-2.74],[0,-2.74],[5,-2.74],[-5,2.74],[0,2.74],[5,2.74]],pitch=.719,prices=[70,100,130,155,185,215];
-function facilityName(i){
- return [
- L('גן פרחים','Flower garden','Сад цветов'),L('טרמפולינה','Trampoline','Батут'),
- L('מגרש כדורסל','Hoop court','Баскетбол'),
- L('בריכת שחייה','Swimming pool','Бассейн'),
- L('ביתן יוגה','Yoga pavilion','Зал йоги'),L('פארק טיפוס','Climbing park','Скалодром')
- ][i]
-}
+function facilityName(i){return [
+ L('משטח לתינוקות','Infant play mat','Коврик малыша'),
+ L('שביל שיווי משקל','Balance trail','Равновесие'),
+ L('משחק בתורות','Taking turns','Игра по очереди'),
+ L('מגע ויצירה','Touch and art','Творчество'),
+ L('פינת רגיעה','Quiet corner','Тихий уголок'),
+ L('הדרכת הורים','Parent coaching','Для родителей')][i]}
+const areaTone=['#f0816b','#21bca8','#4f9bed','#bc7beb','#535ab8','#ea9e2b'];
 function facility(n){
- switch(n){
- case 0:
-  tube(0,.143,0,1.76,1.73,.251,'#ffbb63',28);
-  tube(0,.28,0,1.615,1.614,.125,'#78bc21',28);
-  for(let j=0;j<12;j++){
-   let x=sin(j*PI/6)*1.22,z=cos(j*PI/6)*1.22;
-   bush(x,.517,z,.42,j%2?'#75c637':'#1eb857');
-   for(let k=0;k<3;k++)ball(x+.218*sin(k*2),.795,z+.214*cos(k*2),.135,.121,.136,[white,pink,'#ffe32b'][j%3],8)
+ const c=areaTone[n];
+ tube(0,.17,0,2.06,2.06,.145,'#bb874a',36);tube(0,.264,0,2.02,2.03,.11,cream,36);
+ tube(0,.344,0,1.926,1.929,.093,c,36);
+ const put=(key,x,z,s,yaw=0)=>{push(x,.407,z,yaw,0,0,s);equip(key,0);pop()};
+ if(n===0){
+  cushion(-.364,.401,.116,.828,'#51cebf');
+  push(-.366,.552,.096,-.29,0,0,.751);babyModel(0,false,0);pop();
+  put('babyBowl',.957,-.347,.487,-.515);
+  for(let j=0;j<8;j++){
+   const p=i=>[-.46+1.034*cos(PI*i/8),.388+1.314*sin(PI*i/8),-.815];
+   stick(p(j),p(j+1),.084,cream);
+   if(j>1&&j<7&&j%2===0){const [x,y,z]=p(j);stick([x,y,z],[x,y-.27,z],.018,teal);ball(x,y-.351,z,.124,.124,.124,[sun,pink,blue][j/2-1],9)}
   }
-  tube(0,.706,0,.694,.527,.847,'#36bbde',20);tube(0,1.102,0,.72,.797,.18,cream);
-  ball(0,1.219,0,.694,.151,.691,'#32e9ef');stick([0,1.18,0],[0,1.734,0],.083,blue);
-  star3(0,1.973,0,.481);break;
- case 1:
-  for(let i=0;i<8;i++){
-   let X=cos(i*PI/4)*1.501,Z=sin(i*PI/4)*1.501;
-   stick([X,.06,Z],[X,.87,Z],.091,'#778696');
-   if(i>3||i===0){stick([X,.81,Z],[X,2.239,Z],.065,teal);ball(X,2.24,Z,.116,.114,.108,sun,9)}
+ }else if(n===1){
+  put('greenBowl',.59,-.62,.69,.27);
+  for(let i=0;i<3;i++)floorRing(-.97+.838*i,.473,.658+.203*sin(i*3.88),.403,[pink,sun,cream][i]);
+  marker(-1.149,-.446,.986);marker(1.373,.575,.721)
+ }else if(n===2){
+  put('tunnel',.313,-.495,.79,.169);marker(-1.138,.164,.69);marker(1.221,.463,.64);
+  floorRing(-.443,.449,.993,.508,cream);
+  gameBall(-.482,.81,.98,.369);gameBall(.526,.677,.883,.288)
+ }else if(n===3){
+  put('draw',.38,-.363,.98,-.328);put('cloth',-.969,.651,.677);put('towers',.677,.956,.376)
+ }else if(n===4){
+  put('quiet',-.387,.08,.96);put('bottle',.861,.612,.6);
+  for(let x of [-1,1])stick([1.252*x,.398,-.763],[1.252*x,2.301,-.763],.069,wood);
+  for(let j=0;j<6;j++){
+   const x=-1.359+j*.453;
+   push(x+.22,2.275,-.49,0,.196);
+   box(0,0,0,.469,.13,1.904,j%2?'#65ddcb':cream);ball(0,-.064,.925,.231,.198,.095,j%2?'#65ddcb':cream,10);pop()
   }
-  tube(0,.728,0,1.788,1.784,.439,'#265cbd',24);
-  tube(0,.984,0,1.829,1.799,.194,teal,25);
-  tube(0,1.08,0,1.499,1.49,.052,navy,25);
-  push(0,1.16,0,0,-PI/2);ring(0,0,0,1.25,.058,white);star3(0,0,0,.738);pop();break;
- case 2:
-  box(0,.129,0,3.676,.18,3.56,'#158dc6');
-  box(0,.231,0,3.46,.054,3.347,'#ff893f');
-  box(0,.262,-.641,1.426,.052,1.916,'#0cb3cb');
-  push(0,.294,.26,0,-PI/2);ring(0,0,0,.65,.049,white);pop();
-  stick([0,.19,-1.62],[0,2.566,-1.62],.103,navy);
-  box(0,2.33,-1.505,1.868,1.3,.121,white);box(0,2.31,-1.428,.965,.711,.073,red);
-  box(0,2.314,-1.404,.799,.549,.09,cream);
-  push(0,1.997,-.944,0,-PI/2);ring(0,0,0,.447,.067,red);pop();
-  for(let i=0;i<10;i++)stick([.434*sin(i*.628),1.96,-.944+.434*cos(i*.628)],[.27*sin(i*.628),1.422,-.944+.27*cos(i*.628)],.024,white);
-  ball(1.016,.651,.911,.398,.398,.398,'#ff690f');
-  ring(1.016,.655,.911,.39,.021,navy);break;
- case 3:
-  box(0,.192,0,3.911,.337,3.44,white);box(0,.354,0,3.525,.133,3.034,'#11b7f2');
-  for(let i=-1;i<2;i++){
-   for(let j=-4;j<5;j++)box(i*.853-.389,.443,j*.319,.087,.067,.319,j%2?white:red);
-   box(i*.897,.363,1.487,.467,.245,.378,blue)
+ }else{
+  put('wall',0,-.912,.828);
+  for(let j=0;j<3;j++){
+   const x=(j-1)*1.079,z=.938-.543*abs(j-1),c=[blue,red,teal][j];
+   tube(x,.54,z,.46,.46,.299,wood,16);tube(x,.711,z,.485,.485,.171,c,16);
+   push(x,.92,z+.285,j*.04);box(0,0,0,.844,.528,.141,c);pop()
   }
-  ball(.024,.64,-.4,.24,.242,.246,sun);umbrella(1.344,.41,-1.23,.718,red);break;
- case 4:
-  tube(0,.179,0,2,1.955,.323,wood,8);
-  tube(0,.352,0,1.826,1.81,.083,cream,8);
-  for(let j=-1;j<=1;j++)box(j*.79,.423,0,.574,.062,1.91,[teal,pink,blue][j+1]);
-  for(let i=0;i<6;i++)stick([1.72*cos(i*PI/3),.278,1.72*sin(i*PI/3)],[1.72*cos(i*PI/3),1.893,1.72*sin(i*PI/3)],.081,wood);
-  tube(0,1.974,0,2.048,1.451,.478,'#00c1b6',12);
-  tube(0,2.416,0,1.55,.117,.592,'#00dcc5',12);
-  ball(0,2.731,0,.148,.16,.161,sun);break;
- case 5:
-  box(0,.126,0,3.905,.206,3.28,teal);
-  for(let i of [-1,1]){
-   stick([i*1.422,.247,-.988],[i*1.422,2.931,-.988],.104,wood);
-   stick([i*1.422,.247,.538],[i*1.422,2.931,-.988],.103,wood)
-  }
-  box(0,1.513,-.955,2.735,2.593,.337,'#624cc6');
-  for(let j=0;j<5;j++)for(let i=0;i<4;i++)ball(-.915+i*.618+sin(j)*.179,.531+j*.492,-.721,.131,.113,.145,[sun,teal,red,white][(i+j)%4],8);
-  stick([-1.56,2.92,-.99],[1.56,2.92,-.99],.131,sun);
-  for(let j=0;j<4;j++)box(.92-j*.521,.341+j*.112,1.178,.41,.128,.51,[red,sun,blue,pink][j])
  }
 }
+
+
 function parkPoint(x,z,h=0){return [parkX+x*parkScale,parkY+(z*sin(pitch)-h*cos(pitch))*parkScale]}
 function makePark(){
  const g=surface(W*R,H*R),d=g.getContext('2d');d.scale(R,R);
@@ -2339,7 +2513,7 @@ function makePark(){
  parkImage=g;
  for(let i=0;i<6;i++){
   let pos=parkPoint(...lotPositions[i],save.lots[i]===-1?.236:.975);
-  $('lot'+i).style.left=pos[0]+'px';$('lot'+i).style.top=pos[1]+'px'
+  $('lot'+i).style.setProperty('--unit',s+'px');$('lot'+i).style.left=pos[0]+'px';$('lot'+i).style.top=pos[1]+'px'
  }
 }
 function drawPark(g){
@@ -2357,38 +2531,41 @@ function drawPark(g){
   shadow(g,p[0],p[1],parkScale*.319,parkScale*.146,.478);
   showStamp(g,guy,p[0],p[1]-abs(sin(u*19))*parkScale*.063,parkScale*.319,cos(u)>0?1:-1)
  }
+ // Animated visitors are shown alongside the equipment, never on the infant prop.
  for(let i=0;i<6;i++){
-  let n=save.lots[i];if(n<0)continue;
-  let [x,z]=lotPositions[i],h=.389,a=T*1.9+i,sz=.345,r=parkScale;
-  if(n===0){
-   for(let k=0;k<3;k++){
-    let p=parkPoint(x+sin(a+k*2)*1.261,z+.658*cos(a+k),1.231+.45*cos(a*2.4+k));
-    for(let j of [-1,1])oval(g,p[0]+j*r*.063,p[1],r*.057,r*(.053+.069*abs(cos(a*4))),[pink,cream,sun][k],.58*j)
-   }
-   continue
-  }
-  if(n===1)h=1.26+.99*abs(sin(a*1.45));
-  if(n===2){
-   x-=.659;z+=.644;let p=parkPoint(x+.593,z,.649+abs(cos(3*a))*.622);
-   oval(g,...p,r*.132,r*.132,'#fc6a17')
-  }
-  if(n===3){x+=.13;z+=.806*sin(a*.775);h=.033;let p=parkPoint(x,z,.69);oval(g,...p,r*.391,r*.144,'#ffb914')}
-  if(n===4){x+=.58;z+=1.319;h=.438;sz=.273}
-  if(n===5){x-=.697;z-=.44;h=1.46+.593*cos(a*1.11)}
-  let p=parkPoint(x,z,h),who=prop('sport'+n,()=>stamp(143,198,2.437,.28,.923,()=>runner(.38,n===2?'run':n===5?'beam':'win',n===5?PI:.39,.643,0,0,0,n%3)));
-  showStamp(g,who,...p,r*sz)
+  const n=save.lots[i];if(n<0)continue;
+  const [x,z]=lotPositions[i],a=T*1.93+i,r=parkScale;
+  if(n===2){const p=parkPoint(x+.858*sin(a),z+.526,.693);oval(g,...p,r*.165,r*.165,'#ffdf3d');spark(g,p[0],p[1],r*.079)}
+  const p=parkPoint(x+(n%2?1.39:-1.39),z+.995,.419);
+  const visitor=prop('mentor'+n,()=>stamp(155,220,2.56,.323,.938,()=>runner(.5,n===1?'beam':n===4?'calm':'ready',n%2?-.48:.5,.456,0,0,0,n+1)));
+  shadow(g,p[0],p[1],r*.285,r*.091,.44);
+  showStamp(g,visitor,p[0],p[1]-r*.04*abs(sin(a)),r*.467)
  }
 }
+let afterPark='lab';
 function openPark(){
+ afterPark=mode==='ready'?'demo':mode==='clinic'&&!inPractice?'clinic':'lab';
+ if(modal)shut();
+ if(!facilityCount()){save.lots[1]=0;persist()}
  mode='park';moveFrom=-1;refresh();parkUI();sound('click')
+}
+function closePark(){
+ if(moveFrom!==-1){moveFrom=-1;parkUI();return}
+ if(afterPark==='demo')ready(level);
+ else if(afterPark==='clinic')enterClinic();else Lab.start()
 }
 function parkUI(){
  parkImage=null;
  const count=facilityCount();$('parkBack').innerHTML=icon('close');title('parkBack',L('חזרה','Back','Назад'));
- $('parkHead').innerHTML='<strong>'+L('הפארק שלי','My park','Мой парк')+'</strong><div class="stats"><span dir="ltr">'+icon('coin')+save.coins+'</span><span dir="ltr">'+icon('star')+' +'+count*5+'%</span></div>';
- $('parkHint').textContent=moveFrom!==-1?L('בחרו מגרש להעברה','Pick the new plot','Выбери другое место'):count===6?L('לחצו על מתקן כדי להעביר אותו','Tap a facility to move it','Нажми на объект, чтобы его переместить'):L('לחצו על + כדי לבנות','Tap + to build','Нажми +, чтобы построить');
- $('lots').innerHTML=save.lots.map((n,j)=>A('lot'+j,n<0?icon('plus'):'','pin'+(n<0?'':' built'),'aria-label="'+(n<0?L('מגרש','Plot','Участок')+' '+(j+1):facilityName(n))+'"')).join('');
- for(let j=0;j<6;j++)action('lot'+j,()=>selectPlot(j))
+ $('parkHead').innerHTML='<strong>'+parkName()+'</strong><div class="stats"><span dir="ltr">'+icon('coin')+save.coins+'</span><span dir="ltr">'+icon('star')+' +'+count*5+'%</span></div>';
+ $('parkHint').textContent=moveFrom!==-1?L('בחרו שטח להעברה','Pick the new plot','Куда перенести?'):count===6?L('בחרו תחנה לתרגול','Tap a station to practise','Выберите зону'):L('תחנה לתרגול · פלוס לבנייה','Tap a station to play · + to build','Зона для игры · + для стройки');
+ $('lots').innerHTML=save.lots.map((n,j)=>A('lot'+j,n<0?icon('plus'):'<span>'+facilityName(n)+'</span>','pin'+(n<0?'':' built'),'aria-label="'+(n<0?L('שטח','Plot','Участок')+' '+(j+1):facilityName(n))+'"')).join('');
+ for(let j=0;j<6;j++)action('lot'+j,()=>selectPlot(j));
+ $('parkActions').innerHTML=A('parkSession',icon('kids')+L('תצפית בפארק','Observation','Наблюдение'),'miniBtn')+A('parkOutreach',icon('horn')+L('ערב הורים','Parent night','Встреча'),'miniBtn')+A('parkHome',goClinic(),'miniBtn');
+ const scene=caseWalk();
+ $('walkOffer').innerHTML='<span class="portrait" id="walkHead"></span><span><strong>'+visitName()+' · '+caseLabel(scene.k)+'</strong><span class="offerLine">'+tr(obBank[scene.k][scene.n][0])+'</span></span>'+icon('play');
+ drawThumb('walkHead',portraitArt(scene.k));action('walkOffer',parkVisit);
+ action('parkSession',parkVisit);action('parkOutreach',()=>{enterClinic();Gan.open()});action('parkHome',()=>enterClinic())
 }
 function selectPlot(j){
  if(moveFrom!==-1){
@@ -2397,11 +2574,26 @@ function selectPlot(j){
  }
  const n=save.lots[j];
  if(n>-1){
-  panel('lot',facilityName(n),'<p>'+L('בונוס קבוע של 5% לניקוד בכל שלב','Adds 5% to every level score','Бонус 5% к очкам каждого уровня')+'</p>'+A('transfer',L('העברה למגרש אחר','Move to another plot','Переместить'),'go'));
+  const focus=[
+   'התבוננו בכיוון המבט של התינוק ותרגלו עם ההורה מתי להמתין ומתי להפסיק.|Read an infant’s gaze and practise when to wait or stop with the parent.|Наблюдайте за взглядом малыша. Вместе с родителем решите, когда подождать или закончить.',
+   'תכננו מעבר בין סימונים והתאימו את הקצב לבחירה של הילד.|Plan a path between markers at the child’s pace.|Спланируйте путь между метками в темпе ребёнка.',
+   'בחרו משחק כדור או הזמנה למשחק בזוג, ותרגלו החלפת תורות.|Choose a ball activity or an invitation to play and practise taking turns.|Выберите игру в мяч или приглашение в пару и потренируйте очерёдность.',
+   'הציעו בחירה בין חומרים והקשיבו לבקשה לשנות או לעצור.|Offer a choice of materials. Notice requests to switch or stop.|Предложите выбор материалов. Замечайте просьбы сменить занятие или остановиться.',
+   'מצאו עם המשפחה סימן למעבר ממשחק לתחילת מנוחה.|Find a family cue for moving from active play to rest.|Вместе с семьёй найдите сигнал к переходу от игры к отдыху.',
+   'הציגו להורים את העבודה של אביטל. התאמנו בהקשבה, בהסבר ובהזמנה למפגש.|Introduce Avital’s practice. Listen, explain and invite a family to a session.|Представьте работу Авиталь. Выслушайте семью, объясните подход и пригласите на занятие.'
+  ];
+  const job=[7,5,0,1,6,2][n];
+  panel('lot',facilityName(n),'<div class="parkPreview" id="parkPreview"></div><p>'+tr(focus[n])+'</p>'+A('fromArea',icon(n===5?'chat':'kids')+(n===5?Meet.name():L('בחירת ילד לתרגול','Choose a child','Выбрать ребёнка')),'go')+
+    '<div class="stack">'+A('fromJob',icon('chat')+roleLabels()[job][0],'choice')+A('parkPitch',icon('horn')+L('הצגת התחנה להורים','Pitch this station','Представить зону родителям'),'choice')+'</div>'+
+    '<p class="fine">'+L('תוספת 5% לניקוד בהדגמות','Adds 5% to demonstration scores','Добавляет 5% к очкам за показ')+'</p>'+A('transfer',icon('repeat')+L('העברה לשטח אחר','Move station','Переместить'),'backText'));
+  $('parkPreview').appendChild(stamp(424,302,5.76,.48,.7,()=>facility(n),-.324).c);
+  action('fromArea',()=>{if(n===5){enterClinic();Meet.home()}else{Lab.start();Lab.kids(n)}});
+  action('fromJob',()=>{enterClinic();openJob(job)});
+  action('parkPitch',()=>pitchZone(n,j));
   action('transfer',()=>{shut();moveFrom=j;parkUI()});return
  }
- let available=prices.map((_,i)=>i).filter(i=>!save.lots.includes(i));
- panel('build',L('בוחרים מתקן','Build a facility','Что построить?'),'<p class="cost">'+icon('coin')+save.coins+'</p><div class="shop">'+available.map(i=>A('item'+i,'<span>'+facilityName(i)+'</span><span class="cost">'+icon('coin')+prices[i]+'</span>','',save.coins<prices[i]?'disabled':'')).join('')+'</div><p>'+L('כל מתקן מוסיף 5% לניקוד. צוברים נקודות במשחק.','Each facility adds 5% to your score. Play levels to earn points.','Каждый объект добавит 5% к счёту. Очки можно заработать на уровнях.')+'</p>');
+ const available=prices.map((_,i)=>i).filter(i=>!save.lots.includes(i));
+ panel('build',L('הקמת תחנה טיפולית','Build a practice station','Создать зону'),'<p class="cost">'+icon('coin')+save.coins+'</p><div class="shop">'+available.map(i=>A('item'+i,'<span>'+facilityName(i)+'</span><span class="cost">'+icon('coin')+prices[i]+'</span>','',save.coins<prices[i]?'disabled':'')).join('')+'</div><p class="fine">'+L('צוברים מטבעות בתרגול עם ילדים ובשיחות עם הורים. כל תחנה מוסיפה 5% לניקוד בהדגמות.','Earn coins by working with children and talking to parents. Each station adds 5% to demo scores.','Практикуйтесь с детьми и общайтесь с родителями за монеты. Каждая зона добавляет 5% к очкам за показ.')+'</p>'+A('earnMore',L('לתרגול עם ילד','Practise with a child','Тренировка с ребёнком'),'soft'));
  for(let i of available){
   $('item'+i).prepend(stamp(245,236,5.065,.546,.735,()=>facility(i),-.346).c);
   action('item'+i,()=>{
@@ -2409,6 +2601,67 @@ function selectPlot(j){
    save.coins-=prices[i];save.lots[j]=i;persist();sound('build');shut();parkUI();toast(facilityName(i)+' +5%')
   })
  }
+ action('earnMore',()=>Lab.start())
+}
+const inviteTitle=()=>L('הזמנה למשפחה','Invite a family','Приглашение для семьи');
+const pitchCards=["איך מזמינים חבר למשחק בלי למהר? בואו לבחור יחד חישוק ולחכות לרגע שבו שניהם מוכנים.|How do you invite a friend to play without rushing? Choose a hoop together and wait until both children are ready.|Как позвать друга в игру без спешки? Вместе выберем обруч и подождём, пока оба будут готовы.","לפעמים ליד הפנייה הילדה נעצרת. בואו לנסות שני קצבים ולראות מתי נוח לה להמשיך.|Does your child pause at a bend? Try two speeds together and notice when she feels ready to go on.|Ребёнок замирает на повороте? Попробуем два разных темпа и заметим, когда ему удобно продолжить.","מה אם היא רוצה לעבור בצעד? נציע פס על הרצפה וניתן לה לבחור איך לחצות אותו.|What if she would rather step? Let’s mark a line on the floor and let her choose how to cross.|А если хочется перейти шагом? Обозначим линию на полу и дадим ребёнку выбрать, как её пересечь.","מה בא אחרי המחיאה? בואו לשחק בשתי תנועות מוכרות ולתת לילד להמציא את הסדר.|What comes after the clap? Let’s play with two familiar moves and let your child pick the order.|А что после хлопка? Возьмём два знакомых движения и предложим ребёнку выбрать порядок.","קשה לסיים משחק בערב? בואו לבחור סימן קטן שאפשר לחזור עליו גם בבית בלי מסך.|Is it hard to finish playing at night? Pick a little cue you can use at home without a screen.|Вечером трудно закончить игру? Подберём простой знак, который можно повторять дома без экрана.","מתי עוצרים ומתי ממשיכים? נבחר יחד סימן ביד שכולם במשפחה יכולים לזהות.|Stop or go? Let’s choose a hand signal everyone in the family knows.|Когда остановиться, а когда продолжить? Выберем жест, понятный всей семье.","הכדור מתגלגל לפני שהספקנו לעצור? נתחיל ליד כדור נייח ונחפש יחד את רגע העצירה.|Does the ball get away too fast? Start with a ball at rest and find a moment to pause together.|Мяч укатывается слишком быстро? Начнём с неподвижного мяча и вместе найдём момент для остановки.","הצעד הראשון מהשביל לדשא לוקח זמן? נציע שתי דרכים וניתן לילדה לבחור באחת.|Does the first step off the path take time? Let’s offer two ways to reach the grass and let your child choose.|Первый шаг с дорожки на траву требует времени? Предложим два пути и дадим ребёнку выбрать.","רוצים לנסות קפיצה בלי ספירה לאחור? בואו לתת לילדה לבחור מתי היא מוכנה.|Want to try a hop without a countdown? Let your child tell us when she’s ready.|Попробуем прыгнуть без обратного отсчёта? Пусть ребёнок сам покажет, когда готов.","איך מרגיש להוביל את המשחק? נבקש מהילדה לבחור שתי תנועות וננסה לחקות אותה.|What does it feel like to lead? Your child picks two moves and we try to copy them.|Каково быть ведущей? Пусть девочка выберет два движения, а мы за ней повторим.","איזה סימן מסיים את המשחק אצלכם? נשווה לשגרת הגן ונמצא פרט אחד שאפשר לשמור בשני המקומות.|How do you signal the end of play at home? Let’s compare with preschool and find one cue we can keep in both places.|Как у вас принято заканчивать игру? Сравним с распорядком в саду и найдём общий знак.","בפעם הבאה אתם מובילים. מי רוצה להראות מעבר בין שני חישוקים בקצב של הילד?|Next time you lead. Who wants to show the way between two hoops at your child’s pace?|В следующий раз ведёте вы. Кто покажет, как пройти между двумя обручами в темпе ребёнка?"];
+function pitchZone(n,j){
+ const d=j===-1,idx=d?'demo'+level:n;
+ const example=d?tr(pitchCards[level]):tr([
+ 'איך נדע שמספיק לה? בואו נתבונן ביחד ברגע שהיא מסיטה מבט, ונסמן מתי כדאי לעצור.|How can we tell she’s had enough? Let’s watch when she looks away and decide when to pause.|Как понять, что ей хватит? Давайте вместе заметим, как она отворачивается, и выберем момент для паузы.',
+ 'הדרך לגינה נעצרת בכל מדרגה? כאן הילד בוחר בין שני שבילים ואתם רואים מתי להציע יד.|Does every step on the way to the park mean a stop? Here your child chooses a path and you notice when to offer a hand.|Останавливаетесь перед каждой ступенькой? Здесь ребёнок выберет путь, а вы заметите, когда предложить руку.',
+ 'הכדור נשאר תמיד אצל האח הגדול? בואו לגלות איך תנועה קטנה מזמינה תור נוסף.|Does the older sibling always keep the ball? Try a little gesture to invite the next turn.|Мяч всегда остаётся у старшего? Попробуйте жест, который приглашает к следующему ходу.',
+ 'הילדה רוצה ליצור ונמנעת ממגע בבד? ננסה יחד שתי דרכים להצטרף ליצירה, גם דרך בחירה במבט.|Does she want to join art time but avoid fabric? Try two ways to participate, including choosing by looking.|Хочется творить, но неприятно трогать ткань? Попробуем два способа присоединиться, в том числе выбрать взглядом.',
+ 'קשה לעבור מהמשחק לשעת השינה? בואו לבחור איתנו סימן קטן שמתאים לערב שלכם.|Is stopping play at bedtime hard? Come choose a small cue that fits your evening.|Трудно закончить игру перед сном? Вместе подберём маленький сигнал для вашего вечера.',
+ 'איזה רגע בבית הייתם רוצים להקל על הילד? הביאו דוגמה אחת וננסה לבנות סביבה משחק.|Which moment at home would you like to make easier for your child? Bring one example and we’ll build a game around it.|Какой момент дома хочется облегчить ребёнку? Принесите пример, и мы придумаем игру.'
+ ][n]);
+ const drafts=clinic.pitchDrafts??(clinic.pitchDrafts={});
+ panel('pitchZone',d?info(level):facilityName(n),'<p>'+L('הכינו הזמנה קצרה להורים. הזכירו רגע מוכר מהבית והציעו פעילות שאפשר לנסות.','Invite a parent. Describe a familiar moment and offer one activity to try.','Составьте приглашение. Опишите знакомую ситуацию и предложите игру.')+'</p>'+fieldText('pitchLine',L('ניסוח אישי ללא שמות','Your invitation without names','Текст без имён'),drafts[idx]||'',3)+A('comparePitch',L('השוואה לדוגמה','Compare','Сравнить'),'go')+'<div id="pitchSample" class="chart" aria-live="polite"></div>'+A('goLot',d?L('חזרה לתוצאות','Results','К итогам'):j===-2?L('חזרה לתרגול','Resume practice','К тренировке'):L('חזרה לתחנה','Back to station','К станции'),'backText'));
+ $('pitchLine').oninput=()=>{drafts[idx]=$('pitchLine').value;clinicSave()};
+ action('goLot',()=>d?resultDialog():j===-2?clinicClose():selectPlot(j));action('comparePitch',()=>{
+  let credit=0;const done=clinic.pitchDone??(clinic.pitchDone={});
+  if($('pitchLine').value.trim()&&!done[idx]){credit=10;done[idx]=true;earnProfessional(10);if(mode==='park')parkUI();if(mode==='clinic')renderCase();sound('coin')}
+  $('pitchSample').innerHTML=banner(example,'ok')+'<p class="fine">'+L('השוואה עצמית. הניקוד ניתן על הניסוח, בלי הערכה אוטומטית.','Self-check. Points for writing, with no automatic grading.','Самопроверка. Баллы за практику, без автоматической оценки.')+(credit?' +10 ★':'')+'</p>';
+  $('pitchSample').scrollIntoView({block:'nearest'})
+ })
+}
+
+
+
+// The park rotates each child's three observation cards. Award the first completion only.
+function caseWalk(){
+ const r=clinic.walkRounds??(clinic.walkRounds={at:0,marks:{}});
+ return {r,k:caseKeys[r.at%caseKeys.length],n:floor(r.at/caseKeys.length)%3,count:Object.keys(r.marks).length}
+}
+const visitName=()=>L('שאלה להורה','Ask a parent','Вопрос родителю');
+function parkVisit(){
+ const {r,k,n,count}=caseWalk(),card=obBank[k][n],f=Number(Math.random()<.5);
+ // A plausible topic for a later appointment, distinct from the observation being discussed.
+ const other={
+  gaze:'reach',massage:'roll',roll:'box',reach:'towers',box:'walk',bedtime:'kick',walk:'box',towers:'bedtime',rest:'walk',kick:'towers',
+  rhythm:'draw',cloth:'path',friends:'kick',pass:'steps',ball:'friends',steps:'ball',path:'draw',jump:'rhythm',draw:'jump',wall:'pass'
+ }[k],variant=({walk:[1,2,1],ball:[1,2,1],bedtime:[0,2,0],towers:[0,2,0]})[other]?.[n]??n;
+ const ask=tr(card[2]),alt=tr(obBank[other][variant][2]);
+ const head='<div class="workStat"><span>'+facilityName(zoneOf(k))+'</span><bdi dir="ltr">'+count+' / 60</bdi></div>'+cardDemo(k)+banner(tr(card[0]));
+ const next=()=>{r.at=(r.at+1)%60;clinicSave();parkUI();parkVisit()};
+ const open=(wrong=false)=>{
+  let h=head+'<p>'+L('איזו שאלה להורה תעזור להבין את מה שראינו עכשיו?','What would you ask the parent to understand this observation?','Какой вопрос родителю поможет понять то, что мы сейчас увидели?')+'</p>';
+  if(wrong)h+=banner(L('נשמור את הנושא להמשך. חפשו שאלה שמתייחסת ישירות לפעולה של הילד.','Save that topic for later. Look for the question tied to this action.','Оставим эту тему на потом. Найдите вопрос именно об этом действии.'));
+  h+='<div class="stack">'+[0,1].map(i=>A('askPark'+i,'<span class="stepN">'+(i+1)+'</span><span>'+(i===f?ask:alt)+'</span>','choice')).join('')+'</div>';
+  h+=A('newPark',L('לתצפית אחרת','Another observation','Другой случай'),'backText');
+  panel('pQuestion',visitName(),h);drawThumb('coachHead',portraitArt(k));action('newPark',next);
+  action('askPark'+(1-f),()=>{sound('miss');open(true)});
+  action('askPark'+f,()=>{
+   const delta=r.marks[r.at]?0:wrong?3:5;
+   if(delta){r.marks[r.at]=delta;earnProfessional(delta)}
+   const old=r.at;r.at=(old+1)%60;clinicSave();parkUI();sound('coin');
+   const stamp='<div class="workStat"><span>'+facilityName(zoneOf(k))+'</span><bdi dir="ltr">'+Object.keys(r.marks).length+' / 60</bdi></div>';
+   panel('pAnswer',caseLabel(k),stamp+banner(ask+' <bdi dir="ltr">+'+delta+' ★</bdi>','ok')+'<h3>'+L('השערה לבירור','A possibility to explore','Что можно уточнить')+'</h3><p>'+tr(card[1])+'</p><h3>'+L('מטרת המשחק','Play goal','Цель игры')+'</h3><p>'+tr(children[k].goal)+'</p>'+
+    A('playParkKid',icon('kids')+L('תרגול עם ','Practise with ','К занятию · ')+tr(children[k].name),'go')+A('nextPark',L('עוד תצפית','Next observation','Следующий случай'),'backText'));
+   action('playParkKid',()=>Lab.start(k));action('nextPark',parkVisit)
+  })
+ };
+ open()
 }
 
 
@@ -2750,6 +3003,7 @@ function gearModel(id,v=0){
 // Render the ball in the same depth buffer as the bowl so the front rim occludes it.
 // Cache a small cycle of poses instead of rebuilding the meshes on every frame.
 function propInMotion(key,v,time){
+ if(key==='voice'||key==='rhythm'){const phase=round(6*sin(time*2.8));return prop('sing-'+key+'-'+phase,()=>stamp(206,177,3.84,.564,.701,()=>soundModel(phase/6,key==='rhythm'),-.263))}
  const rolling=key==='greenBowl'&&!v;
  if(!rolling&&key!=='scooter'&&!(key==='fitBall'&&v)&&key!=='coneRings')return toolArt(key,v);
  const phase=round(12*sin(time*1.66));
@@ -2874,7 +3128,22 @@ function boardModel(k,variant){
   if(variant)star3(.456,1.43,-.232,.211,teal)
  }
 }
+
+function soundModel(pulse=0,clap=false){
+ cushion(0,.037,.061,1.05,clap?'#51c894':'#49adcd');
+ push(0,.53+.052*pulse,0,0,-.255,.106*pulse);
+ for(let i of [-1,1]){
+   const x=i*.54,y=.177+.085*i;
+   ball(x-.188,y,.072,.324,.236,.236,i===-1?sun:pink,18);
+   stick([x,y,.036],[x,y+1,.036],.088,'#753ec4');
+ }
+ stick([-.54,1.06,.036],[.54,1.23,.036],.115,'#743ec1');
+ stick([-.54,.962,.036],[.54,1.132,.036],.084,'#994ada');
+ pop()
+}
 function equip(k,v){
+ if(k==='voice'||k==='rhythm')return soundModel(v?.57:0,k==='rhythm');
+
  if(gearBook[k])return gearModel(k,v);
  if(['box','towers','roll','reach'].includes(k)){newModels(k,v);return}
  k=artMap[k]||k;
@@ -2923,7 +3192,7 @@ function equip(k,v){
  }else{
   cushion(0,.03,0,1.04,k==='nest'?'#2fc98f':k==='massage'?'#f6ae48':'#9885ec');
   if(k==='nest'||k==='pause')ball(-.437,.56,-.261,.667,.263,.395,white,15,.61);
-  if(k==='gaze'||k==='voice'){
+  if(k==='gaze'){
    for(let i of [-1,1]){
     push(i*.575,.78,-.087,0,-.31);ball(0,0,0,.474,.473,.201,i===1?cream:teal,17);star3(0,0,.234,.272,i===1?red:sun);pop()
    }
@@ -2948,7 +3217,7 @@ function drawThumb(id,model,roundIcon=false){
 }
 let shore=null,layout=null,placePads=true,rtlLane=false;
 function sceneLayout(){
- if(clinic.room!==2)return interior($('field').getBoundingClientRect());
+ if(!inPractice&&clinic.room!==2)return interior($('field').getBoundingClientRect());
  const b=$('field').getBoundingClientRect(),px=b.left+b.width*.5,py=b.top+b.height*.544,scale=min(b.width/13.63,b.height/9.17);
  const pos=[[ -3.71,.1],[0,-1.36],[3.71,.1]].map(([x,y])=>[px+x*scale*(save.lang===0?-1:1),py+y*scale]);
  return {px,py,scale,pos,b}
@@ -2956,7 +3225,7 @@ function sceneLayout(){
 function buildShore(){
  layout=sceneLayout();rtlLane=save.lang===0;const {px:x,py:y,scale:s,pos,b}=layout;
  horizon=max(62,b.top+.245*b.height);sky=null;
- if(clinic.room!==2){drawInterior();return}
+ if(!inPractice&&clinic.room!==2){drawInterior();return}
  let u=clamp(round(15.1*s*R*1.29),665,1700);
  const miniature=stamp(u,u*.813,15.1,.704,.553,()=>{
   let random=seeded(117);
@@ -3010,15 +3279,16 @@ function buildShore(){
 }
 function positionPins(){
  const {px,py,scale:s,pos,b}=layout;placePads=false;
- const room=clinic.room!==2;placeRoomLinks();
+ const room=!inPractice&&clinic.room!==2;if(!inPractice)placeRoomLinks();
  $('spot').style.top=(room?layout.y-b.top+4:4)+'px';
  $('spot').style.left='50%';
  if($('pages3'))$('pages3').style.top=(room?layout.y-b.top+(s<16?39:50):s<22?42:54)+'px';
  for(let i=0;i<3;i++){
   let el=$('pad'+i);if(!el)continue;
-  const taken=currentPlan().slots[pageOffset(currentPlan())+i]?.id;
+  const taken=inPractice?Lab.plan().slots[i]?.id:currentPlan().slots[pageOffset(currentPlan())+i]?.id;
   const height=taken?(1.55*s+clamp(s*.78,14,23)):0;
   let ax=pos[i][0]-b.left,ay=pos[i][1]-b.top-height;
+  if(inPractice&&i===1&&ay<57&&$('spot').offsetHeight){ax+=s*1.92;ay=pos[i][1]-b.top-.73*s}
   if(s<15&&i===1&&$('pages3')&&ay<parseFloat($('pages3').style.top)+47&&taken){
    ax+=s*1.88;ay=pos[i][1]-b.top-s*.92
   }
@@ -3034,9 +3304,9 @@ function drawStudioGame(g){
  if(placePads)positionPins();
  let {px:x,py:y,scale:s,pos,b}=layout;
  camX=0;travel=0;backdrop(g);g.drawImage(shore,0,0,W,H);
- let p=currentPlan(),k=clinic.active,child=children[k],baby=babyCase(k),step=learning()?'tutorial':p.stage,visiting=['live','reply','touch'].includes(step),selected=visiting?p.at%3:-1,offset=pageOffset(p),inside=clinic.room!==2;
+ let p=inPractice?Lab.plan():currentPlan(),k=inPractice?Lab.key():clinic.active,child=children[k],baby=babyCase(k),step=inPractice?p.stage:learning()?'tutorial':p.stage,visiting=['live','reply','touch','preview'].includes(step),selected=visiting?p.at%3:-1,offset=inPractice?0:pageOffset(p),inside=!inPractice&&clinic.room!==2;
  let isReady=['observe','assess','goal','intro'].includes(step);
- if(clinic.room===0){
+ if(!inPractice&&clinic.room===0){
   const {x:roomX,y:roomY,w:roomW,h:roomH}=layout;
   const px=roomX+roomW*.792,py=roomY+roomH-roomW*.245,unit=.111*roomW;
   const look=[3,1,6,4,2,5,0,7][+child.look%8];
@@ -3064,7 +3334,7 @@ function drawStudioGame(g){
   }
   if(!key)continue;
   shadow(g,X+.058*s,Y,s*1.329,s*.494,.32);
-  const performing=!reduced&&((step==='live'&&i===selected)||step==='tutorial');
+  const performing=!reduced&&(((step==='live'||step==='preview')&&i===selected)||step==='tutorial');
   const art=performing?propInMotion(key,st?.v||0,T):toolArt(key,st?.v||0);
   showStamp(g,art,X,Y-.044*s,s*.845);
   if(st?.extras?.length){
@@ -3109,7 +3379,7 @@ function drawStudioGame(g){
   shadow(g,X+s*.077,Y,s*.916,s*.321,.508);
   showStamp(g,art,X,Y-s*hop,scale)
  }
- if((clinic.room!==0||baby)&&['parent','home','intro','done','tutorial'].includes(step)){
+ if((inPractice||clinic.room!==0||baby)&&['parent','home','intro','done','tutorial'].includes(step)){
   let a=prop('parent'+child.look,()=>stamp(290,375,2.39,.199,.925,()=>runner(1.15,'calm',-.87,.41,0,0,.218,(+child.look+1)%3)));
   let px=step==='parent'||step==='home'?x+s*1.623:x+s*1.832,py=y+1.818*s;
   if(inside){px=X+(baby?2.21:2.05)*s;py=y+2.65*s}
@@ -3146,13 +3416,13 @@ const who=()=>children[clinic.active],idxCase=()=>caseKeys.indexOf(clinic.active
 const planTitle=()=>L('מערך טיפול','Session plan','План занятия');
 const stageNames=()=>[L('פתיחה','Welcome','Знакомство'),L('תרגול','Practice','Практика'),L('סיום','Closing','Завершение')];
 const parentTitle=()=>L('הדרכת הורים','Parent coaching','Рекомендации родителям');
-const caseMenu=()=>L('הילדים','Children','Дети'),libraryName=()=>L('המערכים שלי','My plans','Мои планы'),arcadeName=()=>L('משחק חופשי','Free play','Игры');
+const caseMenu=()=>L('הילדים','Children','Дети'),libraryName=()=>L('המערכים שלי','My plans','Мои планы'),arcadeName=()=>L('תרגול חופשי','Practice','Практика');
 const minutes=n=>n+' '+L('דק׳','min','мин'),totMinutes=p=>p.slots.reduce((a,x)=>a+(x?.min||0),0);
 function guidanceText(){return L('משחק עם דמויות בדויות. ההחלטות והתגובות הן חלק מהדמיה לימודית. למקרה אמיתי דרושה הערכה מקצועית.','Fictional cases for an educational game. Real care requires an individual professional assessment.','Учебная игра с вымышленными героями и реакциями. Для реального ребёнка нужна индивидуальная оценка специалиста.')}
 function slotText(st){if(personal(st))return safe(st.method||st.title);return tr(stations[st.id][st.v?'plus':'easy'])}
 function syncClinic(){
  document.documentElement.dir=save.lang===0?'rtl':'ltr';document.documentElement.lang=['he','en','ru'][save.lang];
- document.title='Move Bay • '+L('ספורט טיפולי הוליסטי','Holistic sports studio','Студия движения');
+ document.title='Move Bay • '+simName();
  document.body.dataset.view='clinic';
  $('language').innerHTML=icon('language')+['HE','EN','RU'][save.lang];title('language','עברית / English / Русский');soundIcon();
  $('menu').innerHTML=icon('menu');title('menu',L('תפריט','Menu','Меню'));
@@ -3165,13 +3435,12 @@ function syncClinic(){
  action('spot',roomMenu);
  renderCase()
 }
-function enterClinic(){
+function enterClinic(lab=false){
+ inPractice=lab===true;layout=null;$('care').classList.toggle('labOn',inPractice);
  shut();mode='clinic';sky=null;shore=null;camX=0;travel=0;particles=[];level=0;kind='clinic';speed=0;swipe=null;clinicMessage='';
  syncClinic();clinicSave()
 }
-function freePlay(){
- clinicSave();shut();clinicMessage='';ready(highest());sound('click')
-}
+function freePlay(){Lab.start()}
 function blurClinic(){if(document.activeElement?.tagName==='BUTTON')document.activeElement.blur()}
 function goStage(s,fx='click'){
  const p=currentPlan();p.stage=s;clinicMessage='';if(s==='live')walkSince=T;
@@ -3182,9 +3451,9 @@ function clinicModal(k,h,html,size=''){
 }
 function clinicClose(){shut();$('care').inert=false;$('dialog').className='dialog';dirty=true}
 function careBack(){
- if(Gan.back()||familyTalk.back())return;
+ if(Gan.back()||familyTalk.back()||Meet.back())return;
  if(backToGear())return;
- if(modal==='care-job'){careerHub();return}
+ if(modal==='care-job'){if($('talkBook'))Meet.home();else careerHub();return}
  if(modal==='care-plan'&&fromFolder){records();return}
  clinicClose()
 }
@@ -3266,6 +3535,7 @@ function playSession(){
  p.at=0;p.answer=[];p.room=clinic.room;goStage('live','start')
 }
 function renderCase(){
+ if(inPractice){Lab.view();return}
  const k=clinic.active,p=currentPlan(),c=who(),at=p.at,tag=learning()?'lesson':p.stage,baby=babyCase(k),i=idxCase(),st=p.slots[at];
  const names=stageNames(),stagePad=$('casePad'),mainLabel=L('ספורט טיפולי הוליסטי','Holistic sports','Холистический спорт');
  let html='',bind=[],sub=mainLabel;
@@ -3278,7 +3548,7 @@ function renderCase(){
 
  if(tag==='lesson'){questionBlock(studyVisit())}
  else if(tag==='intro'){
-  html=screenTitle(L('פגישת היכרות','Meet the family','Знакомство'))+caseBadge()+'<p class="story">'+tr(c.story)+'</p>'+
+  html=roleIntro()+screenTitle(L('פגישת היכרות','Meet the family','Знакомство'))+caseBadge()+'<p class="story">'+tr(c.story)+'</p>'+
    A('planStart',icon('eye')+L('לתצפית והערכה','Observe and assess','Наблюдение и оценка'),'go')+
    '<div class="subtle">'+L('הדמיה לימודית עם דמויות בדויות','Educational game with fictional families','Учебная игра с вымышленными героями')+'</div>';
   bind.push(()=>drawThumb('caseFace',portraitArt(k)));bindClick('planStart',()=>goStage('observe'));
@@ -3420,8 +3690,8 @@ function studyVisit(){
  const add=(key,txt,fn,cls='go')=>{buttons.push(()=>action(key,fn));return A(key,txt,cls)};
  const title=t=>'<h2>'+t+'</h2>',txt=t=>'<p>'+t+'</p>';
  if(step===0){
-  box+=title(L('ברוכים הבאים לקליניקה של אביטל','Welcome to Avital’s studio','Добро пожаловать в студию Авиталь'))+
-  txt(L('20 ילדים מחכים לכם. בכל מפגש מקשיבים למשפחה, מתבוננים בילד ובונים משחק שמתאים לו. נתחיל בתרגול קצר.','Meet 20 children. Listen to each family, observe the child and design your own activity. Try a short tutorial first.','Вас ждут 20 детей. Выслушайте семью, понаблюдайте за ребёнком и придумайте игру. Начнём с короткой тренировки.'))+
+  box+=title(roomName(0))+
+  roleIntro()+txt(L('כאן נכנסים לתפקיד של אביטל. בונים משחקי תנועה ל־20 ילדים ותינוקות, מדריכים הורים ומתרגלים איך להציג את השירות למשפחות ולגנים.','Take Avital’s role. Design movement play for 20 children and infants, coach parents and practise introducing your services to families and preschools.','Вы в роли Авиталь. Придумывайте подвижные игры для 20 малышей и детей, помогайте родителям и учитесь представлять свои услуги семьям и садам.'))+
   add('lessonNext',icon('play')+L('מתחילים בתרגול','Start tutorial','Начать обучение'),()=>advanceTour(1))
  }else if(step===1){
   box+=title(L('מה באמת ראינו?','What did you see?','Что мы видели?'))+txt(L('ילדה מתקרבת לכדור, עוצרת ומושיטה יד. בחרו תיאור של מה שקרה.','A girl approaches a ball, stops and reaches out. Pick the observation.','Девочка подходит к мячу, останавливается и протягивает руку. Выберите наблюдение.'))+
@@ -3436,7 +3706,7 @@ function studyVisit(){
   box+='</div>'
  }else{
   box+=title(L('התחנה שלכם מוכנה','Your station is ready','Станция готова'))+banner(kitName(clinic.demo||'ball')+' · '+L('להחלפת מקום לחצו על שם החדר. התו למעלה מפעיל מוזיקה. בתפריט תמצאו את הציוד ואת רשימת המנגינות.','Tap the room name to switch locations. The note toggles music. Open the menu for equipment and tunes.','Сменить кабинет можно по названию. Нота включает музыку. В меню есть инвентарь и список мелодий.'),'ok')+
-  txt(L('בהמשך תבחרו איך להגיב ותדריכו הורים. מקבלים עד 100 נקודות למפגש. בבונוסים מתרגלים שיחות, שיווק ומצגות.','Respond to the child and coach the parent for up to 100 points. Bonuses include conversations, marketing and presentations.','Реагируйте на сигналы ребёнка и консультируйте родителей. До 100 очков за встречу. В бонусах есть переписка, маркетинг и презентации.'))+add('lessonNext',icon('check')+L('למפגש שלי','My session','К занятию'),()=>advanceTour(4))
+  txt(L('בקליניקה מתכננים מפגש עד 100 נקודות. בתרגול חופשי מנסים תחנות בפארק. בבונוסים מתרגלים שיחות ושיווק.','Plan a visit for up to 100 points. Try stations in free practice and work on outreach in Bonuses.','Составьте план на 100 очков. В практикуме пробуйте занятия, а в бонусах тренируйте общение и продвижение.'))+add('lessonNext',icon('check')+L('למפגש שלי','My session','К занятию'),()=>advanceTour(4))
  }
  box+='<div class="lessonFoot">'+(step?add('lessonBack',L('חזרה','Back','Назад'),()=>advanceTour(step-1),'backText'):'')+(step<3?add('skipLesson',L('דילוג על ההדרכה','Skip tutorial','Пропустить обучение'),()=>advanceTour(4),'backText'):'')+'</div>';
  return {html:box,bind:()=>buttons.forEach(fn=>fn())}
@@ -3453,11 +3723,11 @@ function roomMenu(){
 function clinicHelp(){
  const p=currentPlan();
  let h='<p class="pNote">'+L('תצפית, הערכה ומטרה מובילות למערך פתוח. מתאימים את הפעילות לתגובות ומסכמים עם ההורים. כל רמז בתשובה מוריד 5 נקודות פעם אחת.','Observe, assess, plan freely and adapt. Finish with the family. A hint after a wrong choice costs 5 points once per decision.','Наблюдайте, оценивайте, стройте план, адаптируйте его и обсудите с семьёй. Подсказка после ошибки стоит 5 очков один раз за вопрос.')+'</p>'+
- '<div class="stack">'+A('how',icon('help')+startLearn())+Gan.btn('ganMenu')+A('gearMenu',icon('gearBox')+gearTitle())+A('musicMenu',icon('melody')+radioTitle())+A('location',icon('island')+roomLabel())+A('kidMenu',icon('kids')+caseMenu()+' · 20')+A('mybook',icon('file')+libraryName())+A('social',icon('star')+bonusLabel()+' · '+(jobs.length*50))+A('sport',icon('play')+arcadeName()+' · 12')+
+ '<div class="stack">'+A('how',icon('help')+startLearn())+Gan.btn('ganMenu')+A('gearMenu',icon('gearBox')+gearTitle())+A('musicMenu',icon('melody')+radioTitle())+A('location',icon('island')+roomLabel())+A('kidMenu',icon('kids')+caseMenu()+' · 20')+A('mybook',icon('file')+libraryName())+A('social',icon('star')+bonusLabel()+' · '+(jobs.length*50+50))+A('sport',icon('play')+arcadeName())+A('clinPark',icon('island')+parkName())+A('clinDemo',icon('play')+demoName()+' · 12')+
  A('infoClose',L('חזרה למשחק','Back to game','К игре'),'go')+'</div><p class="pNote">'+L('ההתקדמות נשמרת בדפדפן זה, בנפרד בכל מכשיר.','Progress is saved in this browser on this device.','Прогресс хранится в этом браузере на данном устройстве.')+'</p><p class="fine">'+guidanceText()+'</p>';
- clinicModal('help',roomName(0),h);
+ clinicModal('help',roomName(0),roleIntro()+h);
  action('ganMenu',Gan.open);action('gearMenu',()=>gearShelf());action('musicMenu',()=>musicPanel());action('how',()=>{clinicClose();advanceTour(0)});action('location',roomMenu);action('kidMenu',caseList);action('mybook',records);
- action('social',careerHub);action('sport',()=>{clinicClose();freePlay()});action('infoClose',clinicClose)
+ action('clinPark',openPark);action('clinDemo',showDemos);action('social',careerHub);action('sport',()=>{clinicClose();freePlay()});action('infoClose',clinicClose)
 }
 function intake(p,k){
  const row=charOf(k,p),obs=tr(row[0]),hyp=tr(row[1]),inquire=tr(row[2]),wrong=tr(row[3]);
@@ -3652,7 +3922,7 @@ function setRoomLinks(stage){
   const rows=roleLabels();
   const body=(group.includes(4)?Gan.btn('ganQuick'):'')+'<div class="stack">'+group.map(i=>A('direct'+i,icon(rows[i][2])+rows[i][0],'choice')).join('')+'</div><p class="fine">'+drillNote()+'</p>';
   clinicModal('quick',title,body);if(group.includes(4))action('ganQuick',Gan.open);
-  group.forEach(i=>action('direct'+i,()=>openJob(i)))
+  group.forEach(i=>action('direct'+i,()=>i===8?Meet.home():openJob(i)))
  }
  action('pcLink',()=>drills(desk,[0,1,2,3,4]));
  action('sofaLink',()=>drills(sofa,[5,6,7,8]));
@@ -3821,7 +4091,7 @@ function roleLabels(){return [
  [parentTitle(),L('שאלה מהמשפחה','A family asks','Вопрос семьи'),'kids'],
  [L('שינה ושגרת ערב','Sleep and routines','Сон и вечерний ритуал'),L('הורה מתייעץ על שינה','Sleep question','Вопрос о сне'),'crescent'],
  [L('עיסוי תינוקות','Infant massage','Массаж малыша'),L('שאלה על מגע ואיתותים','Touch and cues','Прикосновения и сигналы малыша'),'careHands'],
- [familyTalk.name(),L('הורה שואל','A parent asks','Вопрос родителя'),'read8']
+ [Meet.name(),L('הורה שואל','A parent asks','Вопрос родителя'),'read8']
 ]}
 function mixDeck(type,cycle=0,last=-1){
  let order=decks[type].map((_,i)=>i);
@@ -3835,21 +4105,21 @@ const drillNote=()=>L('הדמיה מקומית בלבד. אין פרסום או 
 const showTitle=()=>L('ערב היכרות עם אביטל','Meet Avital','Знакомство с Авиталь');
 function careerHub(){
  const cards=roleLabels();
- let done=jobs.reduce((s,id)=>s+(progressFor(id).cycle?50:jobNumber(progressFor(id))),0);
- let h='<div class="workStat"><span dir="ltr">'+done+' / '+(jobs.length*50)+'</span><span>'+icon('star')+clinic.bonusScore+'</span></div><p class="fine">'+drillNote()+'</p>'+Gan.btn('ganBonus')+'<div class="tasks">';
+ let done=Meet.count()+jobs.reduce((s,id)=>s+(progressFor(id).cycle?50:jobNumber(progressFor(id))),0);
+ let h='<div class="workStat"><span dir="ltr">'+done+' / '+(jobs.length*50+50)+'</span><span>'+icon('star')+clinic.bonusScore+'</span></div><p class="fine">'+drillNote()+'</p>'+Gan.btn('ganBonus')+'<div class="tasks">';
  [jobs.indexOf('faith'),...jobs.map((_,i)=>i).filter(i=>jobs[i]!=='faith')].forEach(i=>{
   const id=jobs[i];
-  const x=progressFor(id),n=jobNumber(x);
-  h+=A('job'+i,'<span class="jobIcon">'+icon(cards[i][2])+'</span><span class="jobDesc">'+cards[i][0]+(id==='faith'?'<em>'+L('הרמב״ם בחיי היום־יום','Rambam in daily life','Рамбам в повседневной жизни')+'</em>':'')+'<small><i style="width:'+n*2+'%"></i></small></span><bdi dir="ltr">'+n+' / 50</bdi>','choice tone'+i)
+  const x=progressFor(id),n=(x.cycle?50:jobNumber(x))+(id==='faith'?Meet.count():0),limit=id==='faith'?100:50;
+  h+=A('job'+i,'<span class="jobIcon">'+icon(cards[i][2])+'</span><span class="jobDesc">'+cards[i][0]+(id==='faith'?'<em>'+L('10 משפחות · שיחה מההיכרות ועד לסיכום','10 families · From hello to follow-up','10 семей · От знакомства до итогов')+'</em>':'')+'<small><i style="width:'+(n*100/limit)+'%"></i></small></span><bdi dir="ltr">'+n+' / '+limit+'</bdi>','choice tone'+i)
  });
- h+='</div><p class="fine">'+L('בכל תחום 50 תרגילים. אחרי כל חמישה תקבלו בונוס לפארק.','Each track has 50 challenges. Earn extra park points every five.','В каждом разделе 50 заданий. Каждые пять приносят бонус для парка.')+'</p>';
- clinicModal('hub',bonusLabel(),h,'wide');
- action('ganBonus',Gan.open);jobs.forEach((t,i)=>action('job'+i,()=>openJob(i)));clinicSave()
+ h+='</div><p class="fine">'+L('תשעה תחומים עם 50 תרגילים בכל אחד, ועוד 50 מצבים בעשר פגישות עם הורים דתיים. הנקודות משמשות לבניית הפארק.','Nine sets of 50 exercises plus 50 turns across ten meetings with observant parents. Use points to build the park.','Девять серий по 50 заданий и 50 реплик в десяти встречах с религиозными родителями. За очки можно обустраивать парк.')+'</p>';
+ clinicModal('hub',L('בונוסים · שיחות ושיווק','Bonuses · Communication and outreach','Бонусы · Общение и продвижение'),h,'wide');
+ action('ganBonus',Gan.open);jobs.forEach((t,i)=>action('job'+i,()=>i===8?Meet.home():openJob(i)));clinicSave()
 }
 function openJob(i){
  const t=jobs[i],s=progressFor(t),n=s.cursor,card=decks[t][s.order[n]],slides=t==='pitch',director=t==='director';
  const [name,sender,symbol]=roleLabels()[i],count=n%5+1;
- const back=A('goHub','‹ '+bonusLabel(),'backText'),lines=[],on=(id,fn)=>lines.push(()=>action(id,fn));
+ const back=A('goHub',t==='faith'?L('חזרה לפגישות','Meetings','Встречи'):'‹ '+bonusLabel(),'backText'),lines=[],on=(id,fn)=>lines.push(()=>action(id,fn));
  const btn=(id,label,fn,cls='go')=>{on(id,fn);return A(id,label,cls)};
  let top='<div class="rolebar"><span>'+icon(symbol)+name+'</span><bdi dir="ltr">'+min(50,n+1)+' / 50</bdi></div>';
  const family=t==='faith';if(family)top+=familyTalk.toolbar(btn);
@@ -3912,7 +4182,7 @@ function openJob(i){
  let footer=back;
  if(n||s.stage==='reply')footer+=btn('jobLog',icon('file')+L('היסטוריה','History','История'),()=>roleHistory(i),'backText');
  clinicModal('job',name,'<div class="taskLayout tone'+i+'">'+top+body+'<div class="smallRow">'+footer+'</div></div>','wide work');
- action('goHub',careerHub);for(let run of lines)run()
+ action('goHub',family?Meet.home:careerHub);for(let run of lines)run()
 }
 function roleHistory(i){
  const t=jobs[i],s=progressFor(t);
@@ -4123,6 +4393,7 @@ function musicMood(){
  if(mode==='park')return 'f';
  if(mode!=='clinic')return 'p';
  if(['care-gan','care-job','care-hub','care-log','care-plan','care-writing','care-location'].includes(modal))return 'f';
+ if(inPractice)return babyCase(Lab.key())?'n':Lab.plan().stage==='parent'?'q':'a';
  if(learning())return 'p';
  const k=clinic.active,p=currentPlan(),stage=p.stage;
  if(stage==='done')return 'w';
@@ -4691,9 +4962,261 @@ const Gan=(()=>{
 })();
 
 
+
+const Meet=(()=>{
+ const name=()=>L('פגישה עם הורים דתיים','Meeting observant parents','Встреча с религиозными родителями');
+ const titles=[
+  'הדס · מגע בהסכמה|Hadas · Consent and touch|Адас · Согласие на контакт',
+  'יאיר · משחק עם אחים|Yair · Playing with siblings|Яир · Игра с братьями',
+  'תמר · כשהורה מזכיר את הרמב״ם|Tamar · When a parent cites Rambam|Тамар · Разговор о Рамбаме',
+  'אריאל · שגרת הערב|Ariel · Evening routine|Ариэль · Вечерний ритуал',
+  'אסתי · פרטיות בגן|Esti · Preschool privacy|Эсти · Приватность в саду',
+  'ארי · מחיר ותיאום בגן של אורה|Ari · Cost and schedule at Ora’s|Ари · Стоимость и время у Оры',
+  'תמר · שיחה בטלפון כשר|Tamar · A family without apps|Тамар · Телефон без приложений',
+  'מיכל · התייעצות עם הרב|Michal · Consulting the rabbi|Михаль · Совет раввина',
+  'יעל · מה כולל הליווי?|Yael · What does support include?|Яэль · Границы профессии',
+  'שמואל · תיאום עם המלמד|Shmuel · Involving the teacher|Шмуэль · Связь с учителем'
+ ];
+ const steps=['היכרות|Introduction|Знакомство','בירור הצורך|Their concern|Запрос семьи','העדפות המשפחה|Preferences|Пожелания','הצעה מעשית|An offer|Предложение','סיכום ותיאום|Next step|Итоги'];
+ const db=()=>clinic.meetings??(clinic.meetings={});
+ const get=i=>db()[i]??(db()[i]={rows:[],step:0,flip:Math.random()>.5,mode:'ask',draft:'',best:[]});
+ const earned=x=>x.best.reduce((a,b)=>a+b,0);
+ const count=()=>Object.values(db()).reduce((a,x)=>a+x.best.length,0);
+ const title=()=>L('תרגול שיחת היכרות','First meeting practice','Тренировка первой встречи');
+ function back(){
+  if(modal==='care-first'){home();return true}
+  if(modal==='care-meetings'){careerHub();return true}
+  return false
+ }
+ function home(){
+  const cap=L('בכל פגישה מתרגלים חמישה רגעים עם אותה משפחה. התחילו בשאלה על הילד, בררו מה מתאים בבית והציעו צעד שאפשר לבחור בו. שלבו מקורות רק אם ההורים מעוניינים.','Five moments with one family. Ask about the child, check what works at home and offer a choice. Bring in religious texts only if the family wants them.','Пять шагов с одной семьёй. Спросите о ребёнке и привычках дома. Предложите следующий шаг на выбор. К религиозным источникам обращайтесь по желанию родителей.');
+  const first=Object.keys(db()).find(i=>get(i).step<5&&(get(i).rows.length||get(i).draft))??titles.findIndex((_,i)=>get(i).step<5);
+  let h='<div class="workStat"><span>'+icon('chat')+title()+'</span><bdi dir="ltr">'+count()+' / 50</bdi></div><p class="meetContext">'+cap+'</p>';
+  if(+first>=0)h+=A('firstGo',icon('play')+(get(first).rows.length||get(first).draft?L('להמשיך בפגישה','Resume meeting','Продолжить встречу'):L('להתחיל פגישה','Start meeting','Начать встречу')),'go');
+  const old=progressFor('faith');
+  h+=A('phrasePractice',icon('read8')+'<span>'+L('איך לענות להורים','How to respond','Как ответить родителям')+'<small>'+L('ספר השיחות ותרגול שאלות מהשטח','Phrasebook and individual questions','Сборник фраз и отдельные вопросы')+'</small></span><bdi dir="ltr">'+jobNumber(old)+' / 50</bdi>','choice phraseOpen');
+  h+='<h3>'+L('בחירת משפחה','Choose a family','Выберите семью')+'</h3><div class="topicList">';
+  titles.forEach((t,i)=>{
+   const r=get(i);
+   h+=A('meeting'+i,'<span>'+tr(t)+'</span><bdi dir="ltr">'+(r.step===5?'✓ ': '')+r.rows.length+' / 5</bdi>','choice')
+  });
+  clinicModal('meetings',name(),h+'</div>'+A('meetBack',bonusLabel(),'backText'),'wide tone8');
+  if(+first>=0)action('firstGo',()=>run(+first));action('phrasePractice',()=>openJob(8));
+  titles.forEach((t,i)=>action('meeting'+i,()=>run(i)));action('meetBack',careerHub);clinicSave()
+ }
+ function run(i){
+  const st=get(i),j=st.step,m=meetData[i],handlers=[];
+  function btn(id,text,fn,css='go'){handlers.push(()=>action(id,fn));return A(id,text,css)}
+  function refresh(){clinicSave();run(i)}
+  const listBtn=()=>btn('meetList',icon('kids')+L('לכל הפגישות','All meetings','Все встречи'),home,'backText');
+  const head='<div class="rolebar"><span>'+icon('chat')+(j<5?tr(steps[j]):title())+'</span><bdi dir="ltr">'+min(5,j+1)+' / 5</bdi></div><h3 class="meetScene">'+tr(m[0])+'</h3>';
+  let body='';
+  const reply=(idx,r)=>r.own?safe(r.own):tr(m[4*idx+(r.ok?2:3)]);
+  if(j===5){
+   const next=(i+1)%titles.length;
+   body+='<div class="workStat"><span>'+L('שיחת ההיכרות הושלמה','Meeting complete','Встреча завершена')+'</span><bdi dir="ltr">★ '+earned(st)+' / 50</bdi></div>';
+   body+='<p class="fine">'+L('הניקוד מציג את ההישג הטוב בכל חלק. לקראת שיחה אמיתית, קראו בקול את הניסוח שבחרתם.','Best points for each step. Read your lines aloud before meeting a family.','Учитывается лучший ответ на каждом шаге. Перед встречей произнесите свои реплики вслух.')+'</p>';
+   body+=btn('meetNext',L('למשפחה הבאה','Next family','К следующей семье'),()=>run(next))+listBtn()+'<div class="chart">';
+   st.rows.forEach((r,ix)=>{
+    body+='<section><h4>'+tr(steps[ix])+' · '+tr(m[1+4*ix])+'</h4><p dir="auto">'+reply(ix,r)+'</p>'+(!r.ok||r.own?'<p class="answer">'+tr(m[2+4*ix])+'</p>':'')+'</section>'
+   });
+   body+='</div>'+btn('meetReplay',icon('repeat')+L('לתרגל שוב','Try again','Повторить'),()=>{st.rows=[];st.step=0;st.mode='ask';st.draft='';refresh()},'soft')
+  }else{
+   const [prompt,best,less,tip]=m.slice(j*4+1,j*4+5).map(tr);
+   const submit=(ok,own='')=>{
+    if(st.rows[j])return;
+    const pts=own?7:ok?10:3,delta=max(0,pts-(st.best[j]||0));
+    st.best[j]=max(st.best[j]||0,pts);st.rows.push({ok,own,delta});st.mode='response';earnProfessional(delta);sound(ok?'coin':'click');renderCase();refresh()
+   };
+   body+='<div class="thread"><div class="sender">'+icon('kids')+L('ההורים','Parent','Родители')+'</div><div class="incoming">'+prompt+'</div>';
+   if(st.mode==='response'){
+    const r=st.rows[j];
+    body+='<div class="outgoing" dir="auto">'+reply(j,r)+'</div></div><div class="workStat"><span>'+(r.own?L('השוואה עצמית','Self-review','Самопроверка'):r.ok?L('מה עבד בשיחה?','What worked?','Что получилось?'):L('כדאי לנסות ניסוח אחר','Try another approach','Попробуйте иначе'))+'</span><bdi dir="ltr">+'+r.delta+' ★</bdi></div>';
+    if(!r.ok||r.own)body+='<div class="sample"><b>'+L('אפשר לומר','Try saying','Вариант ответа')+'</b><p>'+best+'</p></div>';
+    body+='<p class="lessonWhy">'+tip+'</p>';
+    if(r.own)body+='<p class="fine">'+L('הניקוד על התרגול. אין בדיקה אוטומטית של התוכן.','Points for practice. No automatic grading of your wording.','Баллы за практику. Текст не оценивается автоматически.')+'</p>';
+    body+=btn('meetContinue',j===4?L('סיכום הפגישה','Meeting summary','Итоги встречи'):L('להמשך השיחה','Continue talking','Продолжить беседу'),()=>{st.step++;st.mode='ask';st.flip=Math.random()>.5;st.draft='';refresh()})
+   }else{
+    body+='</div>';
+    if(st.mode==='write'){
+     body+=fieldText('meetOwnText',L('מה תאמרי? ללא פרטים מזהים','What would you say? No identifying details','Что вы скажете? Без личных данных'),st.draft,4);
+     handlers.push(()=>{$('meetOwnText').oninput=()=>{st.draft=$('meetOwnText').value;clinicSave()}});
+     body+=btn('meetCompare',L('להשוות לתשובה לדוגמה','Compare to an example','Сравнить с примером'),()=>{const v=$('meetOwnText').value.trim();v?submit(true,v):$('meetOwnText').focus()})+btn('meetOptions',L('לתשובות','View choices','К вариантам'),()=>{st.mode='ask';refresh()},'backText')
+    }else{
+     body+='<div class="stack">';
+     for(let a=0;a<2;a++){const ok=a===+st.flip;body+=btn('speak'+a,'<span class="stepN">'+(a+1)+'</span><span>'+(ok?best:less)+'</span>',()=>submit(ok),'choice')}
+     body+='</div>'+btn('meetWrite',icon('edit')+L('ניסוח במילים שלי','In my own words','Своими словами'),()=>{st.mode='write';refresh()},'backText')
+    }
+   }
+   body+='<div class="smallRow">'+listBtn()+'</div>'
+  }
+  clinicModal('first',name(),'<div class="taskLayout tone8">'+head+body+'</div>','wide work');handlers.forEach(f=>f());clinicSave()
+ }
+ return {name,home,count,back}
+})();
+
+
+
+// Separate practice sessions share the 3D stage and activity table, never a clinical draft.
+let inPractice=false;
+const simName=()=>L('תרגול למטפלים בספורט הוליסטי','Holistic sports practitioner training','Тренажёр специалиста по движению');
+const parkName=()=>L('פארק טיפולי','Therapy park','Парк занятий');
+const demoName=()=>L('הדגמות','Demos','Показ');
+const goClinic=()=>L('לקליניקה','Clinic','Клиника');
+const zones=['gaze massage roll reach','walk path jump steps','ball kick pass friends','cloth draw towers box wall','rest bedtime rhythm','gaze bedtime friends path massage'].map(x=>x.split(' '));
+const zoneOf=k=>zones.findIndex(z=>z.includes(k));
+function earnProfessional(n){
+ if(!n)return;clinic.bonusScore+=n;save.coins+=n;save.total+=n;persist();clinicSave()
+}
+const Lab=(()=>{
+ const s=()=>clinic.studio??(clinic.studio={kids:{},reward:{},tray:{}});
+ const key=()=>s().active||clinic.active;
+ const tray=()=>s().tray[key()]??(s().tray[key()]=[]);
+ function card(id,k=key()){return {id,v:id==='massage'&&k==='massage'?1:0,min:babyCase(k)?0:4,note:'',title:''}}
+ const extras={gaze:'voice',massage:'pause',roll:'voice',reach:'bottle',box:'bottle',bedtime:'quiet',walk:'markers',towers:'puzzle',rest:'cards',kick:'targets',rhythm:'markers',cloth:'textureRing',friends:'tunnel',pass:'targets',ball:'fitBall',steps:'cards',path:'greenBowl',jump:'tape',draw:'pegs',wall:'grip'};
+ function plan(){
+  const k=key();
+  return s().kids[k]??(s().kids[k]={stage:'build',slots:[k,topGear(k)[0],extras[k]].map(id=>card(id,k)),at:0,rounds:0,earned:0})
+ }
+ function start(k){
+  if(caseKeys.includes(k))s().active=k;
+  if(!s().active)s().active=clinic.active;
+  if(modal)shut();enterClinic(true);sound('click')
+ }
+ function finish(){enterClinic();sound('click')}
+ function render(){if(modal)clinicClose();clinicSave();renderCase()}
+ function nav(){
+  const c=$('trailNav');c.innerHTML=A('labKids',icon('kids')+caseMenu(),'nav')+A('labPark',icon('island')+parkName(),'nav')+A('labDemo',icon('play')+demoName(),'nav')+A('labExit',icon('file')+goClinic(),'nav');
+  action('labExit',finish);action('labPark',openPark);action('labKids',()=>kids());action('labDemo',showDemos);
+  $('spot').innerHTML=icon('island')+'<span>'+facilityName(zoneOf(key()))+'</span>'+icon('edit');
+  title('spot',parkName()+' · '+facilityName(zoneOf(key())));action('spot',openPark);
+  $('roomLinks').innerHTML='';
+  $('caseScore').innerHTML='<span>'+icon('star')+(clinic.bonusScore+Object.values(clinic.high).reduce((a,v)=>a+v,0))+'</span><span>'+icon('coin')+save.coins+'</span>';
+  title('caseScore',L('ניקוד ותקציב הפארק','Score and park funds','Очки и бюджет парка'));action('caseScore',openPark)
+ }
+ function help(){
+  const h='<p>'+L('אתם בתפקיד המטפלים. בחרו ילד, לחצו על תחנה באי, הדגימו פעילות ושנו אותה בהתאם לאיתות. בסוף הסבירו להורה מה יוכל לנסות.','Play the practitioner. Pick a child, tap a station, show an activity and adapt it to the cue. Finish by explaining one idea to a parent.','Вы в роли специалиста. Выберите ребёнка, нажмите на станцию, покажите игру и учтите реакцию. В конце объясните родителю, что можно попробовать.')+'</p>'+
+   '<p class="fine">'+L('כל גרסה של תחנה מזכה עד 15 נקודות לכל ילד. הדרכת הורה מוסיפה עד 10. הצבירה נפרדת מהמערך בקליניקה.','Earn up to 15 points per station version per child and 10 for parent coaching. Your clinic draft stays separate.','До 15 очков за вариант занятия с ребёнком и 10 за диалог с родителем. План в клинике хранится отдельно.')+'</p>'+
+   A('labGo',L('חזרה לתרגול','Resume','Продолжить'),'go')+'<div class="stack">'+A('labFamily',icon('chat')+Meet.name())+A('labSocial',icon('horn')+L('תקשורת ושיווק','Communication and outreach','Общение и продвижение'))+A('labToClinic',goClinic())+'</div><p class="fine">'+guidanceText()+'</p>';
+  clinicModal('labHelp',simName(),h,'wide');action('labGo',clinicClose);action('labFamily',()=>{finish();Meet.home()});action('labSocial',()=>{finish();careerHub()});action('labToClinic',finish)
+ }
+ function kids(area=-1){
+  let list=area<0?caseKeys:zones[area],h='<p class="fine">'+L('אפשר לחזור לכל ילד ולהמשיך מהמקום שבו עצרתם.','Resume any child’s practice where you left off.','Можно продолжить тренировку с любым ребёнком.')+'</p><div class="casesGrid">';
+  for(let k of list)h+=A('labKid'+k,'<span class="portrait" id="head'+k+'"></span><span>'+caseLabel(k)+'<small>'+tr(children[k].theme)+'</small>'+(s().kids[k]?.rounds?'<small>★ '+s().kids[k].earned+'</small>':'')+'</span>','choice'+(k===key()?' selected':''));
+  clinicModal('labList',area<0?caseMenu():facilityName(area),h+'</div>','wide');
+  for(let k of list){drawThumb('head'+k,portraitArt(k));action('labKid'+k,()=>start(k))}
+ }
+ function setStation(j,st){
+  const p=plan();if(st)p.slots[j]={...st};
+  p.stage='preview';p.at=j;p.err=false;walkSince=T;sound('move');render()
+ }
+ function custom(){
+  let h=fieldText('labCustom',L('שם המשחק','Activity name','Название'),'',1)+fieldText('labHow',L('מה תדגימו למשפחה?','What will you show the family?','Что покажете семье?'))+
+   fieldText('labCue',L('איתות אפשרי של הילד','Possible child cue','Возможный сигнал ребёнка'))+fieldText('labAdapt',L('איך תתאימו את המשחק?','How will you adapt?','Как измените игру?'))+
+   '<p class="fine">'+L('התגובות במשחק האישי הן לתרגול עצמי. השתמשו בפרטים בדויים.','Self-review only. Use fictional details.','Для самопроверки. Используйте вымышленные данные.')+'</p>'+A('tryOwn',myStation(),'go');
+  clinicModal('labCustom',myStation(),h,'wide');action('tryOwn',()=>{
+   const vals=['labCustom','labHow','labCue','labAdapt'].map(id=>$(id).value.trim());
+   if(!vals[0]||!vals[1]){$(vals[0]?'labHow':'labCustom').focus();return}
+   const st={...card('custom'),title:vals[0],method:vals[1],signal:vals[2],change:vals[3],equipment:'',art:visualKey(plan().slots[plan().at])};
+   clinic.toolbox['s_'+st.title]=st;setStation(plan().at,st)
+  })
+ }
+ function shelf(){
+  const k=key(),sets=[...new Set([k,...topGear(k),extras[k],...suggested(k),...recommendedGear(k),...(babyCase(k)?['voice']:['hello','quiet','book','mirror'])])];
+  const own=Object.values(clinic.toolbox);
+  let h='<p class="fine">'+L('בחרו הצעה למשפחה הזאת. בקליניקה זמין כל הציוד לבנייה חופשית.','Options for this family. The full kit is available in the clinic planner.','Варианты для этой семьи. Полный инвентарь доступен в редакторе клиники.')+'</p>'+A('labOwn',icon('edit')+myStation(),'soft')+'<div class="catalog">';
+  for(let id of sets)h+=A('labGear'+id,'<span class="thumb" id="labTool'+id+'"></span>'+kitName(id),'choice');
+  h+='</div><div class="stack">'+own.map((st,i)=>A('ownLab'+i,planStationName(st),'choice')).join('')+'</div>';
+  clinicModal('labGear',gearTitle(),h,'wide');
+  for(let id of sets){drawThumb('labTool'+id,toolArt(id));action('labGear'+id,()=>setStation(plan().at,card(id)))}
+  own.forEach((st,i)=>action('ownLab'+i,()=>setStation(plan().at,st)));action('labOwn',custom)
+ }
+ function exportTray(){
+  const k=key(),p=clinic.drafts[k],send=tray();if(!send.length)return;
+  const locked=p&&['live','reply','touch','parent','home'].includes(p.stage);
+  const list=send.map((t,i)=>'<div class="rec"><b>'+planStationName(t)+'</b>'+A('drop'+i,icon('close'),'talkTab','aria-label="'+L('הסרה','Remove','Убрать')+' '+(i+1)+'"')+'</div>').join('');
+  let h=list+'<p class="fine">'+(locked?L('המפגש בקליניקה כבר בעיצומו. התחנות שלכם ימתינו כאן עד סיום המפגש.','Your clinic session is in progress. These stations will wait here until it ends.','Занятие в клинике продолжается. Станции останутся здесь до его завершения.'):L('התחנות יתווספו בסוף המערך של הילד. בתחילת מקרה חדש עוברים קודם בתצפית ובהערכה.','These stations will be appended to this child’s plan. New cases start with observation and assessment.','Станции добавятся в конец плана ребёнка. Новое занятие начинается с наблюдения и оценки.'))+'</p>';
+  if(!locked)h+=A('sendLab',L('הוספה למערך בקליניקה','Add to clinic plan','Добавить в план клиники'),'go');
+  h+=A('returnLab',L('המשך תרגול','Keep practising','Продолжить тренировку'),'soft');
+  clinicModal('labTray',caseLabel(k),h,'wide');
+  action('returnLab',clinicClose);
+  send.forEach((t,i)=>action('drop'+i,()=>{send.splice(i,1);render();if(send.length)exportTray()}));
+  if(!locked)action('sendLab',()=>{
+   clinic.active=k;if(!p||p.stage==='done')clinic.drafts[k]=freshPlan();
+   const dest=clinic.drafts[k];dest.first=3*floor(dest.slots.length/3);dest.slots.push(...send);s().tray[k]=[];
+   clinic.lesson=4;finish();toast(L('התחנות נוספו למערך','Added to the plan','Станции добавлены'))
+  })
+ }
+ function award(token,pts){
+  const rec=s().reward,k=key()+'_'+token,delta=max(0,pts-(rec[k]||0));
+  rec[k]=(rec[k]||0)+delta;plan().earned+=delta;
+  if(delta)earnProfessional(delta);return delta
+ }
+ function view(){
+  const p=plan(),k=key(),c=children[k],st=p.slots[p.at],acts=[];
+  nav();const button=(id,html,fn,cls='go')=>{acts.push(()=>action(id,fn));return A(id,html,cls)};
+  const go=(stage)=>{p.stage=stage;p.err=false;p.flip=Math.random()>.5;sound('click');render()};
+  const reset=()=>go('build'),label=()=>caseLabel(k);
+  let h='<div class="eyebrow"><span>'+L('תרגול חופשי','Free practice','Практикум')+'</span><bdi>★ '+p.earned+'</bdi></div>',pins='';
+  function decide(good,bad,success){
+   let body='<div class="stack">';
+   for(let i=0;i<2;i++){
+    const yes=i===Number(p.flip);
+    body+=button('labAnswer'+i,'<span class="stepN">'+(i+1)+'</span><span>'+(yes?good:bad)+'</span>',()=>{
+     if(yes){success();return}
+     p.err=true;sound('miss');render()
+    },'choice'+(p.err&&!yes?' tryAgain':''))
+   }
+   return body+'</div>'
+  }
+  if(p.stage==='build'){
+   h+='<h2>'+label()+'</h2><p class="labGoal">'+tr(c.goal)+'</p><h3>'+L('באיזו תחנה נתחיל?','Which station first?','С какой станции начнём?')+'</h3><div class="labChoices">';
+   p.slots.forEach((slot,j)=>{
+    const choose=()=>setStation(j);
+    h+=button('pickLab'+j,'<span class="thumb" id="labArt'+j+'"></span><span>'+planStationName(slot)+'</span>',choose,'choice');
+    acts.push(()=>drawThumb('labArt'+j,toolArt(visualKey(slot),slot.v)));
+    pins+=A('pad'+j,'<span>'+(j+1)+'</span>','filled pickPin','aria-label="'+planStationName(slot)+'"');acts.push(()=>action('pad'+j,choose))
+   });
+   h+='</div>'+button('labMore',icon('gearBox')+L('עוד תחנות או תרגיל משלי','More stations or my own','Ещё станции или своя игра'),shelf,'backText')
+  }else if(p.stage==='preview'){
+   h+='<h2>'+planStationName(st)+'</h2><p class="subtle">'+label()+' · '+tr(c.theme)+'</p><p>'+slotText(st)+'</p>'+
+    button('labShow',icon('play')+L('להדגים ולצפות','Show and observe','Показать и наблюдать'),()=>go('live'));
+   if(!personal(st))h+=button('labVersion',icon('repeat')+L('דרך נוספת','Try another way','Другой вариант'),()=>{st.v=1-st.v;render()},'backText');
+   h+=button('labChange',L('החלפת תחנה','Switch station','Сменить станцию'),reset,'backText')
+  }else if(p.stage==='live'||p.stage==='reply'){
+   const ob=observe(k,st);
+   h+='<h2>'+label()+'</h2>';
+   if(p.stage==='live'){
+    h+=banner(ob.cue)+(p.err?banner(L('ננסה שוב. מה השתנה אצל הילד ואיך נגיב לזה?','Look again. What changed, and how could you respond?','Ещё попытка. Что изменилось и как на это ответить?')):'')+
+     decide(ob.yes,ob.no,()=>{
+      p.earnedNow=award((personal(st)?'custom.'+st.title:st.id)+'.'+st.v,personal(st)?5:p.err?8:15);
+      p.rounds++;p.added=false;go('reply');sound('coin')
+     })+button('labRestart',L('בחירת תחנה אחרת','Another station','Другая станция'),reset,'backText')
+   }else{
+    h+=banner(icon('check')+ob.result+' <bdi dir="ltr">+'+p.earnedNow+' ★</bdi>','ok')+'<p>'+ob.yes+'</p>'+
+    button('labCoach',icon('chat')+parentTitle(),()=>go('parent'))+
+    (p.added?'':button('labKeep',icon('plus')+L('לשמור למערך','Keep for plan','В план'),()=>{tray().push({...st});p.added=true;render()},'soft'))+
+    button('labMorePlay',L('עוד תחנה','One more station','Ещё станция'),reset,'backText')
+   }
+  }else if(p.stage==='parent'){
+   h+='<h2>'+parentTitle()+'</h2><p>“'+tr(c.ask)+'”</p>'+(p.err?banner(L('איזו הצעה קשורה למטרה של המשפחה?','Which idea fits the family’s goal?','Что отвечает цели семьи?')):'')+decide(tr(c.advice),tr(c.other),()=>{
+    p.gain=award('parent',p.err?5:10);go('done');sound('win');let a=layout||sceneLayout();burst(a.px,a.py,1.52)
+   })
+  }else{
+   h+='<h2>'+L('מה נשאל בפעם הבאה?','What would you ask next time?','Что спросить в следующий раз?')+'</h2>'+banner(tr(c.next)+' <bdi dir="ltr">+'+p.gain+' ★</bdi>','ok')+
+    button('labAgain',L('עוד פעילות עם ','More play with ','Ещё игра с ребёнком · ')+tr(c.name),reset)+button('labNew',icon('kids')+L('בחירת ילד אחר','Change child','Другой ребёнок'),()=>kids(),'soft')+button('labPitch',icon('horn')+inviteTitle(),()=>pitchZone(zoneOf(k),-2),'backText')
+  }
+  if(tray().length)h+='<div>'+button('openTray',icon('file')+L('תחנות למערך','Saved stations','Для плана')+' · '+tray().length,exportTray,'backText')+'</div>';
+  $('stagePins').innerHTML=pins;$('caseDock').dataset.stage='lab';$('casePad').innerHTML=h;$('casePad').scrollTop=0;
+  for(let f of acts)f();placePads=true;dirty=true
+ }
+ return {start,key,plan,view,help,kids}
+})();
+
+
 let swipe=null;
-action('start',startGame);action('language',languages);action('menu',()=>mode==='clinic'?clinicHelp():mode==='play'?pauseGame():help());action('clinicBack',()=>{sound('click');enterClinic()});
-action('levels',levels);action('town',openPark);action('parkBack',()=>{sound('click');ready(level)});
+action('start',startGame);action('language',languages);action('menu',()=>mode==='clinic'?(inPractice?Lab.help():clinicHelp()):mode==='play'?pauseGame():help());action('clinicBack',()=>Lab.start());
+action('levels',levels);action('town',openPark);action('parkBack',()=>{sound('click');closePark()});
 action('repeat',()=>{if(memState===1)showSequence()});
 action('sound',()=>{
  save.sound=!save.sound;if(master)master.gain.value=save.sound?.29:0;
@@ -4749,6 +5272,8 @@ window.addEventListener('keydown',e=>{
  const k=e.code;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(mode==='clinic'){
+  if(inPractice&&!modal&&k.startsWith('Digit')&&!e.repeat){const n=Number(k.at(-1))-1;const el=$('pickLab'+n)||$('labAnswer'+n);if(el){e.preventDefault();el.click()}return}
+  if(inPractice&&!modal&&k==='Escape'){e.preventDefault();enterClinic();return}
   if(e.repeat||['INPUT','TEXTAREA'].includes(e.target.tagName))return;
   if(k==='Escape'){e.preventDefault();if(modal)back();else clinicHelp();return}
   if(!modal&&!e.repeat&&k.startsWith('Digit')){const a=$('ans'+(+k.slice(-1)-1));if(a){e.preventDefault();a.click()}}
@@ -4769,7 +5294,7 @@ window.addEventListener('keydown',e=>{
  if(k==='Enter'&&document.activeElement?.tagName==='BUTTON')return;
  e.preventDefault();if(e.repeat)return;
  unlockAudio();
- if(mode==='park'){if(k==='Escape')ready(level);return}
+ if(mode==='park'){if(k==='Escape')closePark();return}
  if(speed&&k==='KeyC'&&(mode==='ready'||mode==='play')){toggleCamera();return}
  if(mode==='ready'&&['Space','Enter'].includes(k)){startGame();return}
  if(mode!=='play')return;
