@@ -228,7 +228,7 @@ function levelState(level=1,score=0,lives=5) {
  return s;
 }
 function spawnPlayer(s,x,z){
- s.p={x,z,cx:x,cz:z,anchorX:x,anchorZ:z,face:0,angle:0,dir:-1,move:0,step:0,travel:-1,shield:2.5,look:0};
+ s.p={x,z,cx:x,cz:z,anchorX:x,anchorZ:z,face:0,angle:0,turn:null,dir:-1,move:0,step:0,travel:-1,shield:2.5,look:0};
  s.waiting=true;
 }
 // Команда задаёт направление до границы или замыкания линии.
@@ -428,7 +428,43 @@ function hazards(s){
   }
  }
 }
-function tick(s,dt){
+// Only the close view animates in eighth-turns. The grid and controls
+// always use face, while the character, camera and both maps use angle.
+const EIGHTH_TURN=PI/4;
+function updateHeading(p,dt,follow){
+ if(!follow){
+  p.turn=null;
+  p.angle+=wrap(p.face*PI/2-p.angle)*(1-Math.exp(-(p.dir>=0?23:20)*dt));
+  return
+ }
+ let a=p.turn;
+ if(!a||a.face!==p.face){
+  // Retarget from the visible angle on a quick second input. Unwrap the
+  // goal so that crossing north never produces a long spin.
+  const from=p.angle/EIGHTH_TURN;
+  let delta=wrap(p.face*PI/2-p.angle)/EIGHTH_TURN;
+  if(abs(delta)<1e-8){p.turn=null;return}
+  if(abs(abs(delta)-4)<1e-8)delta=4;
+  const goal=round(from+delta),dir=Math.sign(delta);
+  const next=goal-dir*(Math.ceil(abs(delta)-1e-8)-1);
+  const long=abs(delta)>2.000001;
+  a=p.turn={face:p.face,from,next,goal,dir,time:0,
+   duration:long?14/120:.15,settle:long?4/120:.05};
+ }
+ // Ease into each 45° landmark, settle briefly, then ease out again.
+ // A normal turn takes 150 + 50 + 150 ms. No movement is paused.
+ a.time+=dt;
+ const span=a.duration*Math.sqrt(abs(a.next-a.from));
+ const q=clamp(a.time/span,0,1);
+ p.angle=mix(a.from,a.next,q*q*(3-2*q))*EIGHTH_TURN;
+ if(a.time>=span-1e-9){
+  p.angle=a.next*EIGHTH_TURN;
+  if(a.next===a.goal){p.turn=null;return}
+  a.time-=span+a.settle;
+  a.from=a.next;a.next+=a.dir
+ }
+}
+function tick(s,dt,follow=false){
  if(s.mode!=='play')return;
  if(s.hit>0){s.hit-=dt;if(s.hit<=0)respawn(s);return}
  if(s.waiting)return;
@@ -452,7 +488,7 @@ function tick(s,dt){
   p.move+=s.speed*dt;
   p.step+=dt*s.speed*2.5;
   p.x=p.cx+dx*min(1,p.move);p.z=p.cz+dz*min(1,p.move);
-  p.angle+=wrap(p.face*PI/2-p.angle)*(1-Math.exp(-23*dt));
+  updateHeading(p,dt,follow);
   hazards(s);if(s.hit)return;
   if(p.move>=1){
    p.cx+=dx;p.cz+=dz;p.x=p.cx;p.z=p.cz;p.dir=-1;p.move-=1;
@@ -468,7 +504,7 @@ function tick(s,dt){
     if(!inside(p.cx+DX[p.travel],p.cz+DZ[p.travel]))stopPlayer(p)
    }
   }
- }else p.angle+=wrap(p.face*PI/2-p.angle)*(1-Math.exp(-20*dt));
+ }else updateHeading(p,dt,follow);
 }
 
 // Миниатюрный генератор полигональных моделей. Шесть чисел на вершину.
@@ -2011,7 +2047,7 @@ function gameApp(){
    case 'full':toggleFull();break;
    case 'sound':u.sound=!u.sound;save('sound',u.sound?1:0);audio.unlock(u.sound);if(u.sound)audio.play('click');break;
    case 'camera':
-    u.fp=!u.fp;current.intro=1;release();sceneDirty=true;
+    u.fp=!u.fp;current.p.turn=null;current.intro=1;release();sceneDirty=true;
     if(u.screen==='play')show(u.fp?L.first:L.third,.97);
     break;
    case 'slow':if(u.screen==='play')brake(current);break;
@@ -2314,7 +2350,7 @@ function gameApp(){
    clock+=dt;u.t=clock;if(u.screen==='play')current.intro=min(1,current.intro+dt*2.5);
    if(u.screen==='play'){
     acc+=dt;
-    while(acc>=1/120){tick(current,1/120);acc-=1/120}
+    while(acc>=1/120){tick(current,1/120,u.fp);acc-=1/120}
     if(u.toast)u.toast.life-=dt;
     for(let f of fx){f.age+=dt;f.vy-=dt*14;f.y+=f.vy*dt;f.x+=f.vx*dt;f.z+=f.vz*dt}
     if(fx.length)fx=fx.filter(f=>f.age<1&&f.y>0)
