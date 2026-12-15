@@ -278,8 +278,7 @@ function seal(s){
  s.crocs.forEach((c,i)=>{
   const a=support[i];
   if(a!==c){
-   c.cx=c.x=a.x;c.cz=c.z=a.z;c.move=0;
-   c.blockedTurns=0
+   c.cx=c.x=a.x;c.cz=c.z=a.z;c.move=0
   }
  });
  const f=s.field,seen=new Uint8Array(N),q=new Uint16Array(N);let tail=0,head=0;
@@ -294,7 +293,7 @@ function seal(s){
  s.score+=points;s.power=min(1,s.power+added/s.water*1.7);s.version++;
  s.trail=[];stopPlayer(s.p);
  updateShore(s);
- for(const e of [...s.wolves,...s.crocs])e.lastWall=e.oldWall=-1;
+ for(const e of [...s.wolves,...s.crocs])e.tried=0;
  s.event('seal',{points,extra});
  if(s.percent>=GOAL){s.mode='won';s.bonus=s.lives*100+s.level*250;s.score+=s.bonus;s.event('won')}
 }
@@ -328,12 +327,13 @@ function blocked(s,x,z,land,closing=false){
  return land?cell!==LAND:cell===LAND||(closing&&cell===LINE)
 }
 function collision(s,x,z,vx,vz,land,closing=false){
- // Bit 0 reflects X, bit 1 reflects Z. A blocked diagonal takes priority.
- if(blocked(s,x+vx,z+vz,land,closing))return 3;
- let mask=0;
- if(blocked(s,x,z+vz,land,closing))mask|=2;
- if(blocked(s,x+vx,z,land,closing))mask|=1;
- return mask
+ // A wall reflects only its normal component, even when it also
+ // occupies the diagonal. Bit 0 reflects X, bit 1 reflects Z.
+ const hitX=blocked(s,x+vx,z,land,closing);
+ const hitZ=blocked(s,x,z+vz,land,closing);
+ if(hitX||hitZ)return (hitX?1:0)|(hitZ?2:0);
+ // With both side cells clear, a blocked diagonal is an exposed corner.
+ return blocked(s,x+vx,z+vz,land,closing)?3:0
 }
 function hasRoom(s,x,z,land,closing=false){
  if(blocked(s,x,z,land,closing))return false;
@@ -357,7 +357,7 @@ function populate(s,rng){
  const speed=s.speed*PACE;
  function spawn(group,x,z,vx,vz,r){
   group.push({x,z,cx:x,cz:z,vx,vz,r,speed,angle:atan2(vx,-vz),phase:rng()*TAU,
-   move:0,rest:0,lastWall:-1,oldWall:-1,blockedTurns:0})
+   move:0,rest:0,tried:0})
  }
  // First four starts are the four corners. Additional rows fan out
  // from those same corners, with two cells between neighbouring starts.
@@ -382,45 +382,35 @@ function populate(s,rng){
  if(s.level<8)spawn(s.wolves,mid,1,1,1,WOLF_R);
  else for(const side of [-1,1])spawn(s.wolves,mid+side,1,side,1,WOLF_R)
 }
-function patrolTurn(s,e,land,first=1){
- // Only after a repeated route or two failed rebounds at the same tile.
- // Pick a new diagonal at a junction. Never slide along just one axis.
- let {cx:x,cz:z,vx,vz}=e;
- for(const mask of [first,3-first,0,3]){
-  const dx=mask&1?-vx:vx,dz=mask&2?-vz:vz;
-  if(!collision(s,x,z,dx,dz,land)){e.vx=dx;e.vz=dz;break}
- }
- e.blockedTurns=0
-}
+const headingBit=(vx,vz)=>1<<((vx>0?1:0)|(vz>0?2:0));
 function moveEnemy(s,e,land,dt){
  if(e.rest>0){
   e.rest=max(0,e.rest-dt);
-  if(!e.rest&&e.blockedTurns>=2)patrolTurn(s,e,land);
+  // A cut can block both opposing diagonals. Escape only if the next
+  // heading already failed at this very tile without a single move.
+  if(!e.rest&&(e.tried&headingBit(e.vx,e.vz))){
+   for(const [dx,dz] of enemyDirs){
+    if(!collision(s,e.cx,e.cz,dx,dz,land)){e.vx=dx;e.vz=dz;break}
+   }
+  }
  }else{
   if(e.move===0){
    const {cx:x,cz:z,vx,vz}=e;
    const hit=collision(s,x,z,vx,vz,land);
    if(hit){
+    e.tried|=headingBit(vx,vz);
     if(hit&1)e.vx=-vx;
     if(hit&2)e.vz=-vz;
-    const wall=index(x,z);
-    e.oldWall=e.lastWall;e.lastWall=wall;
-    e.oldAxis=e.lastAxis;
-    e.lastAxis=blocked(s,x,z+vz,land)?2:1;
-    e.blockedTurns++;
     e.rest=.058;
     return
    }
-   e.blockedTurns=0
+   e.tried=0
   }
   const advance=min(1-e.move,dt*e.speed*Math.SQRT1_2);
   e.move+=advance;e.phase+=advance*(land?4.55:2.28);
   e.x=e.cx+e.vx*e.move;e.z=e.cz+e.vz*e.move;
   if(e.move>=1){
    e.cx=e.x;e.cz=e.z;e.move=0;
-   // Only change patrol course on revisiting a known wall after
-   // completing a return trip. A new obstacle always gets a full stop.
-   if(index(e.cx,e.cz)===e.oldWall)patrolTurn(s,e,land,e.oldAxis)
   }
  }
  e.angle+=wrap(atan2(e.vx,-e.vz)-e.angle)*(1-Math.exp(-24*dt))
