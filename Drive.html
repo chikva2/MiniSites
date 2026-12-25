@@ -4632,7 +4632,7 @@ function project(){
  if(state==='garage'){garageCamera();}else if(show)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*(portrait?.016:.215),innerHeight*(portrait?.24:-.031),innerWidth,innerHeight);
  camera.updateProjectionMatrix();sky.position.copy(camera.position);
  if(state==="garage"){garageView();return}
- updateChunks(p.x,p.z);reflectBehind();chaseRender22(!show&&!film&&!look&&state==="play"&&opts.cam!==1)
+ updateChunks(p.x,p.z);reflectBehind();chaseRender22(!show&&!look&&(state==="play"||state==="pause")&&opts.cam!==1)
 }
 
 const syms={
@@ -11007,15 +11007,31 @@ function tools22(a){
  return false
 }
 // Composite the player's own mesh after the street. Do not duplicate the world or alter mirrors.
-let layer22;
+let layer22,cut22;
 function chaseRender22(protect){
  if(!protect||!hero.visible)return renderer.render(scene,camera);
  layer22??=new T.Scene();layer22.fog=scene.fog;
- let clear=renderer.autoClear,owner=hero.parent;
+ let clear=renderer.autoClear,owner=hero.parent,hidden=[];
+ // Do not draw what is between the chase camera and the car: behind the rear bumper, above the sight line to it, 1.6 m to each side.
+ let a=-camera.rotation.y,f=new T.Vector3(sin(a),0,-cos(a)),r=new T.Vector3(cos(a),0,sin(a)),mid=hero.position,
+ end=mid.clone().addScaledVector(f,-specs[opts.vehicle][5]*.5).setY(mid.y+.2);
+ cut22??=[new T.Plane(),new T.Plane(),new T.Plane(),new T.Plane()];
+ cut22[0].setFromNormalAndCoplanarPoint(f,end);
+ cut22[1].setFromCoplanarPoints(camera.position,end.clone().sub(r),end.clone().add(r));
+ cut22[2].setFromNormalAndCoplanarPoint(r,mid.clone().addScaledVector(r,1.6));
+ cut22[3].setFromNormalAndCoplanarPoint(r.clone().negate(),mid.clone().addScaledVector(r,-1.6));
+ renderer.localClippingEnabled=true;
+ scene.traverse(o=>{let m=o.material;if(m&&!m.isShaderMaterial){m.clippingPlanes=cut22;m.clipIntersection=true}});
+ // Hide vehicles there as a whole, so no cut-off halves remain. Mirrors still show them.
+ for(let v of trial?trial.actors:traffic.concat(actors21())){
+  if(!v.on||!v.obj?.visible||v.kind===5)continue;
+  let x=v.x-mid.x,z=v.z-mid.z,back=-(x*f.x+z*f.z);
+  if(back>0&&back<camera.position.distanceTo(mid)+v.len&&abs(x*r.x+z*r.z)<v.half+1){v.obj.visible=false;hidden.push(v.obj)}
+ }
  try{
-  hero.visible=false;renderer.render(scene,camera);hero.visible=true;
+  hero.visible=false;renderer.render(scene,camera);hero.visible=true;cut22[0].constant=1e9;
   renderer.autoClear=false;renderer.clearDepth();layer22.add(hero);renderer.render(layer22,camera)
- }finally{hero.visible=true;renderer.autoClear=clear;if(hero.parent!==owner)owner.add(hero)}
+ }finally{hero.visible=true;cut22[0].constant=1e9;for(let o of hidden)o.visible=true;renderer.autoClear=clear;if(hero.parent!==owner)owner.add(hero)}
 }
 let doorPanel22;
 function showDoor22(b,angle){
