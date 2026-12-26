@@ -1510,7 +1510,7 @@ function planJunctions26(){
   let on=j.nodes.flatMap(n=>n.all.filter(r=>r.rd.ramp&&r.A===n&&r.rd.name.startsWith('To ')))[0];
   if(on)for(let n of j.nodes)for(let g of n.all)if(express20(g)&&inBox26(g.A.x,g.A.z)&&inBox26(g.B.x,g.B.z))g.rd={...g.rd,name:on.rd.name,he:on.rd.he,ru:on.rd.ru}
  }
- planGores26()
+ planGores26();planSlips26()
 }
 // The wedge between a joining (or leaving) ramp and the highway: paved and striped, with nothing standing in it.
 function planGores26(){
@@ -1618,6 +1618,147 @@ function junctionSigns26(b){
   }
  }
 }
+// What stands at the Ayalon slip roads of Bat Yam: paved islands with a crossing and signs where a slip leaves a street,
+// a direction gantry and a thick dashed lane before every exit, and the climb to HaKomemiyut.
+function chain26(rd,end){
+ // Segments of a road walked from one of its ends.
+ return end?rd.list.slice().reverse().map(g=>({g,back:true})):rd.list.map(g=>({g,back:false}))
+}
+function along26(chain,d){
+ for(let {g,back} of chain){if(d<=g.l||g===chain[chain.length-1].g){let t=clamp(back?g.l-d:d,0,g.l),[x,z]=pos(g,t);return {x,z,y:pitchAt(g,t),a:g.a+(back?pi:0),w:g.rd.width,g,t}}d-=g.l}
+}
+function arrow26(c,x,y,dx,dy,s){
+ let l=hypot(dx,dy),u=dx/l,v=dy/l;c.beginPath();c.moveTo(x-u*s,y-v*s);c.lineTo(x+u*s*.3,y+v*s*.3);c.stroke();
+ c.beginPath();c.moveTo(x+u*s,y+v*s);c.lineTo(x+u*s*.1-v*s*.5,y+v*s*.1+u*s*.5);c.lineTo(x+u*s*.1+v*s*.5,y+v*s*.1-u*s*.5);c.fill()
+}
+function shield26(c,x,y){c.fillStyle='#fff';c.fillRect(x-42,y-34,84,68);c.fillStyle='#1c55a5';c.font='bold 54px Arial';c.fillText('20',x,y+20);c.fillStyle='#fff'}
+const way26=a=>cos(a)>0?['איילון צפון','أيالون شمال','Ayalon North']:['איילון דרום','أيالون جنوب','Ayalon South'];
+function blueSign26(c,w,h,a,arrows){
+ let [he,ar,en]=way26(a);c.fillStyle='#1c55a5';c.fillRect(0,0,w,h);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=8;c.strokeRect(9,9,w-18,h-18);c.textAlign='center';
+ c.font='bold 74px Arial';c.fillText(he,w/2,90);c.font='bold 56px Arial';c.fillText(ar,w/2,158);c.font='bold 60px Arial';c.fillText(en,w/2,226);c.lineWidth=14;arrows(c,w,h)
+}
+// Right-turn slips at the Yoseftal and HaKomemiyut bridges: [road, which of its ends touches the street].
+let slips26=[];
+function planSlips26(){
+ slips26=[];if(map!==BAT)return;
+ for(let [id,end] of [[252,0],[302,0],[301,1],[36,1],[2482,1],[294,0]]){
+  let rd=cityRoads[id];if(!rd?.list.length)continue;
+  let slip=chain26(rd,end),streets=[...new Set((end?rd.list[rd.list.length-1].B:rd.list[0].A).all)].filter(g=>!g.rd.ramp);
+  if(!streets.length)continue;
+  // The paved strip between the slip and the street, up to where they are 15 m apart.
+  let legs=[...new Set(streets.flatMap(g=>g.rd.list))],o={id,end,rows:[],zebra:null},last=null;
+  for(let d=2;d<52;d+=2.5){
+   let p=along26(slip,d),best=null;
+   for(let h of legs){let X=p.x-h.A.x,Z=p.z-h.A.z,k=clamp(X*h.s-Z*h.c,0,h.l),[u,v]=pos(h,k),q=hypot(p.x-u,p.z-v);if(!best||q<best.q)best={q,u,v,y:pitchAt(h,k),w:h.rd.width}}
+   let gap=best.q-p.w-best.w;if(gap<.5){last=null;continue}if(gap>15)break;
+   let ux=(best.u-p.x)/best.q,uz=(best.v-p.z)/best.q,
+    a=[p.x+ux*(p.w+.05),p.y+.16,p.z+uz*(p.w+.05)],e=[best.u-ux*(best.w+.05),best.y+.16,best.v-uz*(best.w+.05)];
+   o.rows.push({a,e,join:!!last});last=true;
+   openBox26({x:(a[0]+e[0])/2,z:(a[2]+e[2])/2,y:(a[1]+e[1])/2,s:sin(p.a),c:cos(p.a),u:1.3,v:gap/2+.6});
+   if(!o.zebra&&gap>2.2)o.zebra={x:p.x,z:p.z,y:p.y,a:p.a,w:p.w,side:[p.x-ux*(p.w+1),p.z-uz*(p.w+1)],isle:e}
+  }
+  slips26.push(o)
+ }
+}
+function ayalon26(b){
+ if(map!==BAT)return;
+ let road=id=>cityRoads[id];
+ for(let {id,end,rows,zebra:z} of slips26){
+  let rd=road(id),last=null;
+  for(let {a,e,join} of rows){
+   if(join&&last){
+    let [A,E]=last;quad(b,0xb4705c,A,a,e,E);quad(b,0xb4705c,E,e,a,A);
+    for(let [p0,p1] of [[A,a],[E,e]]){
+     let l=hypot(p1[0]-p0[0],p1[2]-p0[2]),n=max(1,ceil(l/.7));
+     for(let i=0;i<n;i++){let f=(i+.5)/n;box(b,i&1?0x2e3033:0xf2f1ea,mix(p0[0],p1[0],f),mix(p0[1],p1[1],f)-.12,mix(p0[2],p1[2],f),.24,.2,l/n,atan2(p1[0]-p0[0],-(p1[2]-p0[2])))}
+     quad(b,0x9c988c,[p0[0],p0[1]-.8,p0[2]],[p1[0],p1[1]-.8,p1[2]],p1,p0);quad(b,0x9c988c,p0,p1,[p1[0],p1[1]-.8,p1[2]],[p0[0],p0[1]-.8,p0[2]])
+    }
+   }
+   last=[a,e]
+  }
+  if(!z)continue;
+  for(let i=-2;i<=2;i++)flat(b,0xf3f2ea,z.x+cos(z.a)*i*z.w*.38,z.y+.046,z.z+sin(z.a)*i*z.w*.38,.55,3,z.a);
+  if(end)continue;
+  // Drivers on the street read the signs: heading of the slip where it starts.
+  let a=along26(chain26(rd,end),1).a,[px,y,pz]=z.isle,main=ramp26(rd.list[0],true),m=main?main.a:id===302?0:pi,x=px+cos(a)*.6+sin(a)*3,zz=pz+sin(a)*.6-cos(a)*3;
+  rod(b,0x8d949a,[x,y-.2,zz],[x,y+5.4,zz],.16,.14,8);
+  signPlane(world,x-sin(a)*.2,y+4.5,zz+cos(a)*.2,a,3.3,2.5,(c,w,h)=>blueSign26(c,w,h,m,()=>{shield26(c,150,305);c.lineWidth=18;c.strokeStyle='#fff';arrow26(c,w-150,305,1,1,46)}),640,400);
+  plate26(x-cos(a)*1.4,y+1.5,zz-sin(a)*1.4,a,.38,28,(c,w,h)=>{c.fillStyle='#1c55a5';c.fillRect(0,0,w,h);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=12;arrow26(c,40,66,-1,1.5,30);arrow26(c,88,66,1,1.5,30)});
+  rod(b,0x8d949a,[x-cos(a)*1.4,y-.2,zz-sin(a)*1.4],[x-cos(a)*1.4,y+1.5,zz-sin(a)*1.4],.05,.05,6);
+  // Give way before the crossing, and the crossing itself.
+  for(let [px,py,pz,tri] of [[z.side[0],z.y,z.side[1],true],[z.side[0]+sin(z.a)*2.2,z.y,z.side[1]-cos(z.a)*2.2,false]]){
+   rod(b,0x8d949a,[px,py-.2,pz],[px,py+2.3,pz],.05,.05,6);
+   signPlane(world,px,py+2.5,pz,z.a,.84,.84,(c,w,h)=>{
+    if(tri){c.fillStyle='#c4262e';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.beginPath();c.moveTo(34,42);c.lineTo(w-34,42);c.lineTo(w/2,h-40);c.fill();c.strokeStyle='#fff';c.lineWidth=6;c.strokeRect(6,6,w-12,h-12)}
+    else{c.fillStyle='#1c55a5';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.beginPath();c.moveTo(w/2,18);c.lineTo(w-20,h-24);c.lineTo(20,h-24);c.fill();
+     c.strokeStyle=c.fillStyle='#111';c.lineWidth=12;c.beginPath();c.arc(132,78,13,0,TAU);c.fill();c.beginPath();c.moveTo(132,96);c.lineTo(122,142);c.lineTo(98,188);c.moveTo(122,142);c.lineTo(152,188);c.moveTo(130,108);c.lineTo(160,134);c.moveTo(130,108);c.lineTo(102,132);c.stroke()}
+   },256,256)
+  }
+ }
+ // Every exit off the Ayalon around Bat Yam: thick dashes along the exit lane, then a gantry naming the way on and the exit.
+ let done=[];
+ for(let rd of cityRoads){
+  if(!rd?.ramp||!rd.list.length)continue;
+  let first=rd.list[0],n=first.A;if(n.x<1500||n.x>2700||n.z<-2600||n.z>2000)continue;
+  let main=n.all.find(g=>g.rd.route20&&!g.rd.ramp&&g.B===n&&cos(g.a-first.a)>.7);if(!main)continue;
+  let back=[],g=main,len=0;
+  while(g&&len<170){back.push({g,back:true});len+=g.l;let k=g.A,a=g.a;g=k.all.find(h=>h.B===k&&h.rd.route20&&!h.rd.ramp&&cos(h.a-a)>.9)}
+  let lanes=max(2,main.rd.lanes),wide=main.rd.width*2/lanes;
+  if(main.rd.lanes>2)for(let d=2;d<min(len,120);d+=5){
+   let p=along26(back,d),q=p.g.rd.width-wide,[x,z]=pos(p.g,p.t,q);flat(b,0xf6f5ee,x,p.y+.047,z,.45,2.8,p.g.a)
+  }
+  if(done.some(k=>hypot(k.x-n.x,k.z-n.z)<260&&cos(k.a-main.a)>0))continue;
+  let p=along26(back,min(len-1,55));done.push({x:n.x,z:n.z,a:main.a});
+  // Where the exit leads: the first street with a name.
+  let to=first,street=null;
+  for(let i=0,seen=new Set();i<120&&to&&!seen.has(to);i++){seen.add(to);let k=to.B,a=to.a;street=k.all.find(h=>!h.rd.ramp&&!h.rd.fast&&h.rd.he&&h.rd.name!=='Exit');if(street)break;to=k.all.filter(h=>h.A===k&&h.rd.ramp).sort((h,j)=>cos(j.a-a)-cos(h.a-a))[0]}
+  let g2=p.g,a=g2.a,y=p.y,half=g2.rd.width,side=[-half-1.1,half+1.1],
+   at=(q,h)=>{let [x,z]=pos(g2,p.t,q);return [x,y+h,z]};
+  for(let q of side){rod(b,0x99a0a5,[...at(q,0).slice(0,1),0,at(q,0)[2]],at(q,7.7),.22,.19,8)}
+  for(let h of [6.15,7.6])rod(b,0x99a0a5,at(side[0],h),at(side[1],h),.11,.11,6);
+  for(let i=0,m=ceil((side[1]-side[0])/1.6);i<m;i++){let q=side[0]+i*(side[1]-side[0])/m,Q=side[0]+(i+1)*(side[1]-side[0])/m;rod(b,0x8d949a,at(q,i&1?6.15:7.6),at(Q,i&1?7.6:6.15),.05,.05,4)}
+  let board=(q,w,paint)=>{let [x,Y,z]=at(q,7.35);box(b,0x8d949a,x+sin(a)*.12,Y-1.35,z-cos(a)*.12,w+.06,2.7,.08,a);signPlane(world,x-sin(a)*.14,Y,z+cos(a)*.14,a,w,2.65,paint,768,400)};
+  let n3=min(3,max(2,lanes-1));
+  board(-half*.25,min(6.4,half*1.35),(c,w,h)=>blueSign26(c,w,h,a,()=>{c.strokeStyle='#fff';for(let i=0;i<n3;i++){let x=w*(i+.5)/n3;arrow26(c,x,330,0,1,44);if(i)shield26(c,w*i/n3,320)}}));
+  if(street)board(half-1.7,3.5,(c,w,h)=>{
+   c.fillStyle='#2e7d4f';c.fillRect(0,0,w,h*.66);c.fillStyle='#f2c230';c.fillRect(0,h*.66,w,h*.34);c.textAlign='center';c.fillStyle='#fff';
+   let en=street.rd.name,he=street.rd.he,ar={HaKomemiyut:'القوميوت',Komemiyut:'القوميوت',Yoseftal:'يوسفطال','Sderot Yoseftal':'يوسفطال'}[en]||'';
+   c.font='bold 96px Arial';c.fillText(he,w/2,108,w-30);if(ar){c.font='bold 62px Arial';c.fillText(ar,w/2,176,w-30)}c.font='bold 66px Arial';c.fillText(en,w/2,248,w-30);
+   c.strokeStyle=c.fillStyle='#111';c.lineWidth=18;arrow26(c,w/2,332,0,1,46)
+  })
+ }
+ // The climb to HaKomemiyut: young trees on the right, a red pavement with a kerb along the slip, and the cemetery sign.
+ for(let id of [2476,2477,293]){
+  let rd=road(id);if(!rd?.list.length)continue;
+  for(let g of rd.list)for(let t=(7-g.along%12+12)%12;t<g.l;t+=12){
+   let [x,z]=pos(g,t,g.rd.width+3.4);if(roadMask20(x,z,pitchAt(g,t),1.2,g))continue;
+   rod(b,0x7c6650,[x,0,z],[x,2.3,z],.09,.06,5);globe(b,0x7fa24c,x,3,z,.85,1.15,.85,6,4)
+  }
+ }
+ for(let id of [2482,252])for(let g of road(id)?.list||[]){
+  let w=g.rd.width;if(id===252&&pitchAt(g,g.l/2)<1.4)continue;
+  let [x,z]=pos(g,g.l/2,w+1.15),[u,v]=pos(g,g.l/2,w+.12);if(roadMask20(x,z,pitchAt(g,g.l/2),.7,g))continue;
+  let y0=pitchAt(g,0),y1=pitchAt(g,g.l),P=(t,q,h)=>{let [X,Z]=pos(g,t,q);return [X,mix(y0,y1,t/g.l)+h,Z]};
+  quad(b,0xc07a66,P(0,w+.2,.17),P(g.l,w+.2,.17),P(g.l,w+2,.17),P(0,w+2,.17));
+  for(let t=0;t<g.l;t+=1.1)box(b,floor((g.along+t)/1.1)&1?0xd24b3c:0xf2f1ea,...P(min(g.l,t+.55),w+.12,-.05),.22,.24,min(1.1,g.l-t),g.a)
+ }
+ // The retaining wall with hanging ivy beside the upper part of the right turn from Yoseftal; lower down the Ayalon wall takes over.
+ for(let g of [...road(252)?.list||[],...road(2474)?.list||[]])for(let t=0;t<g.l;t+=1.2){
+  let y=pitchAt(g,t),q=g.rd.width+(g.rd.id===252?2.35:.6),[x,z]=pos(g,t,q),k=floor((g.along+t)/1.2),r=(sin(k*12.9898)*43758.5453%1+1)%1;
+  if((g.rd.id===252?y<1.85:pos(g,t)[1]>135)||roadMask20(x,z,y,.5,g))continue;
+  let l=min(1.24,g.l-t),[X,Z]=pos(g,t+l/2,q),[u,v]=pos(g,t+l/2,q-.24);
+  box(b,0xd9d5ca,X,0,Z,.4,y+3.2,l+.04,g.a);box(b,0xbfbbb0,X,y+3.2,Z,.52,.18,l+.04,g.a);
+  if(k&1)box(b,0xe8e4d8,u,y+.3,v,.08,1.7+.5*sin((g.along+t)/6.5),.3,g.a);
+  if(r>.2){globe(b,r>.6?0x5c7a38:0x6d8a3f,u,y+3.45,v,.7,.45+.3*r,.7,6,4);if(r>.62)globe(b,0x54702f,u,y+2.75,v,.34,.8,.34,5,4)}
+ }
+ let rd=road(2477);if(rd?.list.length){
+  let p=along26(chain26(rd,0),14),[x,z]=pos(p.g,p.t,p.w+1.7);
+  for(let q of [-.9,.9])rod(b,0x99a0a5,[x+cos(p.a)*q,0,z+sin(p.a)*q],[x+cos(p.a)*q,p.y+2.2,z+sin(p.a)*q],.06,.06,6);
+  signPlane(world,x-sin(p.a)*.1,p.y+2.6,z+cos(p.a)*.1,p.a,3,1.5,(c,w,h)=>{c.fillStyle='#2e7d4f';c.fillRect(0,0,w,h);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=6;c.strokeRect(8,8,w-16,h-16);c.textAlign='center';c.font='bold 66px Arial';c.fillText('בית עלמין',w/2+40,82);c.font='bold 46px Arial';c.fillText('مقبرة',w/2+40,144);c.fillText('Cemetery',w/2+40,205);c.lineWidth=16;arrow26(c,70,70,1,-1,34)},512,256)
+ }
+}
+// Ramps whose grade sank under the deck they leave or join, and the climb to HaKomemiyut: corrected points and heights (road number: x,z,y ...).
+const FIX26=Object.fromEntries('36:2178.8,-23.3,2.41,2177.1,-18.2,2.77,2175.5,-13.1,3.13,2173.8,-8,3.22,2171.6,-4.5,3.28,2169.3,-1.1,3.35,2165.7,2.2,3.43,2161.8,4.3,3.5,2158,6.5,3.57,2151.9,7.9,3.17,2145.9,9.3,2.77;83:2074.3,-2317.5,2.45,2076.9,-2320.7,2.72,2079.4,-2323.8,3,2082.7,-2326.2,3.24,2086,-2328.7,3.21,2089.6,-2330.4,3.18,2093.1,-2332.2,3.14,2098.1,-2333.8,3.1,2103.1,-2335.3,3.06,2108.3,-2336.6,3.01,2113.6,-2337.8,2.97,2120.1,-2339.1,2.91,2126.5,-2340.4,2.86,2133,-2341.7,2.8,2139.5,-2343,2.75,2145.9,-2344.3,2.7,2152.4,-2345.6,2.64,2158.1,-2346.2,2.59,2163.7,-2346.9,2.55,2164.7,-2347,2.54,2171,-2347.7,2.49,2177.3,-2348.4,2.43,2181.2,-2348.6,2.4,2185.2,-2348.7,2.37,2190.6,-2348.6,2.32,2196.1,-2348.6,2.28,2202.6,-2348.6,2.23,2209,-2348.7,2.17,2214.4,-2348.7,2.13,2219.8,-2348.8,2.08,2225.1,-2348.8,2.04,2230.5,-2348.8,2,2237.1,-2348.8,1.94,2243.6,-2348.9,1.89,2250.2,-2348.9,1.83,2256.3,-2348.7,1.78,2263.2,-2348.2,1.73,2270.2,-2347.8,1.67,2277.1,-2347.3,1.61,2284.1,-2346.9,1.55,2291,-2346.4,1.5,2298,-2346,1.44,2304.9,-2345.5,1.38,2311.4,-2345.2,1.33,2317.9,-2345,1.27,2324.4,-2344.8,1.22,2330.9,-2344.5,1.17,2337.4,-2344.2,1.11,2343.8,-2344,1.06,2350.3,-2343.8,1.01,2356.8,-2343.5,0.95,2363.3,-2343.2,0.9,2369.8,-2343,0.85,2375.4,-2342.5,0.8,2380.9,-2342.1,0.75,2386.4,-2341.6,0.71,2392,-2341.1,0.66,2398.1,-2340.1,0.61,2404.2,-2339.1,0.56,2410.4,-2338.1,0.51,2416.5,-2337.1,0.46,2422.6,-2336.1,0.41,2428.7,-2335.1,0.36,2434.8,-2334.1,0.3,2440.8,-2333.1,0.25,2446.9,-2332.1,0.2,2453,-2331.1,0.15,2459,-2330.1,0.1,2465.1,-2329.1,0.05,2471.2,-2328.1,0;84:2005.2,-1956.4,0,2005.5,-1963,0,2005.8,-1969.6,0,2006.1,-1976.2,0,2006.4,-1982.8,0,2006.7,-1989.4,0,2006.9,-1996.1,0,2007.2,-2002.7,0,2007.5,-2009.3,0,2007.8,-2015.9,0,2008.1,-2022.5,0,2008.4,-2029.1,0;226:5189,-6713.3,0,5185.6,-6707.4,0,5182.2,-6701.6,0,5178.8,-6695.7,0,5175.4,-6689.8,0,5172,-6683.9,0,5168.7,-6678.1,0,5165.3,-6672.2,0,5161.9,-6666.3,0.12,5158.5,-6660.4,0.24,5155.1,-6654.6,0.36,5151.7,-6648.7,0.48,5148.6,-6642.6,0.6,5145.5,-6636.6,0.72,5142.3,-6630.5,0.85,5139.2,-6624.5,0.97,5136.1,-6618.4,1.09,5134.1,-6611.8,1.21,5132.1,-6605.1,1.33,5130.1,-6598.5,1.46,5128.7,-6592.6,1.57,5127.3,-6586.7,1.67,5125.9,-6580.8,1.78,5124.6,-6574.9,1.89,5123.2,-6569.1,1.99,5121.9,-6563.2,2.1,5120.8,-6556.8,2.22,5119.7,-6550.5,2.33,5118.6,-6544.1,2.45,5117.6,-6538.8,2.54,5116.6,-6533.5,2.64,5115.6,-6528.1,2.74,5114.6,-6522.8,2.83,5113.9,-6517.2,2.93,5113.2,-6511.5,3.03,5112.5,-6505.9,3.13,5111.8,-6500.2,3.24,5111.1,-6494.6,3.34,5110.4,-6488,3.45;252:2126,23.1,1.42,2130.7,25.6,1.78,2135.3,28.1,2.14,2140,30.6,2.5,2145,33.1,2.88,2150,35.6,3.27,2154.5,38.7,3.21,2159,41.8,3.15,2163,46.1,3.08,2167,50.5,3.02,2170,56,2.95,2173,61.5,2.88,2174.8,68.2,2.8,2176.6,75,2.32,2177.6,80.4,1.93,2178.6,85.9,1.55,2179.6,91.3,1.16;255:2018.8,-877.6,1.75,2024,-875.7,2.12,2029.2,-873.9,2.5,2034.4,-872,2.45,2040.1,-868.7,2.41,2045.7,-865.4,2.36,2050.2,-862.1,2.32,2052,-860.9,2.3,2055.8,-855.8,2.26,2059.6,-850.7,2.21,2061.7,-846.5,2.18,2063.8,-842.2,2.14,2066,-838,2.11,2068.1,-833.7,1.8;257:2140,-810,0.3,2140.6,-814.8,0.63,2141.1,-819.6,0.97,2141.7,-824.4,1.3,2142.3,-829.2,1.52,2142.8,-833.9,1.73,2143.4,-838.7,1.95,2144,-843.5,2.17,2144.5,-848.3,2.39,2145.1,-853.1,2.61;258:2160.8,-891.2,2.65,2156,-893.3,2.99,2151.2,-895.5,3.35,2146.4,-897.6,3.32,2141.6,-899.7,3.3,2137.8,-903,3.27,2134,-906.2,3.25,2131.4,-909.2,3.23,2128.9,-912.3,3.21,2126.2,-917,3.19,2123.4,-921.7,2.82,2120.7,-926.4,2.45;262:2058.2,-919.2,3.01,2055.4,-914.3,3.33,2052.7,-909.4,3.66,2049.9,-905.7,3.56,2047.1,-902,3.47,2043.8,-899.1,3.38,2040.5,-896.3,3.29,2035.1,-892.8,3.16,2029.7,-889.4,2.76;292:2062.7,1101.6,0,1996.3,1317,0;293:1951.1,1472.5,3,1946.5,1477.9,3,1941.9,1483.4,2.99,1937.3,1488.8,2.99,1931.7,1496.4,2.98,1925.6,1504,2.97,1921.2,1508.5,2.97,1916.9,1513,2.96;294:1875.5,1555.4,3.7,1881.8,1558.3,3.46,1888.2,1561.3,3.23,1894.5,1564.2,2.99,1900.8,1567.2,2.75,1906.9,1570.2,2.52,1911.9,1573.8,2.31,1913,1575.1,2.26,1915,1577.3,2.15,1917,1581.4,2,1918.5,1586.9,1.81,1919,1592,1.63,1919,1596.8,1.47;301:2245.1,103.8,1.05,2247,99.1,1.39,2248.9,94.5,1.72,2250.9,89.8,1.8,2252.8,85.1,1.88,2254.3,81.5,1.94,2255.8,78,2,2258.1,74.2,2.07,2260.4,70.4,2.14,2263.5,67.6,2.21,2266.6,64.7,2.28,2271.1,62.8,2.35,2275.6,60.8,2.43,2280.9,60.1,2.51,2286.3,59.5,2.15,2291.7,58.9,1.79,2297,58.2,1.43;302:2292.9,44.2,1.73,2288.7,41.1,2.08,2284.6,38,2.44,2280.4,34.8,2.79,2276.2,31.7,2.65,2272.9,27.9,2.51,2269.7,24.1,2.37,2266.4,20.3,2.24,2264.4,16.8,2.13,2262.4,13.3,2.02,2260,7.5,1.84,2257.6,1.6,1.67,2256.5,-4.7,1.5,2255.5,-10.9,1.32,2254.4,-17.2,1.15,2253.4,-23.4,0.98,2252.3,-29.7,0.8,2251.3,-36,0.63,2250.2,-42.2,0.24,2249.2,-48.5,0,2248.2,-54.7,0,2247.1,-61,0;384:4482.7,-3558.8,3.29,4483.6,-3552.6,3.72,4484.6,-3546.4,4.15,4485.1,-3539.9,3.69,4485,-3534.5,3.32,4484.1,-3530.5,3.03,4482.7,-3527,2.77,4480.6,-3523.9,2.5,4478,-3521.6,2.26,4475.5,-3520.5,2.07,4473.1,-3519.8,1.89;916:1944.9,1551.9,5.8,1933.6,1550.5,5,1923.6,1548.8,4.8,1916,1547.3,4.65,1908.4,1545.9,4.49,1900.9,1544.4,4.34,1893.3,1542.9,4.19,1885.7,1541.5,4.03,1878.1,1540,3.88,1870.5,1538.5,3.73,1863,1537,3.57,1855.4,1535.6,3.42,1847.8,1534.1,3.27,1838.7,1532.3,3.08,1829.6,1530.6,2.9,1817.1,1528.2,2.54,1804.7,1525.8,2.17,1792.2,1523.4,1.81,1779.8,1521,1.45,1767.3,1518.6,1.09,1754.9,1516.2,0.73,1742.5,1513.8,0.36,1730,1511.4,0,1716.8,1508.3,0,1703.7,1505.3,0,1690.5,1502.2,0,1677.4,1499.2,0,1664.2,1496.1,0,1651.1,1493,0,1638,1490,0,1624.8,1486.9,0,1611.7,1483.9,0,1598.5,1480.8,0,1590.8,1479,0,1583.1,1477.3,0;1100:1947,-2282.3,4.11,1948.3,-2277.4,4.46,1949.7,-2272.4,4.81,1951,-2267.5,5.09,1951.2,-2261.9,4.96,1951.4,-2256.2,4.83,1951.6,-2250.6,4.7,1951.4,-2244.8,4.56,1951.2,-2238.9,4.42,1951,-2233.1,4.29,1950.8,-2227.2,4.15,1950.4,-2220.3,3.99,1950,-2213.4,3.83,1949.7,-2206.6,3.66,1949.3,-2199.7,3.5,1948.9,-2192.8,3.34,1948.5,-2185.9,3.18,1948.2,-2179.1,3.02,1947.8,-2172.2,2.86;1145:6457.9,1437.4,0,6454.5,1442.6,0,6451,1447.8,0,6447.6,1453,0,6444.1,1458.2,0,6440.7,1463.4,0,6437.3,1468.6,0.09,6433.8,1473.8,0.18,6430.4,1479,0.27,6426.5,1483.7,0.36,6422.7,1488.4,0.45,6418.8,1493.1,0.54,6415,1497.8,0.63,6411.1,1502.5,0.72,6406.6,1507.5,0.82,6402.1,1512.5,0.92,6397.7,1517.5,1.02,6393.2,1522.5,1.12,6388.7,1527.5,1.21,6384.4,1531.8,1.3,6380.1,1536.2,1.39,6375.7,1540.5,1.48,6371.4,1544.9,1.57,6367.1,1549.2,1.66,6362,1553.6,1.76,6356.8,1557.9,1.86,6351.7,1562.3,1.96,6346.5,1566.6,2.06,6341.4,1571,2.16,6336.2,1575.3,2.26,6331.1,1579.7,2.36,6325.9,1584,2.46,6320.8,1588.4,2.56,6315.6,1592.7,2.66,6310.5,1597.1,2.75,6305.3,1601.4,2.85,6300.2,1605.8,2.95,6295,1610.1,3.05,6289.9,1614.5,3.15,6284.7,1618.8,3.25,6279.6,1623.2,3.35,6274.5,1627,3.44,6269.5,1630.9,3.54,6264.4,1634.7,3.63,6259.6,1637,3.71,6254.9,1639.3,3.78,6250.3,1640.3,3.85,6245.7,1641.2,3.92,6241.1,1642.2,3.99,6235.2,1642.2,4.08,6229.4,1642.3,4.16,6225.1,1641.8,4.23,6220.8,1641.2,4.29,6216.4,1639.8,4.36,6212,1638.5,4.43,6208.1,1636.2,4.49,6204.3,1633.8,4.56,6200.4,1631.2,4.63,6196.4,1628.7,4.7,6192,1624.1,4.79,6187.7,1619.4,4.88,6184.2,1615.4,4.96,6180.8,1611.4,4.88,6177.4,1607.5,4.8,6173.9,1603.5,4.72,6170.4,1599.5,4.64,6167,1595.5,4.56,6163.6,1591.5,4.48,6160.1,1587.5,4.4,6156.6,1583.5,4.32,6153.2,1579.6,4.24,6149.8,1575.6,4.16,6146.3,1571.6,4.08;1549:2121.2,-2580.3,0.21,2117.3,-2574.5,0.38,2113.5,-2568.7,0.54,2109.6,-2562.8,0.7,2105.8,-2557,0.87,2101.9,-2551.2,1.03,2097.9,-2545.6,1.19,2093.9,-2540,1.35,2089.8,-2534.3,1.52,2085.8,-2528.7,1.68,2081.8,-2523.1,1.84,2078.8,-2519.1,1.96,2075.3,-2514.3,2.1,2071.9,-2509.6,2.23,2068.4,-2504.8,2.37,2064.9,-2500.1,2.51,2060.5,-2494.7,2.67,2056.1,-2489.3,2.84,2051.7,-2483.9,3,2047.6,-2479.2,3.15,2043.6,-2474.4,3.29,2039.5,-2469.7,3.44,2035.5,-2465,3.58,2031.5,-2460.2,3.73,2027.4,-2455.5,3.88,2023.8,-2451.3,4.01,2020.1,-2447,4.14,2016.5,-2442.8,4.27,2012.9,-2438.6,4.4,2009.2,-2434.3,4.53,2005.6,-2430.1,4.66,2001.1,-2424.9,4.82,1996.6,-2419.7,4.98,1992,-2414.4,4.62,1987.5,-2409.2,4.16,1983,-2404,3.7,1978.5,-2398.8,3.22;1912:2008.4,-2029.1,0,2008.9,-2035.8,0,2009.4,-2042.5,0,2009.9,-2049.2,0.14,2010.4,-2056,0.28,2010.9,-2062.7,0.42,2011.4,-2069.4,0.57,2012.4,-2076.1,0.71,2013.3,-2082.9,0.85,2014.3,-2089.6,0.99;1913:2014.3,-2089.6,0.99,2015.2,-2096.2,1.13,2016,-2102.9,1.28,2016.8,-2109.5,1.42,2017.7,-2116.2,1.56,2018.8,-2121.8,1.68,2019.8,-2127.3,1.79,2020.9,-2132.8,1.91,2022,-2138.4,2.03;1914:2022,-2138.4,2.03,2023.3,-2143.4,2.14,2024.7,-2148.5,2.25,2026,-2153.5,2.36,2027.3,-2158.5,2.47,2028.7,-2163.6,2.58,2030,-2168.6,2.69,2031.3,-2173.6,2.8,2032.6,-2178.7,2.91,2034,-2183.7,3.02,2035.3,-2188.7,3.13,2036.6,-2193.8,3.23,2038,-2198.8,3.34,2039.3,-2203.8,3.45,2040.6,-2208.9,3.56,2041.9,-2213.9,3.67,2043.3,-2218.9,3.78,2044.6,-2224,3.89,2045.9,-2229,4,2047.3,-2234,4.11,2048.6,-2239.1,4.22,2049.9,-2244.1,4.33,2051.2,-2249.1,4.44,2052.6,-2254.2,4.55,2053.9,-2259.2,4.66,2055.2,-2264.2,4.76,2056.6,-2269.3,4.44,2057.9,-2274.3,4.11,2059.6,-2278.9,3.8,2061.2,-2283.6,3.47,2062.9,-2288.2,3.12,2064.6,-2292.9,2.77;2005:5103.3,-6424.7,4.59,5102.8,-6419.4,4.68,5102.4,-6414,4.78,5101.9,-6408.6,4.87,5101.4,-6403.3,4.58;2066:2140.8,-2583,0,2135.4,-2582.5,0,2130.1,-2582,0,2125.6,-2581.2,0.11,2121.2,-2580.3,0.21;2179:6559.8,-13877.1,0,6565.7,-13875.4,0.29,6571.6,-13873.8,0.58,6577.4,-13872.1,0.86,6583.3,-13870.4,1.15,6589,-13868.2,1.44,6594.6,-13866,1.72,6600.3,-13863.7,2.01,6606,-13861.5,2.3,6611,-13859,2.56,6616,-13856.6,2.82,6620.9,-13854.1,3.08,6625.9,-13851.7,3.34,6630.9,-13849.2,3.6,6635.9,-13846.8,3.87,6642,-13843.6,4.19,6648.1,-13840.5,4.51,6654.1,-13837.4,4.83,6660.2,-13834.2,5.16,6666.3,-13831,5.48,6672.4,-13827.9,5.8;2255:5255.5,-6364.8,2.32,5252.2,-6367,2.6,5249.4,-6368.8,2.84,5246.9,-6370.9,3.06,5244.6,-6373.4,3.3,5242.3,-6376.3,3.56,5239,-6381.7,4,5236.7,-6385.7,3.76,5234.7,-6390.9,3.42;2331:5107.4,-6459.7,0.56,5105.8,-6456.1,0.83,5102.3,-6450.1,1.28,5098.3,-6445.3,1,5095.1,-6442.2,0.81,5091.7,-6440.2,0.64,5087.6,-6438.2,0.44,5082.7,-6436.5,0.21,5078.1,-6435.3,0;2408:5062.8,-6422.4,0,5067.6,-6418.8,0.38,5071,-6415.5,0.68,5074.3,-6412.3,0.97,5077.6,-6408.9,1.27,5080.4,-6405.7,1.54,5083.6,-6401.7,1.86,5085.8,-6398.8,2.09,5088,-6395.8,2.32,5090.4,-6392.4,2.58,5092.7,-6389,2.85,5095.6,-6384.2,3.2,5097.3,-6380.3,2.93,5098.5,-6377,2.7,5099.6,-6372.2,2.37;2472:2068.1,-833.7,1.8,2070.1,-829.5,1.47,2072.2,-825.3,1.14;2476:1996.3,1317,0,1993.7,1325.1,0.15,1991.1,1333.1,0.3,1988.5,1341.2,0.45,1985.9,1349.2,0.6,1983.3,1357.3,0.74,1980.6,1366.6,0.92,1977.8,1376,1.09,1975.1,1385.3,1.26,1972.3,1394.7,1.43,1969.6,1404,1.6;2477:1969.6,1404,1.6,1967.7,1410.5,1.73,1965.7,1417.1,1.87,1963.3,1426.3,2.06,1960.8,1435.6,2.25,1958.4,1444.8,2.43,1956,1454,2.62,1953.5,1463.3,2.81,1951.1,1472.5,3;2478:1951.1,1472.5,3,1949.3,1480.4,3.2,1947.5,1488.4,3.41,1945.7,1496.3,3.61,1943.8,1504.2,3.81,1942,1512.2,4.02,1940.2,1520.1,4.22,1938.4,1528.1,4.43,1936.6,1536,4.63;2482:1916.9,1513,2.96,1912.6,1516.2,2.96,1910.4,1517.6,2.96,1902.8,1522.2,2.95,1894.7,1526.2,2.95,1889.8,1527.7,2.94,1884.9,1529.2,2.94,1878.5,1530.3,2.93,1873.2,1530.8,2.93,1867.9,1531.3,2.93,1858.3,1531.1,2.92,1848.8,1530.9,2.91,1839.2,1530.8,2.91,1829.6,1530.6,2.9;2483:1936.6,1536,4.63,1935.1,1543.2,4.81,1933.6,1550.5,5;2484:1919,1596.8,1.47,1919,1603.1,1.26,1918.8,1610.5,1,1918.6,1617.9,0.75,1918.3,1625.3,0.5,1918.1,1632.7,0.25,1917.9,1640.1,0;2500:1947.8,-2172.2,2.86,1947.3,-2165.8,2.71,1947.1,-2159.1,2.55,1946.9,-2152.5,2.39,1946.7,-2145.8,2.24,1946.5,-2139.2,2.08,1946.3,-2132.5,1.92,1946.6,-2125.8,1.76,1946.8,-2119,1.61,1947.1,-2112.2,1.45,1947.4,-2105.5,1.29,1947.6,-2098.8,1.13,1947.9,-2092,0.97,1948.7,-2085.1,0.81,1949.5,-2078.3,0.65,1950.4,-2071.4,0.49,1951.2,-2064.6,0.32,1952,-2057.7,0.16,1952.8,-2050.9,0,1953.7,-2044,0,1954.5,-2037.2,0,1955.3,-2030.3,0,1956.1,-2023.4,0,1956.9,-2016.6,0,1957.8,-2009.7,0,1958.6,-2002.9,0,1959.4,-1996,0,1960.2,-1989.2,0,1961.1,-1982.3,0,1961.9,-1975.5,0,1962.7,-1968.6,0;2537:6131.3,1590.7,3.68,6134,1595.8,3.79,6136.7,1600.8,3.91,6139.4,1605.9,4.02,6142.2,1611,4.14,6144.9,1616,4.25,6147.6,1621.1,4.1,6149.6,1625.3,3.97,6151.6,1629.5,3.85,6153.7,1633.7,3.73,6155.7,1637.9,3.6,6157.8,1642.8,3.46,6159.8,1647.7,3.32,6161.4,1654,3.15,6162.9,1660.2,2.98,6163.8,1665.6,2.84,6164.6,1671,2.69,6165.2,1674.8,2.59,6165.8,1678.7,2.48,6165.9,1684.2,2.34,6165.9,1689.8,2.19,6164.7,1695.3,2.04,6163.5,1700.8,1.89,6161.9,1705.5,1.76,6160.4,1710.3,1.63,6158.4,1714.9,1.49,6156.4,1719.6,1.36,6152.9,1724.8,1.19,6149.4,1730.1,1.02,6145.9,1734.4,0.88,6142.5,1738.8,0.73,6137.7,1743.8,0.55,6132.9,1748.7,0.37,6128.2,1753.7,0.18,6123.4,1758.6,0,6118.6,1763.6,0,6113.8,1768.6,0,6109,1773.5,0,6104.3,1778.5,0,6099.5,1783.4,0,6094.7,1788.4,0;2621:5110.4,-6488,3.45,5109.9,-6483.3,3.54,5109.4,-6478.6,3.62,5108.9,-6473.9,3.71,5108.4,-6469.1,3.79,5107.9,-6464.4,3.88,5107.4,-6459.7,3.96,5106.6,-6453,4.08,5105.8,-6446.4,4.2,5105,-6439.8,4.32,5104.2,-6433.1,4.44,5103.8,-6428.9,4.51,5103.3,-6424.7,4.59;2658:2145.1,-853.1,2.61,2146.4,-856.7,2.78,2147.7,-860.2,2.95,2149.9,-863.9,3.14,2152.9,-868.6,3.39,2156.1,-871.1,3.18,2159.2,-873.6,2.97;2850:5224.1,-6332.2,2.42,5226.4,-6336.8,2.76,5228,-6340.2,3.02,5229.7,-6343.6,3.27,5231.2,-6346.1,3.47,5233.4,-6348.8,3.68,5235.6,-6351,3.46,5237.2,-6352.3,3.32,5239.2,-6353.8,3.14;3149:904.7,1302.3,0,916.6,1307.5,0,928.5,1312.7,0,940.4,1318,0,952.3,1323.2,0,964.2,1328.4,0,976.1,1333.6,0,988,1338.8,0,999.9,1344,0,1011.8,1349.2,0,1023.7,1354.5,0,1035.6,1359.7,0,1047.5,1364.9,0,1058.6,1369,0,1069.8,1373.1,0,1080.9,1377.2,0,1092,1381.3,0,1102.3,1383.6,0,1112.5,1385.8,0,1122.8,1388.1,0,1135.5,1390.3,0,1148.1,1392.6,0,1160.8,1394.8,0,1173.4,1397,0,1186,1399.3,0,1198.7,1401.5,0,1211,1404.2,0,1223.2,1407,0,1235.5,1409.7,0,1247.8,1412.4,0,1260,1415.2,0,1272.3,1417.9,0,1285.8,1420.8,0,1299.2,1423.6,0,1312.7,1426.5,0,1326.1,1429.3,0,1339.6,1432.2,0,1351.2,1435.4,0,1362.8,1438.6,0,1375.6,1442,0,1388.4,1445.5,0,1401.2,1448.9,0,1414,1452.3,0,1426.7,1455.8,0,1439.5,1459.2,0,1452.3,1462.7,0,1465.1,1466.1,0,1477.9,1469.5,0,1490.7,1473,0,1503.5,1476.4,0,1516.2,1479.8,0,1529,1483.3,0,1541.8,1486.7,0,1554.6,1490.2,0,1567.4,1493.6,0,1578.2,1496.4,0,1586.5,1498,0,1594.7,1499.7,0,1603,1501.3,0,1611.2,1503,0,1619.5,1504.6,0,1627.8,1506.2,0,1636,1507.9,0,1644.3,1509.5,0,1652.5,1511.2,0,1660.8,1512.8,0,1669,1514.4,0,1677.3,1516.1,0,1685.6,1517.7,0,1693.8,1519.3,0,1702.1,1521,0,1710.3,1522.6,0,1718.6,1524.3,0,1726.8,1525.9,0,1735.1,1527.5,0,1743.4,1529.2,0,1751.6,1530.8,0.23,1759.9,1532.5,0.46,1768.1,1534.1,0.69,1776.4,1535.7,0.92,1784.7,1537.4,1.16,1792.9,1539,1.39,1801.2,1540.7,1.62,1809.4,1542.3,1.85,1817.7,1543.9,2.08,1826,1545.6,2.31,1834.2,1547.2,2.54,1842.5,1548.8,2.78,1850.7,1550.5,3.01,1859,1552.1,3.24,1867.2,1553.8,3.47,1875.5,1555.4,3.7,1883.1,1556.5,3.89,1890.7,1557.7,4.08,1898.3,1558.8,4.27,1905.9,1559.9,4.46,1913.5,1561.1,4.65,1921.1,1562.2,4.84,1931.4,1563.9,5.1;3743:1604.5,3604.7,0.52,1603.2,3611.5,0.48,1602,3618.4,0.44,1600.7,3625.2,0.4,1599.5,3632.1,0.36,1598.2,3638.9,0.32,1596.9,3645.7,0.28,1595.7,3652.6,0.24,1594.4,3659.4,0.2,1593.1,3666.2,0.16,1591.9,3673.1,0.12,1590.6,3679.9,0.08,1589.4,3686.8,0.04,1588.1,3693.6,0;3776:1692.8,3240.3,0.92,1690.6,3245.8,1.33,1688.4,3251.4,1.75,1686.2,3256.9,2.16,1683.9,3262.4,2.57,1681.7,3268,2.54,1679.5,3273.5,2.5,1677.1,3279,2.47,1674.7,3284.5,2.43,1672.1,3290.6,2.4,1669.6,3296.6,2.36,1667,3302.7,2.32,1664.8,3308.6,2.28,1662.6,3314.5,2.25,1660.5,3320.4,2.21,1658.3,3326.3,2.17,1656.1,3332.2,2.14,1653.9,3338.1,2.1,1651.8,3344.3,2.06,1649.7,3350.5,2.02,1647.7,3356.2,1.99,1645.6,3361.8,1.96,1644.1,3367.6,1.92,1642.7,3373.4,1.89,1641.2,3379.2,1.85,1640,3385.6,1.81,1638.9,3392.1,1.78,1637.7,3398.5,1.74,1636.7,3405.2,1.7,1635.7,3411.9,1.66,1634.7,3418.6,1.62,1633.7,3425.3,1.58,1632.7,3432,1.54,1631.7,3438.7,1.5,1630.7,3445.4,1.46,1629.7,3452.1,1.42,1628.7,3458.8,1.38,1627.7,3465.5,1.34,1626.6,3472.1,1.3,1625.6,3478.8,1.27,1624.6,3485.5,1.23,1623.6,3492.2,1.19,1622.6,3498.9,1.15,1621.6,3505.6,1.11,1620.6,3512.3,1.07,1619.6,3519,1.03,1618.6,3525.7,0.99,1617.6,3532.4,0.95,1616.6,3539.1,0.91,1615.4,3545.7,0.87,1614.2,3552.2,0.83,1613,3558.8,0.8,1611.8,3565.3,0.76,1610.5,3571.9,0.72,1609.3,3578.5,0.68,1608.1,3585,0.64,1606.9,3591.6,0.6,1605.7,3598.1,0.56,1604.5,3604.7,0.52'.split(';').map(r=>{let [id,v]=r.split(':');return [id,v.split(',').map(Number)]}));
 function roadData(){
  districtCache=new WeakMap();
  segments=[];nodes=new Map();signals=[];starts=[];edgeCars=[];traffic=[];buildings=[];chunks=[];junctions26=[];gores26=[];open26=new Map();
@@ -1625,6 +1766,7 @@ function roadData(){
  let id=-1;for(let d of map.R){id++;
  let [name,he,ru,one,type,limit,pts,n,w,flags=0,grades]=d;
  if(map===BAT&&[2369,2575].includes(id))grades=pts.map((p,i)=>i===0||i===pts.length-1?0:6.3);
+ let fix=map===BAT&&FIX26[id];if(fix){pts=[];grades=[];for(let i=0;i<fix.length;i+=3){pts.push([fix[i],fix[i+1]]);grades.push(fix[i+2])}}
  let local=!!(flags&4),width=w||(type===3?3.9:type===2?4.25:type===1?(one?3.15:3.7):one?2.85:3.4);
  let along=-136.51,rd={id,name,he,ru,one,estimate:!!(flags&32),marked:map===BAT||!!limit,type,width,local,lanes:n||(one&&type!==2?1:2),fast:!!(flags&1),ramp:!!(flags&2),route20:!!(flags&8),limit:limit||[30,40,50,20][type],list:[]};
  for(let j=1;j<pts.length;j++){let A=node(pts[j-1],grades?.[j-1]),B=node(pts[j],grades?.[j]),x=B.x-A.x,z=B.z-A.z,l=hypot(x,z);if(l<.25)continue;
@@ -1814,7 +1956,7 @@ function buildScene(deferCars=false){
 
 
  }
- signalObjects();if(renderer)junctionSigns26(b);setupParking(b);loadWalls();readDetails();restoreSurveys21();outdoorParking();world.add(mesh(b),mesh(pan,signMat));
+ signalObjects();if(renderer){junctionSigns26(b);ayalon26(b)}setupParking(b);loadWalls();readDetails();restoreSurveys21();outdoorParking();world.add(mesh(b),mesh(pan,signMat));
  walkingRoutes();streetFixtures();sidewalks22();routes22();
  // Freeze once after all fixtures have been drawn. The cell will only be read from now on.
  for(let ch of chunks)if(ch.staticB)for(let b of [ch.staticB,ch.staticP]){
@@ -2096,24 +2238,129 @@ function van(b){
  box(b,0x258599,d*1.163,1.89,.87,.03,.38,4.48);for(let z of [-2.16,1.4,2.41])wheel(b,d, .443,z,.449,.31)}
  box(b,0xf0a62b,0,.505,3.137,.62,.193,.12);box(b,0x132132,0,.322,3.104,2.27,.17,.2)
 }
-function rider(b,t){
- let M=t===1,S=t===3,R=M?.327:S?.126:.344,L=M?.74:S?.504:.554,y=M?.896:S?1.113:1.014,coat=M?0x254663:0xff642d;
+// Who is on the road, by country. GDP per head (thousand US dollars, about 2025) sets the age and class of the cars;
+// local habits add motorcycles, three-wheelers, bicycles, taxis and bus colours.
+const GDP26=Object.fromEntries(('US:89 CA:54 GB:54 IE:108 FR:46 DE:56 AT:58 CH:104 NL:68 BE:57 LU:135 ES:36 PT:29 IT:40 MT:42 GR:25 CY:37 NO:90 SE:58 IS:83 DK:72 FI:54 PL:26 CZ:32 SK:27 HU:24 SI:34 HR:23 RO:20 BG:17 EE:32 LV:23 LT:29 RS:14 BA:9 MK:9 AL:10 ME:13 XK:7 MD:8 UA:6 BY:8 RU:15 KZ:14 KG:2.3 UZ:3.1 TJ:1.4 TM:9 MN:7 TR:16 GE:9 AM:9 AZ:7 IL:57 AE:50 SA:34 QA:72 KW:33 BH:30 OM:20 JO:4.5 LB:4 SY:1 IQ:6 IR:4.5 YE:.5 AF:.4 MA:4.4 DZ:5.5 TN:4.4 LY:6 EG:3.5 SD:1 IN:2.9 PK:1.6 BD:2.6 LK:4.5 NP:1.5 MM:1.2 NG:1.1 GH:2.4 TZ:1.2 UG:1.1 KE:2.2 RW:1 ET:1.2 CI:2.8 CD:.7 CM:1.9 SN:1.8 ML:.9 AO:3 MZ:.6 ZA:6.3 BW:8 NA:4.5 ZW:2.7 ZM:1.3 JM:7 BS:38 BB:24 CN:13 HK:54 MO:70 TW:34 JP:34 KR:36 KP:.7 SG:90 TH:7.5 MY:13 ID:5 KH:2.7 LA:2 VN:4.7 PH:4.1 AU:65 NZ:48 MX:13 GT:6 HN:3.5 SV:5.5 NI:2.7 CR:18 PA:19 CU:9 DO:11 PR:39 CO:7.5 EC:6.7 PE:8.5 BO:3.8 PY:6.5 VE:4 BR:10 AR:13 CL:17 UY:23').split(' ').map(s=>{let [c,v]=s.split(':');return [c,+v]}));
+const tier26=cc=>{let v=GDP26[cc]??40;return v>=35?'H':v>=14?'M':v>=4?'L':'P'};
+// Street mixes: [saloons], [SUVs and vans], [small cars]. Rich countries without their own list use the game's usual mix.
+const CARS26=Object.fromEntries(Object.entries({
+ US:'Toyota Camry,Honda Accord,Chevrolet Malibu,Tesla Model 3,Ford Fusion,Nissan Altima|Toyota RAV4,Ford Explorer,Honda CR-V,Tesla Model Y,Jeep Grand Cherokee,Chevrolet Tahoe,Toyota Highlander,Toyota Hilux|Honda Civic,Toyota Prius,Chevrolet Sonic,Hyundai Elantra,Mazda 3',
+ JP:'Toyota Prius,Toyota Crown,Mazda 3,Nissan Sylphy|Toyota Alphard,Toyota Harrier,Nissan Serena,Honda Stepwgn,Toyota Noah|Honda N-Box,Toyota Aqua,Honda Fit,Suzuki Wagon R,Toyota Vitz,Mazda 2,Nissan Note',
+ KR:'Hyundai Sonata,Hyundai Grandeur,Kia K5,Genesis G80,Hyundai Avante|Hyundai Santa Fe,Kia Sorento,Kia Carnival,Hyundai Palisade,Hyundai Staria|Kia Ray,Kia Morning,Hyundai Casper,Hyundai Kona',
+ CN:'BYD Qin Plus,BYD Seal,Volkswagen Lamando,Tesla Model 3,Volkswagen Magotan|BYD Song Plus,Tesla Model Y,Chery Tiggo 8 Pro,Geely Monjaro|BYD Dolphin,BYD Seagull,Volkswagen Santana,Geely Panda Mini',
+ IN:'Suzuki Dzire,Honda City,Hyundai Verna,Suzuki Ciaz|Hyundai Creta,Suzuki Brezza,Toyota Fortuner,Kia Sonet,Suzuki Ertiga|Suzuki Swift,Suzuki Wagon R,Suzuki Alto,Hyundai i10,Suzuki Baleno',
+ M:'Škoda Octavia,Toyota Corolla,Renault Logan,Hyundai Elantra,Volkswagen Passat,Dacia Logan|Dacia Duster,Hyundai Tucson,Kia Sportage,Renault Captur,Škoda Karoq|Volkswagen Polo,Renault Clio,Škoda Fabia,Kia Rio Hatchback,Fiat Punto,Opel Corsa',
+ L:'Toyota Corolla,Nissan Sunny,Chevrolet Aveo,Renault Logan,Hyundai Accent,Kia Cerato|Toyota Hilux,Toyota Land Cruiser Prado,Dacia Duster,Hyundai Tucson,Mitsubishi Pajero|Suzuki Swift,Hyundai i10,Kia Picanto,Toyota Yaris,Peugeot 207,Chevrolet Spark',
+ P:'Toyota Corolla,Toyota Premio,Toyota Corolla Axio,Toyota Probox|Toyota Hilux,Toyota HiAce,Toyota Land Cruiser,Toyota Probox,Nissan Patrol|Toyota Vitz,Suzuki Alto,Toyota IST,Suzuki Wagon R,Nissan March'
+}).map(([k,v])=>[k,v.split('|').map(l=>l.split(',').map(n=>[n,k==='M'?2019:k==='L'||k==='P'?2012:2022]))]));
+let mixCache26={};
+function mix26(){
+ let cc=activeCountry();if(cc==='IL'||cc==='ZZ')return null;
+ return mixCache26[cc]??=(()=>{let l=CARS26[{CA:'US',PK:'IN',BD:'IN',LK:'IN',NP:'IN'}[cc]||cc]||CARS26[tier26(cc)];
+  // Only models the game knows.
+  return l?l.map((a,i)=>{let ok=a.filter(([n])=>profiles20[n]);return ok.length?ok:streetMix20[i]}):false})()
+}
+const MOTO26={VN:.6,ID:.5,TH:.38,TW:.45,KH:.45,UG:.45,LA:.4,IN:.36,PK:.38,PH:.3,MY:.3,MM:.3,NP:.4,RW:.35,DO:.35,NG:.28,TZ:.28,KE:.28,CO:.3,PY:.3,GT:.25,LK:.28,BD:.2,BR:.18,IT:.18,GR:.18,ES:.14,IL:.12,CN:.08,EG:.08,JP:.08,FR:.11};
+// Three-wheelers: share of traffic, body colour, hood colour.
+const TUK26={IN:[.2,0x2f8f3a,0xf2c500],PK:[.18,0x2457a6,0xf2c500],BD:[.25,0x2f8f3a,0x2f8f3a],LK:[.22,0xc8102e,0x1d1f22],NP:[.12,0x2457a6,0xf2f2f2],TH:[.08,0x1f5fd0,0xf2c500],KH:[.2,0x8e1b2c,0x2a4d8f],LA:[.12,0x1f5fd0,0xc8102e],ID:[.06,0xf2761f,0x1d1f22],PH:[.2,0xc8ccd0,0xc8102e],NG:[.15,0xf2c500,0x1d1f22],GH:[.08,0xf2c500,0x1d1f22],KE:[.08,0xf2c500,0xf4f4f2],TZ:[.1,0x1f5fd0,0xf4f4f2],UG:[.04,0xf2c500,0x1d1f22],ET:[.2,0x2457a6,0xf4f4f2],EG:[.1,0x1d1f22,0xf2c500],SD:[.15,0x1f5fd0,0xf4f4f2],PE:[.12,0xc8102e,0x1d1f22],MM:[.06,0x2457a6,0xf4f4f2],AO:[.05,0x2457a6,0xf4f4f2],MZ:[.08,0xf2c500,0x1d1f22],YE:[.03,0xc8102e,0xf4f4f2]};
+function share26(){
+ let cc=activeCountry(),t=tier26(cc),d={H:[.07,.06,.05],M:[.08,.03,.03],L:[.16,.04,.02],P:[.26,.06,0]}[t];
+ let bike={NL:.28,DK:.22,CN:.1,DE:.1,JP:.1,BE:.1,CU:.12,IL:.04}[cc]??d[1],scoot={CN:.2,TW:.06,IL:.08,FR:.08}[cc]??d[2];
+ return {moto:MOTO26[cc]??d[0],tuk:TUK26[cc]?.[0]||0,bike,scoot}
+}
+// Countries where a second rider on a motorcycle is an everyday sight.
+const pillion26=new Set('IN PK BD NP LK VN ID TH KH LA MM PH NG KE TZ UG RW CM CD ML BR CO DO PY GT EG'.split(' '));
+// Taxis: body (null keeps the paint), roof sign, share of cars, band or roof colour.
+const TAXI26={IL:[null,0xf2c200,.07],GB:[0x15171a,0xffb000,.04],US:[0xf5c518,0xf4f4f2,.04],DE:[0xf1e2b6,0xf2c200,.05],AT:[null,0xf2c200,.04],CH:[null,0xf2c200,.03],FR:[null,0xf5f5f5,.05],NL:[null,0xf2c200,.03],BE:[null,0xf2c200,.03],
+ ES:[0xf4f4f2,0x2e8b57,.08,0xd7232b],PT:[0xf1e2b6,0x2e8b57,.07],IT:[0xf4f4f2,0xf4f4f2,.05],GR:[0xf2c500,0xf4f4f2,.1],TR:[0xf2c500,0xf2c500,.12],RU:[0xf2c500,0xf2c500,.06],UA:[0xf2c500,0xf2c500,.05],PL:[null,0xf2c200,.06],CZ:[0xf2c500,0xf2c500,.05],HU:[0xf2c500,0xf2c500,.05],
+ JP:[0x15171a,0x2e8b57,.1],CN:[0x2e9e6a,0xf2c500,.09,0xf2c500],HK:[0xc8102e,0xf4f4f2,.2,0xc9ced4],TW:[0xf2c500,0xf2c500,.1],KR:[0xf2961f,0xf4f4f2,.1],SG:[0x1c4e9c,0xf2c200,.12,0xf2c500],TH:[0xe83e8c,0xf2c500,.14],MY:[0xc8102e,0xf4f4f2,.08,0xf4f4f2],ID:[0x1c4e9c,0xf4f4f2,.08],VN:[0x0f9d8a,0xf4f4f2,.1],PH:[0xf4f4f2,0xf2c500,.08],
+ IN:[0x15171a,0xf2c500,.08,0xf2c500],PK:[0xf2c500,0xf2c500,.06],EG:[0xf4f4f2,0xf2c500,.12,0x15171a],MA:[0xc8102e,0xf4f4f2,.12],AE:[0xf1e2b6,0xc8102e,.1,0xc8102e],SA:[0xf4f4f2,0x00693e,.07,0x00693e],JO:[0xf2c500,0xf2c500,.15],IR:[0xf2c500,0xf2c500,.12],
+ MX:[0xf4f4f2,0xf4f4f2,.1,0xe83e8c],AR:[0x15171a,0xf2c500,.12,0xf2c500],BR:[0xf4f4f2,0xf4f4f2,.08,0x1c4e9c],CO:[0xf2c500,0xf2c500,.15],PE:[0xf4f4f2,0xf2c500,.14,0xf2c500],CL:[0x15171a,0xf2c500,.09,0xf2c500],CU:[0xf2c500,0xf2c500,.14],
+ ZA:[0xf4f4f2,0xf2c500,.03,0xf2c500],KE:[0xf4f4f2,0xf4f4f2,.05,0xf2c500],NG:[0xf2c500,0xf2c500,.1,0x15171a],ET:[0x2457a6,0xf4f4f2,.1,0xf4f4f2],AU:[0xf2c500,0xf4f4f2,.04],NZ:[null,0xf2c200,.03]};
+const near26=(a,o,r=.35)=>map!==BAT&&map&&abs(map.lat-a)<r&&abs(map.lon-o)<r;
+function taxiRule26(){
+ let t=TAXI26[activeCountry()];if(!t)return null;
+ let [body,sign,share,accent]=t;
+ if(near26(51.5,-.12))share=.12;else if(near26(40.73,-73.96,.25))share=.22;else if(near26(41.39,2.17))[body,accent]=[0x15171a,0xf2c500];
+ else if(near26(-22.93,-43.3,.4))[body,accent]=[0xf2c500,0x1c4e9c];else if(near26(22.56,88.36))[body,accent]=[0xf2c500,null];
+ return {body,sign,share,accent,roof:['IN','AR','AE','HK','CL'].includes(activeCountry())&&accent!=null}
+}
+function taxi26(b,D,t){
+ let {W,H,L,waist}=D;
+ box(b,t.sign,0,H-.01,-.05,.5,.17,.22);box(b,0x1d2126,0,H-.03,-.05,.56,.03,.28);
+ if(t.roof)box(b,t.accent,0,H-.035,.16,W*.5,.03,L*.26);
+ else if(t.accent!=null)for(let d of [-1,1])box(b,t.accent,d*(W/2+.008),waist*.6,.02,.014,.13,L*.52)
+}
+let taxiMats26=new Map();
+function taxiText26(obj,D){
+ let word={IL:'מונית',RU:'ТАКСИ',UA:'ТАКСІ',JP:'タクシー',CN:'出租车',KR:'택시'}[activeCountry()]||'TAXI',m=taxiMats26.get(word);
+ if(!m){m=new T.MeshBasicMaterial({transparent:true,map:texture(128,48,(c,w,h)=>{c.fillStyle='#14181d';c.font='900 34px Arial';c.textAlign='center';c.fillText(word,w/2,37,w-6)})});taxiMats26.set(word,m)}
+ for(let d of [-1,1]){let p=new T.Mesh(new T.PlaneGeometry(.46,.16),m);p.position.set(0,D.H+.075,-.05+d*.113);if(d<0)p.rotation.y=pi;obj.add(p)}
+}
+// A three-wheeled cab: auto-rickshaw, tuk-tuk, keke or bajaj, with a driver and often passengers.
+function tuk26(b,v){
+ let [,body,hood]=TUK26[activeCountry()]||TUK26.IN,dark=0x1d232b,skin=[0x8d5a3b,0xa8754f,0x6f4630,0xc28b64][v%4];
+ wheel(b,0,.23,-1.02,.23,.11,false);for(let d of [-1,1])wheel(b,d*.6,.23,.72,.23,.13,false);
+ box(b,dark,0,.27,.1,1.02,.12,1.9);box(b,body,0,.38,.77,1.28,.52,.86);box(b,body,0,.38,-.86,.62,.5,.34);box(b,body,0,.38,-.98,.34,.34,.22);
+ box(b,0xfff1c4,0,.72,-1.1,.17,.14,.05);
+ for(let d of [-1,1]){
+  rod(b,body,[d*.3,.85,-.95],[d*.52,1.62,-.62],.028,.028,5);rod(b,dark,[d*.6,.85,.28],[d*.6,1.62,.28],.028,.028,5);
+  box(b,body,d*.61,.38,.04,.05,.46,.52);box(b,hood,d*.615,1.28,.88,.05,.36,.58)
+ }
+ box(b,0x7ea4bd,0,1.22,-.78,.78,.34,.03);box(b,hood,0,1.6,.18,1.3,.13,1.82);box(b,hood,0,1.72,.2,1.02,.08,1.4);box(b,hood,0,.9,1.18,1.26,.72,.06);
+ box(b,0xd0d4d8,0,.58,1.22,.5,.14,.02);box(b,0xc8252e,.52,.62,1.21,.12,.16,.03);box(b,0xc8252e,-.52,.62,1.21,.12,.16,.03);
+ const person=(x,z,coat,drive)=>{
+  box(b,0x2f3b4c,x,.66,z-.12,.26,.15,.42);box(b,coat,x,.8,z+.04,.34,.5,.2);globe(b,skin,x,1.45,z+.02,.11,.13,.12,8,5);globe(b,0x1c1614,x,1.53,z+.04,.116,.075,.128,8,4);
+  if(drive)for(let d of [-1,1])rod(b,coat,[x+d*.17,1.22,z],[d*.18,1.02,z-.42],.042,.036,5)
+ };
+ rod(b,dark,[-.25,1.02,-.66],[.25,1.02,-.66],.022,.022,5);rod(b,dark,[0,.5,-.92],[0,1.02,-.66],.03,.03,5);
+ person(0,-.28,[0xc9a227,0x3c6ea5,0xf0ede6,0x7a3b2e][v%4],true);
+ if(v%3){person(-.25,.62,[0xb03a5b,0x2e7d4f,0xe8e8e8][v%3],false);if(v%3===2)person(.27,.62,0x34495e,false)}
+}
+// Bus colours: body, lower band, double deck.
+const BUS26={GB:[0x1f5aa6],US:[0xf4f4f2,0x1b5e9f],CA:[0xc8102e],DE:[0xc8252e],FR:[0xf4f4f2,0x5bbf9c],ES:[0x2e8b57],IT:[0xe8771e],NL:[0xf4f4f2,0x0a4c9c],BE:[0xf4f4f2,0xf2c500],CH:[0x1c4e9c],AT:[0xf4f4f2,0xc8102e],SE:[0xc8102e],NO:[0xe60000],DK:[0xf2c500],FI:[0x007ac9],PL:[0xf2c500,0xc8102e],CZ:[0xc8102e,0xf4f4f2],HU:[0x1c4e9c],GR:[0x1c4e9c,0xf4f4f2],PT:[0xf2b800],RU:[0x1f6fb2],UA:[0xf2c500],TR:[0xd7232b],EG:[0xf4f4f2,0xc8102e],AE:[0xc8102e,0xf4f4f2],SA:[0xf4f4f2,0x00693e],IN:[0xd7232b],CN:[0x2e9e6a],HK:[0xf1e2b6,0xc8102e,true],SG:[0x2e8b57,0xf4f4f2,true],JP:[0xf2efe0,0x1d7a46],KR:[0x1d4fa0],TH:[0xe8771e],VN:[0x2e8b57,0xf4f4f2],ID:[0x1c4e9c,0xf4f4f2],PH:[0xc8ccd0,0xc8102e],BR:[0xf4f4f2,0x1a7f3c],AR:[0x1e88e5,0xc8102e],MX:[0xc8102e],CO:[0xc8102e],CL:[0xc8102e,0xf4f4f2],PE:[0x2457a6],AU:[0x1c4e9c,0xf4f4f2],NZ:[0x1c4e9c,0xf4f4f2],ZA:[0xf4f4f2,0x1a7f3c],KE:[0xf4f4f2,0xf2c500],NG:[0xf2c500,0x15171a],PK:[0x2e8b57],BD:[0xc8102e],LK:[0xc8102e,0xf4f4f2],MA:[0xf4f4f2,0x1f6fb2],JO:[0xf4f4f2,0x2e8b57],IL:null};
+// Minibuses that have a look of their own.
+const MINI26={KE:[0x6a1b9a,0xf2c500],NG:[0xf2c500,0x15171a],ZA:[0xf4f4f2,0x1a7f3c],EG:[0xf4f4f2,0x1f6fb2],PH:[0xc8ccd0,0xd7232b],RU:[0xf2c500],TZ:[0xf4f4f2,0x1f6fb2],UG:[0xf4f4f2,0x2457a6],GH:[0xf4f4f2,0xc8102e],PE:[0xf4f4f2,0xf2761f],TH:[0x1f5fd0,0xf4f4f2]};
+function livery26(bus){
+ let cc=activeCountry();if(cc==='IL'||cc==='ZZ')return bus;
+ let [col,band,deck]=(bus.id>2&&MINI26[cc])||BUS26[cc]||[0xf4f4f2,0x1f6fb2];
+ if(near26(51.5,-.12))[col,band,deck]=[0xc8102e,null,true];
+ else if(near26(40.73,-73.96,.25))[col,band]=[0xf2f4f7,0x0f4c9c];
+ else if(near26(52.52,13.4))col=0xf0c000;else if(near26(40.42,-3.7))col=0x0a6ebd;else if(near26(41.39,2.17))[col,band]=[0xc8102e,0xf4f4f2];
+ else if(near26(19.07,72.88))[col,deck]=[0xc8102e,true];else if(near26(28.61,77.2))col=0x1f8a4c;
+ deck=!!deck&&(bus.id===0||bus.id===2);
+ return {...bus,col,band,deck,label:localWord22(6),height:deck?4.36:bus.height}
+}
+function rider(b,t,v=0){
+ let M=t===1,S=t===3,R=M?.327:S?.126:.344,L=M?.74:S?.504:.554,y=M?.896:S?1.113:1.014,coat=[0x254663,0xc0392b,0x23262c,0x2e7d4f,0xe0b400,0xff642d,0x6b4b8a,0xd9dde2][(v*3+t)%8];
+ const cc=activeCountry(),frame=[0xe04923,0x1c4e9c,0x171b21,0x2e8b57,0xc9ced4,0xf2b134,0x8e1b2c,0x5b2c83][(v+t*2)%8],frame2=shade(frame,1.14),
+  pants=[0x344356,0x202428,0x6a5238,0x3c5a7a,0x55585c][(v*2+t)%5],pants2=shade(pants,.9),helmet=[0xf8efe6,0x171b21,0xd7232b,0x1c4e9c,0xf2c500,0x2e8b57][(v*5+2)%6],
+  skin=['IN','PK','BD','LK','NP'].includes(cc)?[0x8d5a3b,0xa8754f,0x7a4c33][v%3]:['NG','KE','TZ','UG','GH','ET','RW','CD','CM','SN','ML','AO','MZ','ZA'].includes(cc)?[0x6f4630,0x54341f,0x8a5a3c][v%3]:[0xc28b64,0xae7956,0xd9a47e,0x8a5a3c][v%4],
+  bare=!M&&v%3===2;
  for(let z of [-L,L]){wheel(b,0,R,z,R,M?.213:S?.075:.062,true,!M);if(!M)wheel(b,-.003,R,z,R,.059,true,true)}
  let bar=[0,y+.2,-L+.03],butt=[0,y,S?.11:.23],hip=[0,y+.06,S?.11:.23],neck=[0,y+.642,S?.024:-.066];
  for(let d of [-1,1]){
  let o=[d*.075,R,-L],f=[d*.069,R,L],base=[d*.065,S?.127:.293,.077];
  rod(b,steel,o,[d*.072,y+.174,-L+.052],M?.035:.022);
  if(S){rod(b,black,[0,.132,L],[0,.132,-L],.064);rod(b,coat,[.001,.166,-L+.1],bar,.031)}
- else{rod(b,0xe8532d,f,base,.032);rod(b,0xe8532d,f,butt,.027);rod(b,0xec5c31,base,butt,.039);rod(b,0xec5c31,base,[0,y-.09,-L+.11],.04);rod(b,0xec5c31,butt,[0,y-.115,-L+.1],.038);globe(b,black,0,y,.243,.108,.061,.195)}
+ else{rod(b,frame,f,base,.032);rod(b,frame,f,butt,.027);rod(b,frame2,base,butt,.039);rod(b,frame2,base,[0,y-.09,-L+.11],.04);rod(b,frame2,butt,[0,y-.115,-L+.1],.038);globe(b,black,0,y,.243,.108,.061,.195)}
  let hand=[d*.312,y+.219,-L+.047],arm=[d*.194,y+.521,neck[2]+.07],elbow=[d*.287,y+.316,neck[2]-.1];
- rod(b,black,bar,hand,.024);rod(b,coat,arm,elbow,.093,.064);rod(b,M?trim:0xae7956,elbow,hand,.065,.046);globe(b,black,...hand,.059);
+ rod(b,black,bar,hand,.024);rod(b,coat,arm,elbow,.093,.064);rod(b,M?trim:skin,elbow,hand,.065,.046);globe(b,black,...hand,.059);
  let knee=[d*(M?.24:.143),S?.591:y-.273+(M?0:d*.13),S?.042:-.103],foot=[d*(M?.226:.104),S?.192:.33+(M?.066:.15*d),S?.142*d:.051];
- rod(b,0x344356,[d*.1,hip[1],hip[2]],knee,.113,.094);rod(b,0x2f4051,knee,foot,.094,.064);globe(b,0xe5ecf3,...foot,.079,.071,.164)
+ rod(b,pants,[d*.1,hip[1],hip[2]],knee,.113,.094);rod(b,pants2,knee,foot,.094,.064);globe(b,0xe5ecf3,...foot,.079,.071,.164)
  }
- if(M){globe(b,0xe04923,0,.703,-.11,.247,.227,.588);globe(b,0x232e36,0,.57,0,.224,.296,.371);globe(b,0xff6726,0,.823,.576,.206,.098,.35);globe(b,0xff251b,0,.816,.879,.128,.05,.076);box(b,0xffbc1a,0,.6,.891,.219,.13,.031);globe(b,0x343d4a,0,.94,-.675,.22,.26,.22)}
- rod(b,coat,hip,neck,.155,.223,10);globe(b,0x273343,0,y+.392,neck[2]+.24,.168,.233,.095);globe(b,0xc28b64,0,y+.737,neck[2]-.038,.128,.165,.147);
- globe(b,0xf8efe6,0,y+.829,neck[2]-.061,.166,M?.196:.118,.192,13,6);
+ if(M){globe(b,frame,0,.703,-.11,.247,.227,.588);globe(b,0x232e36,0,.57,0,.224,.296,.371);globe(b,frame2,0,.823,.576,.206,.098,.35);globe(b,0xff251b,0,.816,.879,.128,.05,.076);box(b,0xffbc1a,0,.6,.891,.219,.13,.031);globe(b,0x343d4a,0,.94,-.675,.22,.26,.22)}
+ rod(b,coat,hip,neck,.155,.223,10);globe(b,0x273343,0,y+.392,neck[2]+.24,.168,.233,.095);globe(b,skin,0,y+.737,neck[2]-.038,.128,.165,.147);
+ if(bare)globe(b,[0x1c1614,0x5a3b22,0x2b2320][v%3],0,y+.82,neck[2]-.02,.14,.11,.16,10,5);else globe(b,helmet,0,y+.829,neck[2]-.061,.166,M?.196:.118,.192,13,6);
  if(M)globe(b,0x182635,0,y+.831,neck[2]-.175,.163,.09,.103);
+ if(M&&v%4===1){ // a courier's box
+  let c=cc==='IL'?0x009de0:['IN','BD','PK'].includes(cc)?0xe23744:['ES','IT','PT','PE','AR','KE','UA','PL'].includes(cc)?0xffc244:0x15201c;
+  box(b,c,0,.99,.72,.5,.46,.44);box(b,0xf4f4f2,0,1.16,.945,.3,.1,.01)
+ }else if(M&&pillion26.has(cc)&&v%4===3){ // a passenger behind the rider
+  let c=[0xb03a5b,0xe8e8e8,0x2e7d4f,0xf2a33c][(v>>2)%4],h=[0x1c4e9c,0xf8efe6,0x171b21][v%3];
+  rod(b,c,[0,y+.08,.5],[0,y+.62,.36],.135,.19,8);globe(b,skin,0,y+.72,.34,.115,.145,.13);globe(b,h,0,y+.81,.32,.15,.16,.17,10,5);
+  for(let d of [-1,1]){rod(b,pants,[d*.1,y+.08,.5],[d*.24,y-.1,.22],.09,.075);rod(b,pants2,[d*.24,y-.1,.22],[d*.25,.42,.38],.075,.05);rod(b,c,[d*.15,y+.5,.38],[d*.17,y+.24,.12],.06,.045)}
+ }else if(!M&&!S&&v%3===0){box(b,0x8a5a2b,0,y+.03,-L-.12,.3,.17,.24)}
 }
 let shadeTex;
 function shadow(w,l){
@@ -2121,10 +2368,11 @@ function shadow(w,l){
  let o=new T.Mesh(new T.PlaneGeometry(w,l),new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false}));o.rotation.x=-pi/2;o.position.set(.22,.062,.072);return o
 }
 const trafficShells=new Map();
-function carModel(type,color=playerPaint,detail=false,m=0,style=0){
+function carModel(type,color=playerPaint,detail=false,m=0,style=0,extra=null){
  if(!detail&&!renderer){let g=new T.Group();g.model=m;return g}
- let bus=type===6?busStyles22[style%6]:null;
- let key=bus?'bus-'+bus.id+'-'+activeCountry():type?'vehicle'+type:activeCountry()+'-'+m+'-'+color+'-'+style;
+ let bus=type===6?livery26(busStyles22[style%6]):null,taxi=!type&&extra?.taxi,tuk=type===1&&extra?.tuk,look=style%24;
+ if(taxi&&taxi.body!=null)color=taxi.body;
+ let key=bus?'bus-'+bus.id+'-'+activeCountry()+'-'+bus.col:type?'vehicle'+type+'-'+activeCountry()+(tuk?'t':'')+look:activeCountry()+'-'+m+'-'+color+'-'+style+(taxi?'-taxi':'');
  if(!detail&&trafficShells.has(key)){
  let original=trafficShells.get(key),obj=original.clone();
  obj.body=obj.children[0];obj.model=m;obj.radius=original.radius;
@@ -2132,10 +2380,10 @@ function carModel(type,color=playerPaint,detail=false,m=0,style=0){
  obj.brake=obj.children.at(-1);obj.indicators=obj.children.slice(-3,-1);return obj
  }
  let obj=new T.Group(),b=buf(),D=!type&&(detail?active20():streetCar20(m,style));
- if(D){loft20(b,color,D,detail);if(!renderer)for(let z of D.axles)for(let d of [-1,1])wheel(b,(D.W*.5-.115)*d,D.R,z,D.R,.217,detail)}else if(bus)buildBus22(b,bus);else if(type>=6)specialTruck19(b,type);else if(type===4)van(b);else if(type)rider(b,type);else {modernBody(b,color,detail,m,detail?lampVariant:style);if(!renderer){let shape=bodyRecipe(m,detail,detail?lampVariant:style),r=shape.r,f=m===2?.876:m===1?1.024:1;for(let z of shape.axles)for(let d of [-1,1])wheel(b,shape.track*d,r,z*f,r,.243,detail)}}
- let body=mesh(b);obj.add(body,shadow(type>=4?3.7:type?1.06:3.05,bus?bus.length+.73:type>=4?8.5:type?2.9:6.3));if(bus)busBoards22(obj,bus);obj.body=body;
- if(D&&renderer)wheels20(obj,b,m,detail);else if(!type&&renderer){addWheels(obj,m,detail,style);if(detail&&b.wordmark)wordplates(body,m)}obj.model=m;let glow=buf();
- let recipe=b.d20;if(recipe){shine20(glow,recipe);round25(glow,recipe.D)}else if(!type){
+ if(D){loft20(b,color,D,detail);if(taxi)taxi26(b,D,taxi);if(!renderer)for(let z of D.axles)for(let d of [-1,1])wheel(b,(D.W*.5-.115)*d,D.R,z,D.R,.217,detail)}else if(bus)buildBus22(b,bus);else if(type>=6)specialTruck19(b,type);else if(type===4)van(b);else if(tuk)tuk26(b,look);else if(type)rider(b,type,look);else {modernBody(b,color,detail,m,detail?lampVariant:style);if(!renderer){let shape=bodyRecipe(m,detail,detail?lampVariant:style),r=shape.r,f=m===2?.876:m===1?1.024:1;for(let z of shape.axles)for(let d of [-1,1])wheel(b,shape.track*d,r,z*f,r,.243,detail)}}
+ let body=mesh(b);obj.add(body,shadow(type>=4?3.7:tuk?2.2:type?1.06:3.05,bus?bus.length+.73:type>=4?8.5:tuk?4:type?2.9:6.3));if(bus)busBoards22(obj,bus);obj.body=body;
+ if(D&&renderer){wheels20(obj,b,m,detail);if(taxi)taxiText26(obj,D)}else if(!type&&renderer){addWheels(obj,m,detail,style);if(detail&&b.wordmark)wordplates(body,m)}obj.model=m;let glow=buf();
+ let recipe=b.d20;if(recipe){shine20(glow,recipe);if(recipe.custom)recipe.lean(glow);else round25(glow,recipe.D)}else if(!type){
  let code=detail?lampVariant:style;
  let [x,y,w,h]=code===7?[.703,.835,.143,.057]:code===15?[.54,.925,.83,.027]:code>=10?[.574,.925,.36,.039]:[[.492,.85,.45,.056],[.612,.888,.33,.061],[.689,.801,.252,.064],[.547,.881,.425,.048],[.686,.861,.276,.045],[.769,.952,.123,.176],[.561,.88,.63,.034]][code];
  for(let d of [-1,1])box(glow,0xff412c,d*x,y+(m===1?.095:0),2.314*(m===2?.876:m===1?1.024:1),w,h,.024);
@@ -2143,12 +2391,13 @@ function carModel(type,color=playerPaint,detail=false,m=0,style=0){
  }
  else if(type>=6)for(let d of [-1,1])box(glow,0xff3826,d*(bus?bus.width*.5-.16:.97),.674,bus?bus.length*.5-(bus.id>2?.37:.035)+.074:4.006,.28,.205,.05);
  else if(type===4)for(let d of [-1,1])box(glow,0xff321b,d*.79,.57,3.24,.434,.193,.034);
+ else if(tuk)for(let d of [-1,1])box(glow,0xff2614,d*.52,.62,1.23,.13,.17,.03);
  else box(glow,0xff2614,0,type===1?.81:.22,type===1?.96:.59,.173,.087,.035);
  if(!detail){
  obj.indicators=[];
  for(let d of [-1,1]){
  let b=buf(),truck=type>=4,two=!!type&&!truck,k=m===2?.876:m===1?1.024:1,
- l=bus?bus.length*.5+.055:type===7?4.008:truck?3.245:two?(type===1?.9:.56):2.298*k,w=bus?bus.width*.5-.19:truck?1.058:two?.17:.79,h=truck?.61:two?(type===1?.81:.27):.758+(m===1?.095:0);
+ l=bus?bus.length*.5+.055:type===7?4.008:truck?3.245:tuk?1.2:two?(type===1?.9:.56):2.298*k,w=bus?bus.width*.5-.19:truck?1.058:tuk?.56:two?.17:.79,h=truck?.61:tuk?.86:two?(type===1?.81:.27):.758+(m===1?.095:0);
  if(recipe)indicator20(b,recipe,d);else for(let f of [-1,1])box(b,0xffae03,w*d,h-.04,f<0?(type>=6?-l+.04:truck?-3.153:two?-l:-2.232*k):bus&&bus.id>2?l-.37:l,two?.087:.196,two?.071:.108,.068);
  let bulb=mesh(b);bulb.visible=false;obj.add(bulb);obj.indicators.push(bulb)
  }}
@@ -3684,6 +3933,64 @@ function readyToWalk(o){
  }
  return true
 }
+// A car that would need hard braking to stop before someone at a zebra frightens them.
+function threat26(o){
+ if(!run||state!=='play'||trial||park19||impact||cinema||o.walkX==null||player.v<6.9||abs((o.y||0)-(player.y||0))>2.2||abs(cos(player.a-o.a))<.7)return false;
+ let X=o.walkX-player.x,Z=o.walkZ-player.z,along=X*sin(player.a)-Z*cos(player.a),q=abs(X*cos(player.a)+Z*sin(player.a)),v=player.v;
+ if(along<1||along>max(12,v*2.3)||q>6)return false;
+ return v*v/(2*max(.5,along-specs[opts.vehicle][5]/2-1))>2.6||v>11.2
+}
+// Different people react differently: run on, run back, freeze with raised hands, jump back, or shake a fist.
+function scare26(o,progress){
+ if(o.scare&&clock>=o.scare.t0&&clock-o.scare.t0<4)return;
+ let walking=o.walkTime>=0,pick=(floor(clock*7)+o.look*3+(run.care?.fright||0))%12,
+  kind=!walking?['hands','step','fist'][pick%3]:progress<.34?['back','back','jump'][pick%3]:progress>.66?['run','run','fist'][pick%3]:['run','back','freeze','jump'][pick%4];
+ o.scare={kind,t0:clock};
+ let s=care21();
+ if(clock-s.scare>5){
+  s.scare=clock;s.fright++;
+  log21(walking?L('Пешеход отскочил от машины','הולך הרגל ברח מהרכב','Pedestrian ran from your car'):L('Напугали пешехода','הבהלתם הולך רגל','Pedestrian frightened'),false,
+   kmh(player.v)+' · '+L('Перед переходом снижайте скорость заранее, чтобы успеть остановиться.','האטו מבעוד מועד לפני מעבר חציה.','Slow down early before a crossing, so that you can stop.'),'cross',walking?-10:-6)
+ }
+}
+let shout26=new Map();
+function bubble26(o,on){
+ if(!renderer)return;
+ if(!on){if(o.bubble)o.bubble.visible=false;return}
+ let word=o.scare.kind==='fist'?L('Эй!!','הֵיי!!','Hey!!'):o.scare.kind==='freeze'||o.scare.kind==='hands'?L('Ой!','אוי!','Oh!'):'!!',m=shout26.get(word);
+ if(!m){m=new T.SpriteMaterial({map:texture(160,112,(c,w,h)=>{
+   c.fillStyle='#fff';c.strokeStyle='#c4262e';c.lineWidth=7;c.beginPath();c.ellipse(w/2,48,72,40,0,0,TAU);c.fill();c.stroke();
+   c.beginPath();c.moveTo(66,85);c.lineTo(78,110);c.lineTo(94,85);c.fill();
+   c.fillStyle='#c4262e';c.textAlign='center';c.font='bold 46px Arial';c.fillText(word,w/2,65,128)})});shout26.set(word,m)}
+ if(!o.bubble){o.bubble=new T.Sprite(m);o.bubble.position.set(0,2.22,0);o.bubble.scale.set(.82,.57,1);o.walker.add(o.bubble)}
+ o.bubble.material=m;o.bubble.visible=true
+}
+function scarePose26(o){
+ let k=o.scare.kind,t=clock-o.scare.t0,g=o.walker;
+ bubble26(o,t<2.2);
+ if(k==='back')g.rotation.y+=pi;
+ if(!renderer||!o.rig)return;
+ let {hip,body,head,limbs}=o.rig,u=clamp(t/.18);
+ if(k==='run'||k==='back'){
+  let w=clock*12.5+o.look;
+  hip.position.y=.9+.055*abs(cos(w));body.rotation.x=-.3;head.rotation.x=.12;
+  for(let i=0;i<2;i++){let {leg,knee,foot,shoulder,elbow}=limbs[i],a=w+i*pi;
+   leg.rotation.x=.2+.85*sin(a);knee.rotation.x=-.25-1.3*max(0,cos(a));foot.rotation.x=.15;
+   shoulder.rotation.x=-.95*sin(a)+.25;elbow.rotation.x=1.45}
+ }else if(k==='freeze'||k==='hands'){
+  let shake=sin(clock*31)*.03;
+  body.rotation.x=.24*u+shake;head.rotation.y=(o.look%2?1:-1)*.5;hip.position.y-=.05*u;
+  for(let i=0;i<2;i++){let {leg,knee,shoulder,elbow}=limbs[i];shoulder.rotation.x=2.35*u+shake;shoulder.rotation.z=(i*2-1)*.55*u;elbow.rotation.x=.9*u;leg.rotation.x=(i?.22:-.1)*u;knee.rotation.x=-.2*u}
+ }else if(k==='jump'||k==='step'){
+  let v=clamp(t/.5),air=sin(v*pi);
+  g.translateZ((k==='jump'?.75:.55)*v);g.position.y+=(k==='jump'?.34:.06)*air;
+  body.rotation.x=.3*u;
+  for(let i=0;i<2;i++){let {leg,knee,shoulder,elbow}=limbs[i];shoulder.rotation.x=1.25*u;shoulder.rotation.z=(i*2-1)*.95*u;elbow.rotation.x=.5;leg.rotation.x=.55*air+(i?.1:-.15);knee.rotation.x=-1.1*air-.12}
+ }else{
+  let {shoulder,elbow}=limbs[o.look%2];
+  shoulder.rotation.x=1.95*u+.22*sin(clock*15);elbow.rotation.x=1.25+.35*sin(clock*15);body.rotation.x=-.1;head.rotation.x=-.08
+ }
+}
 function stepWalker(o,dt,f,b,visible){
  let p=player,dx=o.cx-p.x,dz=o.cz-p.z,front=dx*sin(p.a)-dz*cos(p.a),lat=dx*cos(p.a)+dz*sin(p.a);
  let dist=o.path22?.D||o.fullWidth,time=dist/(o.walkSpeed||walkStyles[o.look][7]);
@@ -3694,13 +4001,26 @@ function stepWalker(o,dt,f,b,visible){
  else if(!frightened21(o,front,lat)&&readyToWalk(o)&&gap22(o))o.walkTime=0
  }
  if(o.walkTime>=time+1.02){o.walkTime=-1;o.walkDir*=-1;o.walkDelay=clock+8}
- if(o.walkTime>=0&&!(o.freeze>0))o.walkTime+=dt;
+ if(visible&&dt&&o.walkTime<time&&threat26(o))scare26(o,max(0,o.walkTime)/time);
+ let sc=o.scare,pace=1;
+ if(sc){
+  let t=clock-sc.t0;
+  if((sc.kind==='freeze'||sc.kind==='jump')&&t>1.5&&o.walkTime>=0){sc.kind='run';sc.t0=clock-.01}
+  else if(t<0||t>(sc.kind==='run'||sc.kind==='back'?7:2.6))o.scare=sc=null;
+  if(sc)pace={run:2.7,back:-2.5,freeze:0,jump:0,fist:o.walkTime>=0&&t<1.1?0:1}[sc.kind]??1
+ }
+ if(o.walkTime>=0&&!(o.freeze>0)){
+  o.walkTime+=dt*pace;
+  if(sc?.kind==='back'&&o.walkTime<=0){o.walkTime=-1;o.walkDelay=clock+10;o.scare={kind:'hands',t0:clock}}
+  if(sc?.kind==='run'&&o.walkTime>=time)o.scare=null
+ }
  o.crossing=o.walkTime>=0&&o.walkTime<time;
  let second=o.path22?.other;
  if(second){second.diagBusy22=o.crossing;for(let m of second.connected)if(m!==second)m.crossing=o.crossing}
  for(let m of o.connected)m.crossing=o.crossing||o.diagBusy22;
  if(o.walkTime>=0&&o.walkTime<time)liveWalks.push(o);
  poseWalker(o,o.walkDir*(1+max(0,o.walkTime)),clock,visible);
+ if(o.scare&&visible)scarePose26(o);else bubble26(o,false);
  if(o.impactAt!=null&&clock-o.impactAt>=1.25)o.impactAt=null;
  if(o.impactAt!=null)reactionPose(o,clock-o.impactAt);
 }
@@ -4416,15 +4736,15 @@ for(let [v,u,t] of [[54,36,3],[72,36,4],[90,72,6],[54,18,3],[36,18,5],[108,72,5]
  numerical('closing',['Сближение','סגירת מרחק','Closing time'],['Вы едете '+v+' км/ч, впереди машина едет '+u+' км/ч. Когда исчезнет зазор '+d+' м, если скорости не изменятся?','מהירותך '+v+' קמ״ש והרכב לפנים נוסע במהירות '+u+' קמ״ש. תוך כמה שניות ייסגר פער של '+d+' מ׳ ללא שינוי במהירויות?','You travel at '+v+' km/h, the car ahead at '+u+' km/h. When will the '+d+' m gap close at constant speeds?'],t,['Делим зазор на разность скоростей в м/с. '+math+' с.','מחלקים את המרווח בהפרש המהירויות במטר לשנייה. '+math+' שנ׳.','Divide gap by relative speed in m/s. '+math+' s.'],secUnit,1)
 }
 let book=get('answers110',{}),studyFrom='home',batch=null,quiz=null;
-const mastered=()=>bank.filter(q=>book[q.id]===1).length, wrongAnswers=()=>bank.filter(q=>book[q.id]===-1).length,studyTitle=()=>L('Теория','תאוריה','Theory'),studyBtn=()=>btn('study',icon('lesson')+studyTitle()+' · '+mastered()+'/'+bank.length);
+const mastered=()=>course26().filter(q=>book[q.id]===1).length, wrongAnswers=()=>course26().filter(q=>book[q.id]===-1).length,studyTitle=()=>L('Теория','תאוריה','Theory'),studyBtn=()=>btn('study',icon('lesson')+studyTitle()+' · '+mastered()+'/'+course26().length);
 function shuffled(list){let a=list.slice();for(let j=a.length-1;j>0;j--){let i=floor(Math.random()*(j+1));[a[j],a[i]]=[a[i],a[j]]}return a}
 function studyUI(){
- let count=mastered(),wrong=wrongAnswers();
- return panelUI(studyTitle()+' · '+count+' / '+bank.length,'<div class="wide progress"><i style="width:'+count*100/bank.length+'%"></i></div><p class="wide">'+L('Учебные ситуации и расчёты. Это авторские вопросы, формулировки отличаются от экзамена.','תרגילים וחישובים מקוריים לצורכי לימוד. הניסוח שונה מבחינת התאוריה.','Original practice scenarios and calculations. Wording differs from the official test.')+'</p>'+
- btn('signBook',icon('pin')+signTitle()+' · '+visualBank.length,'wide')+btn('examIntro',icon('lesson')+examTitle()+' · 30','wide primary')+btn('memory',icon('trophy')+memoryTitle(),'wide')+
+ let count=mastered(),wrong=wrongAnswers(),set26=course26(),here=activeCountry()!=='IL';
+ return panelUI(studyTitle()+' · '+count+' / '+set26.length,'<div class="wide progress"><i style="width:'+count*100/set26.length+'%"></i></div><p class="wide">'+L('Учебные ситуации и расчёты. Это авторские вопросы, формулировки отличаются от экзамена.','תרגילים וחישובים מקוריים לצורכי לימוד. הניסוח שונה מבחינת התאוריה.','Original practice scenarios and calculations. Wording differs from the official test.')+'</p>'+(here?'<p class="wide">'+esc(countryLabel())+' · '+L('общие правила без повторов и местные отличия. Это учебные вопросы, не официальный экзамен; правила меняются.','כללים משותפים בלי חזרות והבדלים מקומיים. שאלות לימוד, לא מבחן רשמי; כללים משתנים.','shared rules without repeats plus local differences. Study questions, not an official test; rules change.')+'</p>'+btn('regionInfo',icon('globe')+esc(countryLabel()),'wide'):'')+
+ btn('signBook',icon('pin')+signTitle()+' · '+signSet26().length,'wide')+btn('examIntro',icon('lesson')+examTitle()+' · 30','wide primary')+btn('memory',icon('trophy')+memoryTitle(),'wide')+
  btn('mix',icon('switch')+L('10 для вас','10 מותאמות','Tailored 10'),'primary')+
  (wrong?btn('mistakes',icon('reset')+L('Ошибки','טעויות','Mistakes')+' · '+wrong):btn('close',icon('back')+tr('back')))+
- bank.slice(0,300).filter(q=>q.id%10===0).map(q=>btn('topic-'+q.topic,esc(LT(q.title))+'<small>'+bank.slice(q.id,q.id+10).filter(i=>book[i.id]===1).length+'/10</small>')).join('')+
+ [...new Set(set26.filter(q=>!q.section).map(q=>q.topic))].map(k=>{let list=set26.filter(q=>q.topic===k);return btn('topic-'+k,esc(LT(list[0].title))+'<small>'+list.filter(i=>book[i.id]===1).length+'/'+list.length+'</small>')}).join('')+
  item('back','back','back','wide'),'themes')
 }
 // Each case is linked to a moment in the recorded drive. The displayed order is shuffled.
@@ -4554,14 +4874,14 @@ function candidates(items){
  return [priority+weakness(q.topic)*.71+Math.random()*1.8-(hist?.streak||0)*.08,q]});
  return weights.sort((a,b)=>b[0]-a[0]).map(x=>x[1])
 }
-function topicName(k){return LT(bank.find(q=>q.topic===k)?.title||lessons.lane[0])}
+function topicName(k){return LT((course26().find(q=>q.topic===k)||bank.find(q=>q.topic===k))?.title||lessons.lane[0])}
 function memoryUI(){
  let ts=Object.keys(knowledge).sort((a,b)=>weakness(b)-weakness(a)),known=mastered();
- let sub='<div class="memoryMeta"><b>'+L('Банк вопросов','מאגר שאלות','Question bank')+' · '+known+' / '+bank.length+'</b><b>'+L('Повторить','לחזרה','Review')+' · '+wrongAnswers()+'</b></div>';
+ let sub='<div class="memoryMeta"><b>'+L('Банк вопросов','מאגר שאלות','Question bank')+' · '+known+' / '+course26().length+'</b><b>'+L('Повторить','לחזרה','Review')+' · '+wrongAnswers()+'</b></div>';
  let note=ts.length?L('Сначала темы, в которых вы чаще ошибаетесь. Доли показывают верные действия и ответы за все поездки.','תחילה הנושאים שבהם טעית יותר. בכל טור מופיעים מספר ההצלחות ומספר הניסיונות בכל הנסיעות.','Topics with frequent mistakes come first. Counts show correct actions and answers across all drives.'):L('После поездки или теста здесь появятся ваши результаты по темам.','כאן יופיעו התוצאות לפי נושא לאחר נסיעה או תרגול.','Drive or take a quiz to see your results by topic.');
  let format=(yes,no)=>yes+no?yes+' / '+(yes+no):'—';
  let rows=ts.map(k=>{let m=knowledge[k];return btn('learn-'+k,'<span>'+esc(topicName(k))+'</span><bdi class="'+(m.dNo?'dOrange':'dGreen')+'">'+format(m.dYes,m.dNo)+'</bdi><bdi class="'+(m.qNo?'dOrange':'dGreen')+'">'+format(m.qYes,m.qNo)+'</bdi>'+icon('next'),'memoryRow')}).join('');
- return boxReview(memoryTitle(),sub+'<div class="progress"><i style="width:'+known*100/bank.length+'%"></i></div><p class="memoryNote">'+note+'</p>'+btn('training',icon('lesson')+L('Подобрать 10 вопросов','התאמת 10 שאלות','10 tailored questions'),'primary wide')+
+ return boxReview(memoryTitle(),sub+'<div class="progress"><i style="width:'+known*100/course26().length+'%"></i></div><p class="memoryNote">'+note+'</p>'+btn('training',icon('lesson')+L('Подобрать 10 вопросов','התאמת 10 שאלות','10 tailored questions'),'primary wide')+
  (ts.length?'<div class="memoryRow rowTitle"><span>'+L('Тема','נושא','Topic')+'</span><span>'+L('Вождение','נהיגה','Driving')+'</span><span>'+L('Ответы','תשובות','Answers')+'</span></div>'+rows:'')+item('close','back','back','wide'),'memoryPanel')
 }
 function beginPractical(event){
@@ -4585,9 +4905,12 @@ function askNext(){
  state='quiz';renderUI()
 }
 function beginBatch(key){
- let pool=key==='mix'||key==='training'?bank:key==='mistakes'?bank.filter(q=>book[q.id]===-1):bank.filter(q=>q.topic===key.replace(/^(topic-|learn-)/,''));
+ let all=course26(),mix=key==='mix'||key==='training',pool=mix?all:key==='mistakes'?all.filter(q=>book[q.id]===-1):all.filter(q=>q.topic===key.replace(/^(topic-|learn-)/,''));
  if(!pool.length)return;
- batch={a:candidates(pool).slice(0,10),i:0,right:0,key,origin:state,focus:key,single:false,missed:[],practical:false};askNext()
+ let pick=candidates(pool).slice(0,10);
+ // abroad, a mixed set always brings a few questions about this very place
+ if(mix&&activeCountry()!=='IL'){let near=candidates(all.filter(q=>/local/.test(q.topic)&&book[q.id]!==1)).slice(0,4);pick=shuffled(near.concat(pick.filter(q=>!near.includes(q))).slice(0,10))}
+ batch={a:pick,i:0,right:0,key,origin:state,focus:key,single:false,missed:[],practical:false};askNext()
 }
 function quizUI(){
  let {q,event,choice,order}=quiz,answered=choice>=0,right=choice===q.good,number=(batch.i+1)+' / '+batch.a.length;
@@ -4633,7 +4956,7 @@ function coachAction(a){
  if(state==='results'){
  if(back)leaveQuiz();
  else if(a==='retryMiss'){batch.a=shuffled(batch.missed);batch.missed=[];batch.i=0;batch.right=0;askNext()}
- else if(a==='moreQ'){batch.a=candidates(bank).slice(0,10);batch.missed=[];batch.i=0;batch.right=0;askNext()}
+ else if(a==='moreQ'){batch.a=candidates(course26()).slice(0,10);batch.missed=[];batch.i=0;batch.right=0;askNext()}
  return true
  }
  if(state==='quiz'){
@@ -5565,7 +5888,7 @@ btn('provider',icon('switch')+'<bdi>Overpass · '+providers[server].split('/')[0
  if(state==='controls21'){html=controlsUI21();first='ctrl-'+(opts.control21||'auto')}
  releaseAll21();$('#overlay').innerHTML=html;
  if(state==='wall18'&&sampler.pic)$('#wallHolder').appendChild(sampler.pic);
- if(!theoryOK())for(let k of ['study','memory','practice','fromFilm','caseQuiz','examIntro'])for(let e of $$('[data-action="'+k+'"]'))e.remove();
+ if(!theoryOK())for(let k of ['practice','fromFilm','caseQuiz'])for(let e of $$('[data-action="'+k+'"]'))e.remove();
  if(state==='play'){$('#game').classList.toggle('analog21',touchMode21()||remoteOnGlass());$('#game').classList.toggle('sideMap',!!opts.wideMap);resizeHUD();updateHUD();fitHUD()}else selectName(sel||first);
  if(state==='end'||state==='episode')drawRoute();
  if(state==='wheel')showCalibration();if(state==='atlas')initAtlas();weatherFX(performance.now(),true)
@@ -6032,7 +6355,7 @@ function makeCitySigns(){
  }
  });
  houseNumberMaterial=new T.MeshBasicMaterial({map:plate,side:T.DoubleSide});
- let leaves=texture(1024,1024,c=>{
+ let leaves=texture(1024,1536,c=>{
  for(let i=0;i<4;i++){
  c.save();c.translate(256+512*(i%2),256+512*floor(i/2));
  let colors=[['#244933','#315f3b','#558133','#77a649','#93b647'],['#1d4430','#325a34','#457034','#6a8a39','#9bae5c'],['#143f2a','#236238','#387443','#558f49','#8db65e'],['#415522','#466825','#668c32','#87a331','#abbf5a']][i];
@@ -6045,25 +6368,232 @@ function makeCitySigns(){
  }}
  c.restore()
  }
+  // pale tiles with their own dice, so the layout of the town does not change
+  let seed=71,dice=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=4;i<6;i++){
+   c.save();c.translate(256+512*(i%2),256+512*floor(i/2));
+   let shades=['#a9a9a9','#c4c4c4','#dadada','#ececec','#ffffff'],fine=i===5;
+   for(let k=0;k<(fine?120:92);k++){
+    let t=dice()*TAU,r=sqrt(dice()),x=175*r*cos(t),y=163*r*sin(t),s=(fine?22:34)+dice()*(fine?26:37);
+    for(let j=0;j<(fine?70:120);j++){
+     let l=dice()*TAU,m=sqrt(dice())*s,u=x+m*cos(l),v=y+m*sin(l);
+     c.fillStyle=shades[clamp(floor(1.23+dice()*2.4-(v-y)*.023-v*.005),0,4)];c.beginPath();c.ellipse(u,v,fine?2+dice()*7:2+dice()*6,fine?1.1+dice()*2:1.6+dice()*3.8,l,0,TAU);c.fill()
+    }
+   }
+   c.restore()
+  }
  });
  leafMaterial=new T.MeshBasicMaterial({map:leaves,alphaTest:.48,side:T.DoubleSide,vertexColors:true})
 }
 function plaque(data,S,index,x,y,d,w,h){
  let {p}=S;panel(data.labels,0xffffff,p(x-w/2,y,d),p(x+w/2,y,d),p(x+w/2,y+h,d),p(x-w/2,y+h,d),index);
 }
-function leafy(data,x,y,z,w,h,k=0){
+function leafy(data,x,y,z,w,h,k=0,tint=0xffffff){
  for(let a of [0,pi/2,pi/4]){
  let u=w*cos(a)/2,v=w*sin(a)/2;
- quad(data.leaves,0xffffff,[x-u,y,z-v],[x+u,y,z+v],[x+u,y+h,z+v],[x-u,y+h,z-v]);
- let i=k%2*.5+.004,j=.996-floor(k/2)*.5,r=i+.492,t=j-.492;data.leaves.uv.push(i,t,r,t,r,j,i,t,r,j,i,j)
+ quad(data.leaves,tint,[x-u,y,z-v],[x+u,y,z+v],[x+u,y+h,z+v],[x-u,y+h,z-v]);
+ let i=k%2*.5+.004,j=1-floor(k/2)/3-.003,r=i+.492,t=j-.327;data.leaves.uv.push(i,t,r,t,r,j,i,t,r,j,i,j)
  }
 }
-function avenueTree(data,x,z,h=6,palm=false,narrow=false){
+// Trees and clipped shrubs. Like the cars they form a limited catalogue; each of the fifty neighbourhood
+// styles names what grows there, the latitude drops what cannot and adds what usually does, and a few
+// well-known districts have their own list. Every listed district therefore has a definite set of plants.
+// name: Russian, English, shape, trunk, leaf tile (0-3 green, 4-5 pale for tinting), tint, latitudes, extra.
+const PLANTS26={
+ ficus:['Фикус','Ficus','broad',0x8a7a68,1,0xffffff,0,37],ficuscut:['Стриженый фикус','Clipped ficus','clipped',0x86776a,1,0x9fc28a,0,40,0x3f6d33],
+ plane:['Платан','Plane','broad',0xb9ad94,3,0xffffff,28,58],plane_cut:['Стриженый платан','Pollarded plane','clipped',0xb3a68e,0,0xc6dca0,35,55,0x557c38],
+ linden:['Липа','Linden','round',0x75624e,0,0xe8ffd8,40,62],maple:['Клён','Maple','round',0x6e5a4a,1,0xffffff,35,60],redmaple:['Красный клён','Red maple','round',0x6e5a4a,4,0xd4532a,30,56],
+ oak:['Дуб','Oak','broad',0x67564a,2,0xffffff,25,60],chestnut:['Каштан','Chestnut','round',0x6b584a,2,0xffffff,35,58,0xf4efdc],birch:['Берёза','Birch','tall',0xeceae2,3,0xf0ffd0,42,70,'birch'],
+ poplar:['Тополь','Poplar','column',0x7a6c58,3,0xffffff,30,64,0x4d7038],cypress:['Кипарис','Cypress','column',0x6a5543,2,0xb8d0a8,24,46,0x27432a],spruce:['Ель','Spruce','cone',0x5c4634,2,0xffffff,40,70,0x2b4a35],
+ pine:['Пиния','Stone pine','umbrella',0x8e5c3e,2,0xd0e0c0,25,65,0x33532c],palm:['Финиковая пальма','Date palm','palm',0x836348,0,0xffffff,0,44],fanpalm:['Пальма вашингтония','Fan palm','fan',0x9a7d5c,0,0xffffff,0,40],
+ poinciana:['Делоникс (огненное дерево)','Flame tree','flat',0x77604c,0,0xffffff,0,34,0xe8462a],jacaranda:['Жакаранда','Jacaranda','round',0x7d6a58,4,0xa083dc,0,38],
+ sakura:['Сакура','Cherry blossom','round',0x5d463c,4,0xffc0d6,30,58],judas:['Иудино дерево','Judas tree','round',0x66524a,4,0xe07ab8,28,46],ginkgo:['Гинкго','Ginkgo','tall',0x8a7a68,4,0xf0d048,22,55],
+ olive:['Олива','Olive','gnarled',0x8a8070,5,0xb6c4a4,24,45],acacia:['Акация','Acacia','flat',0x7c6248,5,0xb4cc7a,0,36],banyan:['Баньян','Banyan','banyan',0x8d7b66,2,0xffffff,0,30],
+ willow:['Ива','Willow','weeping',0x756552,5,0xc8e094,25,60],frangipani:['Плюмерия','Frangipani','small',0xa89a88,1,0xffffff,0,27,0xfff4c8],orange:['Апельсиновое дерево','Orange tree','small',0x75604c,2,0xffffff,24,42,0xf59a22],
+ rowan:['Рябина','Rowan','small',0x7a685a,3,0xffffff,45,70,0xd8371f],eucalyptus:['Эвкалипт','Eucalyptus','tall',0xddd0bc,5,0x9cc4a8,8,46],neem:['Ним','Neem','broad',0x806a55,0,0xffffff,0,32],
+ bamboo:['Бамбук','Bamboo','bamboo',0x8aa640,3,0xe8ffb0,0,40],cactus:['Кактус','Cactus','cactus',0x4f7c46,0,0xffffff,0,36]
+};
+const SHRUBS26={hedge:['стриженая изгородь','clipped hedge',0x3f6b32],balls:['стриженые шары','clipped balls',0x4c7a38],oleander:['олеандр','oleander',0x52793f,0xf2739a,0,44],
+ bougain:['бугенвиллея','bougainvillea',0x4f7a3a,0xd42a8c,0,40],azalea:['азалии','azaleas',0x44703a,0xf25c9e,22,48],hydrangea:['гортензии','hydrangeas',0x4a7c46,0x6f8fe0,30,55],
+ lavender:['лаванда','lavender',0x7d9a82,0x8e6cc8,28,55],roses:['розы','roses',0x46703a,0xd5304a,20,60],agave:['агава','agave',0x6f9a82,null,0,40],lilac:['сирень','lilac',0x4f7c46,0xb78ad6,40,65]};
+// Per style: trees with weights, then ~shrubs.
+const FLORA26={
+ israel:'ficuscut:4 ficus:2 palm:2 poinciana:1.5 jacaranda:.7 cypress:.5 olive:.6 ~hedge ~oleander ~bougain',
+ haussmann:'plane_cut:4 plane:2 chestnut:2 linden:1 ~hedge ~roses',london_georgian:'plane:5 linden:2 sakura:.5 ~hedge ~balls',victorian_brick:'plane:2 linden:2 oak:1 rowan:1 maple:1 ~hedge ~roses',
+ amsterdam:'linden:4 poplar:.5 willow:1 chestnut:1 ~hydrangea ~balls',hanseatic_gable:'linden:4 chestnut:1 maple:1 ~hedge',berlin_altbau:'linden:4 maple:2 chestnut:1.5 plane:1 birch:.5 ~hedge ~lilac',
+ alpine:'spruce:4 linden:1 birch:1 rowan:1 ~roses ~balls',halftimber:'linden:3 chestnut:2 spruce:1 ~roses ~hedge',soviet_panel:'birch:3 poplar:3 linden:2 rowan:1.5 spruce:.8 ~lilac ~hedge',
+ stalin:'linden:4 poplar:2 spruce:1 chestnut:1 ~lilac ~hedge',russian_classic:'linden:4 birch:2 maple:1 ~lilac ~hedge',nordic_wood:'birch:4 spruce:2 rowan:2 ~roses ~lilac',
+ italian:'pine:2 cypress:2 plane:2 olive:1 ~oleander ~hedge',venetian:'linden:1 cypress:1 ~oleander',eixample:'plane:5 judas:1 orange:1 ~hedge ~oleander',
+ andalusian:'orange:5 palm:2 olive:1 cypress:1 jacaranda:1 ~oleander ~bougain',portuguese_tile:'jacaranda:3 plane:2 palm:1 judas:1 ~oleander ~bougain',cycladic:'olive:3 cypress:1 ~bougain ~oleander ~lavender',
+ athens:'orange:4 olive:2 ficus:1 cypress:1 ~oleander',ottoman:'plane:3 judas:2 cypress:2 linden:1 ~hedge ~roses',medina:'palm:3 orange:2 olive:2 ~bougain ~oleander',
+ cairo_brick:'ficuscut:3 palm:2 banyan:1 poinciana:1 ~oleander',gulf_villa:'palm:5 ficuscut:2 acacia:2 neem:1 ~hedge ~bougain',glass_cbd:'linden:2 ficuscut:2 palm:1 ginkgo:1 ~hedge ~balls',
+ persian:'plane:4 cypress:2 poplar:1 pine:1 ~roses ~hedge',india_dense:'neem:3 banyan:2 poinciana:1 palm:1 ~bougain',india_colonial:'banyan:3 poinciana:2 neem:2 palm:1 frangipani:1 ~bougain ~hedge',
+ jaipur:'neem:3 palm:1 acacia:1 banyan:1 ~bougain',shophouse:'palm:2 frangipani:2 banyan:1 poinciana:1 ~bougain ~balls',vietnam_tube:'banyan:2 poinciana:2 palm:1 frangipani:1 bamboo:.5 ~bougain',
+ hongkong:'banyan:4 bamboo:1 palm:1 ~bougain ~azalea',asia_towers:'plane:2 ginkgo:2 willow:1 banyan:1 palm:.5 ~azalea ~balls',hutong:'ginkgo:2 willow:2 poplar:1 bamboo:.5 ~balls',
+ japan_house:'pine:2 sakura:2 redmaple:1 ginkgo:1 ~azalea ~hydrangea ~balls',japan_street:'ginkgo:3 sakura:2 pine:1 ~azalea ~hedge',machiya:'redmaple:2 sakura:2 pine:2 bamboo:2 ~azalea ~hydrangea',
+ korea_villa:'ginkgo:3 sakura:2 pine:1.5 ~azalea ~balls',brownstone:'plane:3 ginkgo:2 oak:1 maple:1 ~hedge ~hydrangea',ny_tenement:'plane:3 ginkgo:2 linden:1 ~hedge',
+ us_suburb:'maple:3 oak:3 redmaple:1 spruce:.7 ~hedge ~balls ~hydrangea',sf_victorian:'plane:2 fanpalm:1 cypress:1 ~roses ~lavender',california:'fanpalm:4 jacaranda:2 palm:1 eucalyptus:1 ~bougain ~agave ~hedge',
+ miami_deco:'palm:5 fanpalm:2 frangipani:1 ~hedge ~bougain',nola:'oak:5 palm:1 ~azalea ~hedge',chicago:'oak:2 maple:2 linden:2 ~hedge',
+ latam_colonial:'jacaranda:2 ficus:2 palm:2 ficuscut:1 cypress:.5 ~bougain ~hedge',favela:'palm:2 ficus:1 poinciana:1 ~bougain',aus_terrace:'plane:3 jacaranda:2 eucalyptus:2 fanpalm:.5 ~hedge ~agave',
+ euro_modern:'linden:2 ficuscut:2 pine:1 maple:1 palm:1 ~hedge ~balls',australian_villa:'eucalyptus:4 jacaranda:1.5 palm:1 ~agave ~lavender ~hedge'
+};
+// Districts and cities known for a particular planting (names as in the district list).
+const FLORAD26=Object.fromEntries(('Ueno=sakura:5 ginkgo:1;Meguro=sakura:5;Chiyoda=sakura:3 ginkgo:3 pine:1;Shibuya=ginkgo:3 sakura:2;Gion=sakura:4 willow:2;Arashiyama=bamboo:5 redmaple:3 sakura:2;Higashiyama=redmaple:3 sakura:3;'
++'Washington=sakura:3 oak:2 linden:1;Palermo=jacaranda:4 plane:2;Recoleta=jacaranda:3 plane:2;Condesa=jacaranda:4 palm:2;Roma Norte=jacaranda:4 palm:1;Beverly Hills=fanpalm:5 jacaranda:2;Hollywood=fanpalm:5 palm:1;'
++'Rome=pine:4 cypress:2 plane:2;Trastevere=pine:2 plane:3;Florence=cypress:4 olive:2 pine:1;Seville=orange:6 palm:2 jacaranda:1;Valencia=orange:4 palm:3;Berlin=linden:5 maple:2 plane:1;Prague=linden:5 chestnut:1;Vienna=linden:3 chestnut:3;'
++'Moscow=linden:4 birch:3 poplar:1;Saint Petersburg=linden:4 birch:2;Kyiv=chestnut:5 poplar:2 linden:1;Warsaw=linden:4 birch:2 chestnut:1;Amsterdam=linden:4 willow:1;Boston=maple:4 redmaple:2 oak:1;Toronto=maple:5 oak:1;Montreal=maple:5 redmaple:1;'
++'New Orleans=oak:5 palm:1;Seoul=ginkgo:4 sakura:2 pine:1;Beijing=ginkgo:3 willow:2 poplar:1;Hangzhou=willow:5 bamboo:2;Shanghai=plane:5;Istanbul=plane:3 judas:3 cypress:2;Dubai=palm:5 acacia:2 neem:1;Marrakesh=orange:3 palm:4 jacaranda:1;'
++'Rio de Janeiro=palm:4 poinciana:2 ficus:1;Nairobi=jacaranda:4 acacia:3;Johannesburg=jacaranda:4 plane:2;Pretoria=jacaranda:6;Cape Town=palm:2 oak:2 pine:1;Sydney=jacaranda:3 eucalyptus:2 palm:1 ficus:2;Singapore=banyan:3 palm:3 frangipani:2;Honolulu=palm:6 banyan:2;Mumbai=banyan:3 palm:2 poinciana:2;Delhi=neem:4 banyan:2 poinciana:1')
+ .split(';').map(s=>s.split('=')));
+// What grows where the listed style says nothing about the climate: [from latitude, to latitude, plants].
+const CLIMATE26=[[0,19,'palm:1.5 banyan:1 frangipani:.7'],[19,31,'palm:1 neem:.6 ficus:.6'],[31,44,'cypress:.4 pine:.4 plane:.4'],[44,54,'linden:.5 maple:.5'],[54,72,'birch:1.5 spruce:1 rowan:.5']];
+let floraCache26=null,floraKey26='';
+function parseFlora26(text,lat){
+ let trees=[],shrubs=[];
+ for(let w of text.split(' ')){
+  if(w[0]==='~'){let k=w.slice(1),s=SHRUBS26[k];if(s&&(s[4]==null||lat>=s[4]&&lat<=s[5]))shrubs.push(k);continue}
+  let [k,n]=w.split(':'),p=PLANTS26[k];if(p&&lat>=p[6]&&lat<=p[7])trees.push([k,+n||1])
+ }
+ return {trees,shrubs}
+}
+// The plants of a district: its own list if it is a known one, otherwise its style and climate.
+function floraFor26(styleKey,lat,district,city){
+ lat=abs(lat);
+ let climate=CLIMATE26.find(([a,b])=>lat>=a&&lat<b)?.[2]||'birch:1 spruce:1',
+  special=FLORAD26[district]||FLORAD26[city],
+  base=parseFlora26(FLORA26[styleKey]||FLORA26.euro_modern,lat),
+  own=special?parseFlora26(special,lat):null,extra=parseFlora26(climate,lat);
+ let trees=own?.trees.length?own.trees:[...base.trees,...extra.trees.filter(([k])=>!base.trees.some(u=>u[0]===k)).map(([k,n])=>[k,base.trees.length?n*.5:n])];
+ let shrubs=base.shrubs.length?base.shrubs:['hedge','balls'];
+ return {trees,shrubs}
+}
+function flora26(){
+ let key=map===BAT?'bat':map?map.lat+','+map.lon+','+(world26?.style.key||''):'';
+ if(key===floraKey26&&floraCache26)return floraCache26;
+ floraKey26=key;
+ if(world26)return floraCache26=floraFor26(world26.style.key,map.lat,world26.district,world26.city);
+ let lat=map===BAT?32.02:map?.lat??32,lon=map===BAT?34.75:map?.lon??34.8;
+ // Israel: the hill towns and the desert south are planted differently from the coast.
+ let il=lat<29.8?'palm:5 acacia:2 ~bougain ~agave ~oleander':lat<31.45?'palm:3 eucalyptus:2 acacia:2 ficus:1 ~oleander ~agave':lon>35.05&&lat<31.95?'pine:3 cypress:3 olive:2 ficus:1 ~lavender ~hedge ~roses':null;
+ return floraCache26=il?parseFlora26(il,lat):floraFor26('israel',lat,'','')
+}
+// The same street keeps mostly to one kind.
+function species26(x,z,seed){
+ let {trees}=flora26();if(!trees.length)return 'ficus';
+ let h=seed??(floor(x/74)*73856093^floor(z/74)*19349663),odd=(floor(x*3.1)*31+floor(z*2.7)*17)>>>0;
+ if(odd%9===0)h=h*31+odd; // now and then a different one
+ let total=trees.reduce((a,t)=>a+t[1],0),r=((h>>>0)*.6180339887%1)*total;
+ for(let [k,n] of trees){r-=n;if(r<=0)return k}
+ return trees[0][0]
+}
+// One tree of a species, h metres high for an ordinary one.
+function plant26(data,x,z,h,key,narrow){
+ let [, ,shape,trunk,tile,tint,,,extra]=PLANTS26[key],{b}=data,turn=(x*7.3+z*3.1)%6.28,j26=(floor(x*5+z*9)>>>0)%5,
+  H=h*(1+(j26-2)*.045),thin=narrow?.8:1;
+ const crown=(u,y,v,w,hh,k=tile,c=tint)=>leafy(data,u,y,v,w,hh,k,c);
+ const ring=(n,r,y,w,hh,k,c)=>{for(let i=0;i<n;i++){let a=turn+i*TAU/n;crown(x+cos(a)*r,y,z+sin(a)*r,w,hh,k,c)}};
+ const limb=(y0,u,y1,v,r=.08)=>rod(b,shade(trunk,.93),[x,y0,z],[u,y1,v],r,r*.45,5);
+ const dots=(n,cx,cy,cz,rx,ry,size,color)=>{for(let i=0;i<n;i++){let a=i*2.4+turn,q=1-2*(i+.5)/n,s=sqrt(1-q*q);globe(b,color,cx+cos(a)*s*rx,cy+q*ry,cz+sin(a)*s*rx,size,size*.85,size,4,2)}};
+ if(shape==='broad'){
+  rod(b,trunk,[x,.02,z],[x+.22,H*.64,z-.22],.148*thin,.061,8);
+  if(key==='plane'||key==='neem')for(let i=0;i<5;i++)box(b,key==='plane'?0x8c9478:0x6a5846,x+.02*i+.11*cos(i*2.1),.4+i*H*.085,z-.02*i+.11*sin(i*2.1),.05,.17,.05);
+  for(let j=0;j<5;j++){let a=turn+j*2.4,r=j===4?0:H*.19,u=x+cos(a)*r,v=z+sin(a)*r;limb(H*.375,u,H*.69,v,.086);crown(u,H*(j===4?.64:.47),v,.6*H,.52*H,key==='plane'?(j%2?3:0):tile)}
+ }else if(shape==='round'){
+  rod(b,trunk,[x,.02,z],[x,H*.6,z],.13*thin,.07,8);
+  for(let i=0;i<3;i++){let a=turn+i*TAU/3;limb(H*.4,x+cos(a)*H*.15,H*.66,z+sin(a)*H*.15,.06)}
+  ring(4,H*.14,H*.42,.47*H,.46*H);crown(x,H*.6,z,.52*H,.45*H);
+  if(tile===4)ring(3,H*.06,H*.52,.4*H,.38*H);
+  if(extra)dots(16,x,H*.68,z,H*.25,H*.2,.07,extra)
+ }else if(shape==='flat'){
+  rod(b,trunk,[x,.02,z],[x,H*.42,z],.16*thin,.11,8);
+  for(let i=0;i<4;i++){let a=turn+i*TAU/4,u=x+cos(a)*H*.27,v=z+sin(a)*H*.27;limb(H*.38,u,H*.69,v,.09);crown(u,H*.58,v,.52*H,.27*H)}
+  crown(x,H*.66,z,.62*H,.29*H);
+  if(extra){ring(3,H*.17,H*.71,.42*H,.21*H,4,extra);crown(x,H*.77,z,.44*H,.21*H,4,extra)}
+ }else if(shape==='clipped'){
+  // Cut into a ball, a drum or a box by the city gardeners.
+  let cy=H*.6,R=H*(key==='ficuscut'?.2:.23),form=(floor(x/74)+floor(z/74)>>>0)%3;
+  rod(b,trunk,[x,.02,z],[x,cy,z],.11*thin,.09,8);
+  if(form===1){box(b,extra,x,cy-R*.75,z,R*1.8,R*1.5,R*1.8);box(b,shade(extra,1.1),x,cy+R*.75,z,R*1.55,R*.22,R*1.55)}
+  else if(form===2){rod(b,extra,[x,cy-R*.8,z],[x,cy+R*.65,z],R*1.08,R*1.08,11);disc(b,shade(extra,1.18),x,cy+R*.65,z,R*1.08,R*1.08,11)}
+  else globe(b,extra,x,cy,z,R*.96,R*.88,R*.96,11,7);
+  // leaves standing proud of the cut give it its grain
+  for(let k=0;k<3;k++)ring(k===1?9:6,R*(k===1?(form?1.04:.82):(form?.82:.5)),cy+R*(k-1)*.6-R*.55,R*1.05,R*1.1,1,0xcfe8b4);
+  crown(x,cy+R*.3,z,R*1.5,R*.95,1,0xd8f0c0)
+ }else if(shape==='column'){
+  let dark=extra,fat=key==='poplar'?1.15:1;
+  rod(b,trunk,[x,.02,z],[x,H*.2,z],.1*thin,.09,7);
+  rod(b,dark,[x,H*.13,z],[x,H*.55,z],H*.075*fat,H*.115*fat,9);rod(b,dark,[x,H*.55,z],[x,H*1.12,z],H*.115*fat,.02,9);
+  for(let i=0;i<3;i++)crown(x,H*(.14+i*.27),z,H*(.27-.04*i)*fat,H*.42)
+ }else if(shape==='cone'){
+  rod(b,trunk,[x,.02,z],[x,H*.3,z],.15*thin,.1,7);
+  for(let i=0;i<5;i++){let y=H*(.17+i*.17),r=H*(.25-i*.038);rod(b,shade(extra,1+i*.055),[x,y,z],[x,y+H*.3,z],r,.015,10)}
+ }else if(shape==='umbrella'){
+  rod(b,trunk,[x,.02,z],[x+.25,H*.45,z],.17*thin,.13,8);rod(b,trunk,[x+.25,H*.45,z],[x+.12,H*.8,z+.15],.13,.09,8);
+  for(let i=0;i<3;i++){let a=turn+i*TAU/3;limb(H*.6,x+cos(a)*H*.24,H*.82,z+sin(a)*H*.24,.07)}
+  globe(b,extra,x+.1,H*.87,z+.1,H*.3,H*.1,H*.3,11,5);ring(5,H*.2,H*.74,.43*H,.25*H)
+ }else if(shape==='tall'){
+  rod(b,trunk,[x,.02,z],[x+.06,H*.82,z],.12*thin,.045,8);
+  if(extra==='birch')for(let i=0;i<9;i++){let a=i*2.4,y=.35+i*H*.078,r=.11-i*.006;box(b,0x2c2c2a,x+cos(a)*r,y,z+sin(a)*r,.07,.045,.07)}
+  for(let i=0;i<5;i++){let a=turn+i*2.4,r=i<4?H*.1:0;crown(x+cos(a)*r,H*(.38+i*.11),z+sin(a)*r,.4*H,.36*H)}
+ }else if(shape==='gnarled'){
+  H*=.72;
+  rod(b,trunk,[x,.02,z],[x+.2,H*.3,z-.08],.2*thin,.14,7);
+  for(let [u,v] of [[-.3,.15],[.45,.1],[.05,-.4]]){rod(b,trunk,[x+.2,H*.3,z-.08],[x+u,H*.66,z+v],.11,.05,6);crown(x+u,H*.48,z+v,.55*H,.5*H)}
+  crown(x,H*.66,z,.6*H,.48*H)
+ }else if(shape==='banyan'){
+  rod(b,trunk,[x,.02,z],[x,H*.5,z],.27*thin,.2,9);
+  for(let i=0;i<5;i++){let a=turn+i*TAU/5,u=x+cos(a)*H*.25,v=z+sin(a)*H*.25;limb(H*.42,u,H*.68,v,.12);crown(u,H*.48,v,.55*H,.42*H);
+   let r=.28+(i%3)*.11;rod(b,shade(trunk,1.08),[x+cos(a)*r,.02,z+sin(a)*r],[x+cos(a)*H*.15,H*.6,z+sin(a)*H*.15],.028,.022,4)}
+  crown(x,H*.62,z,.7*H,.46*H)
+ }else if(shape==='weeping'){
+  rod(b,trunk,[x,.02,z],[x,H*.55,z],.16*thin,.1,8);
+  ring(5,H*.15,H*.53,.46*H,.36*H);ring(8,H*.29,H*.23,.2*H,.52*H)
+ }else if(shape==='small'){
+  H*=.66;
+  rod(b,trunk,[x,.02,z],[x,H*.48,z],.1*thin,.07,7);
+  ring(3,H*.14,H*.4,.52*H,.5*H);crown(x,H*.6,z,.55*H,.46*H);
+  if(extra)dots(22,x,H*.72,z,H*.27,H*.22,.072,extra)
+ }else if(shape==='bamboo'){
+  for(let i=0;i<9;i++){let a=i*2.4,r=.08+(i%4)*.12,u=x+cos(a)*r,v=z+sin(a)*r,top=H*(.72+(i%3)*.12),lean=cos(a)*.35;
+   rod(b,i%3?0x8aa640:0xa8b852,[u,.02,v],[u+lean,top,v+sin(a)*.35],.035,.022,5);crown(u+lean,top-H*.24,v+sin(a)*.35,.22*H,.34*H)}
+ }else if(shape==='cactus'){
+  let g=trunk,top=H*.66;
+  rod(b,g,[x,.02,z],[x,top,z],.2,.18,8);globe(b,g,x,top,z,.18,.18,.18,8,4);
+  for(let [d,y] of [[-1,.34],[1,.48]]){rod(b,g,[x,H*y,z],[x+d*.55,H*y,z],.11,.11,7);rod(b,g,[x+d*.55,H*y-.05,z],[x+d*.55,H*(y+.22),z],.11,.1,7);globe(b,g,x+d*.55,H*(y+.22),z,.1,.1,.1,7,4)}
+ }else if(shape==='fan'){
+  let top=H*1.3;
+  rod(b,trunk,[x,.02,z],[x+.12,top,z],.19*thin,.11,9);
+  rod(b,0x6f5a40,[x+.12,top-.6,z],[x+.12,top,z],.13,.24,9);
+  for(let n=0;n<16;n++){let a=n*TAU/16+turn,lift=n%3?.35:.9,R=1.25,s=sin(a),c=cos(a),p=(u,w,y)=>[x+.12+c*u-s*w,top+y,z+s*u+c*w];
+   for(let k of [-1,0,1])tri(b,[0x4f7433,0x63893a,0x40672f][(n+k+3)%3],p(0,0,0),p(R,k*.3-.1,lift*.6-.35),p(R*1.05,k*.3+.1,lift*.6-.35))}
+ }
+}
+// A clipped shrub or a short run of hedge, length metres along heading a.
+function shrub26(data,x,z,a,key,length=1.6){
+ let [, ,green,flower]=SHRUBS26[key],{b}=data,s=sin(a),c=cos(a),at=(u,q)=>[x+s*u+c*q,z-c*u+s*q];
+ if(key==='hedge'){
+  box(b,green,x,-.05,z,.5,.66,length,a);box(b,shade(green,1.17),x,.61,z,.42,.07,length-.06,a);
+  for(let u=-length/2+.3;u<length/2-.2;u+=.62){let [X,Z]=at(u,0);leafy(data,X,.08,Z,.74,.68,1,0xc8e6b4)}
+  return
+ }
+ let n=max(2,round(length/.62));
+ for(let i=0;i<n;i++){
+  let u=-length/2+length*(i+.5)/n,[X,Z]=at(u,0);
+  if(key==='agave'){for(let k=0;k<11;k++){let t=k*2.4,R=k<4?.14:.4;rod(b,k%2?green:shade(green,1.14),[X,0,Z],[X+cos(t)*R,k<4?.62:.36,Z+sin(t)*R],.07,.006,5)}continue}
+  let R=key==='balls'?.3:.33;
+  globe(b,green,X,R*.92,Z,R,R,R,9,6);
+  if(flower)for(let k=0;k<13;k++){let t=k*2.4,q=(k+.5)/13,r=sqrt(1-q*q)*R*.96;globe(b,k%4?flower:shade(flower,1.2),X+cos(t)*r,R*.92+q*R*.96,Z+sin(t)*r,key==='hydrangea'?.085:.055,.06,key==='hydrangea'?.085:.055,4,2)}
+  else leafy(data,X,.05,Z,R*2.2,R*2.1,1,0xd0ecba)
+ }
+}
+function avenueTree(data,x,z,h=6,palm=false,narrow=false,seed){
  if(around(stopGrid,x,z,4).some(o=>hypot(o.x-x,o.z-z)<3)||map===BAT&&hypot(x-411,z-279.5)<6)return;
  if(!trackClear19(x,z,2.14)||!clearFromRoad(x,z,narrow?.235:1.03))return;
- let {b}=data,pt=[x,.02,z],top=[x+.22,h*.64,z-.22];
+ let {b}=data,key=species26(x,z,seed);
+ if(palm){let have=flora26().trees;key=have.some(t=>t[0]==='fanpalm')&&!have.some(t=>t[0]==='palm')?'fanpalm':'palm'}
  disc(b,0x71814e,x,-.019,z,narrow?.22:.63,narrow?.22:.56);
- if(palm){
+ if(key!=='palm')return plant26(data,x,z,narrow?h*.94:h,key,narrow);
+ let pt=[x,.02,z];
  rod(b,0x836348,pt,[x,h,z],narrow?.137:.22,narrow?.088:.132,9);
  for(let n=0;n<18;n++){
  let a=n*2.4,H=1+n%3*.43,L=2+n%4*.37,old;
@@ -6072,12 +6602,6 @@ function avenueTree(data,x,z,h=6,palm=false,narrow=false){
  let p=(d,off=0)=>[x+c*L*u-s*d,y+off,z+s*L*u+c*d],cur=[p(-w,-w*.42),p(0),p(w,-w*.42)];
  if(old)for(let t=0;t<2;t++)quad(b,[0x516c27,0x6b8f32,0x38682e,0x739638][(n+t)%4],old[t],cur[t],cur[t+1],old[t+1]);old=cur
  }}
- return}
- rod(b,0x715441,pt,top,.148,.061,8);
- for(let j=0;j<5;j++){
- let a=j*2.4,r=j===4?0:h*.192,u=x+cos(a)*r,v=z+sin(a)*r;rod(b,0x695440,[x+.1,h*.375,z-.1],[u,h*.698,v],.086,.038,5);
- leafy(data,u,h*(j===4?.64:.47),v,.598*h,.52*h,j%3)
- }
 }
 function medianPlanting(b,g,lo,hi){
  let prev=null;
@@ -7278,7 +7802,7 @@ function pathKnot(g,d,h,s,v){
 function setPath(v,g,t,d,prev=null){
  v.g=g;v.dir=d;v.t=t;
  if(!v.plan.length)v.plan=choosePath(g,d,v);
- if(v.kind===3&&v.plan.some(([h])=>h.rd.fast||h.rd.ramp||h.rd.limit>50))v.plan=[];
+ if((v.kind===3||v.kind===2||v.extra?.tuk)&&v.plan.some(([h])=>h.rd.fast||h.rd.ramp||h.rd.limit>50))v.plan=[];
  v.shifting=false;
  let [h,s]=v.plan[0]||[];
  if(h?.circle&&!g.circle){
@@ -7338,7 +7862,7 @@ function placeCar(v,g,t,d,p,initial){
  if(v.kind===6&&(shabbat25()||!(busRoad25(g)&&busOpen25(g,d))))return false;
  if(g.circle||d<0&&g.rd.one||g.A.all.length>2&&t<v.len+5.33||g.B.all.length>2&&g.l-t<v.len+5.33)return false;
  if(v.kind===7&&(g.rd.fast||g.rd.ramp)||v.kind>=6&&g.l<18)return false;
- if(v.kind===3&&(g.rd.fast||g.rd.ramp||g.rd.limit>50))return false;
+ if((v.kind===3||v.kind===2||v.extra?.tuk)&&(g.rd.fast||g.rd.ramp||g.rd.limit>50))return false;
  v.extraLane=v.id%3===1&&v.kind<4;v.blinkUntil=0;v.flashDir=0;v.braking=false;
  let q=trafficQ(g,d,v),[x,z]=pos(g,t,q),Y=pitchAt(g,t),a=g.a+(d<0?pi:0);
  if(hypot(p.x-x,p.z-z)<(initial?12:78)||traffic.some(u=>u!==v&&u.on&&hypot(x-u.x,z-u.z)<(v.kind||u.kind?10:7.8)))return false;
@@ -7364,8 +7888,10 @@ function setupTraffic(){
  let p=starts[opts.location],limit=fleetSizes[opts.when21?density21(new Date(opts.when21)):opts.skill];
  function add(g,t,dir,truck=false){
  if(traffic.length>=limit||!g)return;
- let id=traffic.length,m=round(rand()*2),kind=truck===6||truck===7?truck:truck||id%9===3&&g.l>16&&g.rd.width>3.2?4:id%7===2?1:id%11===5&&!g.rd.fast&&!g.rd.ramp&&g.rd.limit<=50?3:0,
- v={id,kind,half:kind>=6?1.23:kind===4?1.17:kind?.385:1.04,len:kind===6?5.16:kind===7?3.98:kind===4?3.24:kind===1?1.07:kind===3?.64:autoLength(m)/2,want:kind===7?3.4:kind===6?9.5:kind===3?5.6:6.3+rand()*5.7,obj:new T.Group()};
+ let id=traffic.length,m=round(rand()*2),mix=share26(),r=(id*.6180339+.13)%1,slow=!g.rd.fast&&!g.rd.ramp&&g.rd.limit<=50,tuk=!truck&&slow&&r<mix.tuk,
+   kind=truck===6||truck===7?truck:tuk?1:truck||id%9===3&&g.l>16&&g.rd.width>3.2?4:r<mix.tuk+mix.moto?1:slow&&r<mix.tuk+mix.moto+mix.scoot?3:slow&&r<mix.tuk+mix.moto+mix.scoot+mix.bike?2:0,
+ v={id,kind,half:kind>=6?1.23:kind===4?1.17:tuk?.72:kind?.385:1.04,len:kind===6?5.16:kind===7?3.98:kind===4?3.24:tuk?1.35:kind===1?1.07:kind===2?.92:kind===3?.64:autoLength(m)/2,want:kind===7?3.4:kind===6?9.5:kind===3?5.6:kind===2?4.6:tuk?6.5:6.3+rand()*5.7,obj:new T.Group()};
+ let cab=kind?null:taxiRule26();v.extra=tuk?{tuk:true}:cab&&(id*.7548776+.31)%1<cab.share?{taxi:cab}:null;
  let style=(v.id*7+opts.location*13)%streetMix20[m].length,D=streetCar20(m,style);if(!kind){v.half=D.W*.5;v.len=D.L*.5;v.design=D.id}
  if(kind===6){
     style=chooseBus22(g.rd.fast||g.rd.ramp||g.rd.limit>60);
@@ -7373,7 +7899,7 @@ function setupTraffic(){
     if(style>2)v.want=10.2;
  }
  if(!placeCar(v,g,t,dir,p,true))return;
- v.obj=carModel(v.kind,pick(paints),false,m,style);v.obj.position.set(v.x,v.y,v.z);v.obj.rotation.y=-v.a;
+ v.obj=carModel(v.kind,pick(paints),false,m,kind&&kind<4?(id*7+opts.location)%24:style,v.extra);v.obj.position.set(v.x,v.y,v.z);v.obj.rotation.y=-v.a;
  world.add(v.obj);traffic.push(v)
  }
  if(!p.g.rd.fast){
@@ -8059,7 +8585,7 @@ function difficultyUI(){
  return panelUI(wheelLabel(),btn('when21',icon('calendar21')+calendar21(),'wide')+names.map((name,i)=>btn('skill'+(i+1),'<strong>'+(i+1)+'</strong><span>'+name+'<small>'+lines[i]+'</small></span><bdi class="check">'+(opts.skill===i+1?'✓ ':'')+(i===5?'⚡':fleetSizes[i+1])+'</bdi>','wide difficultyRow '+(opts.skill===i+1?'on':''))).join('')+journalButton22()+btn('trialGo',L('Отдельный полигон · 8 упражнений','מגרש סגור · 8 תרגילים','Closed course · 8 drills'),'wide')+'<p class="wide">'+L('Число справа — максимум машин в потоке. Выбор уровня включает движение.','המספר מציין את כמות כלי הרכב המרבית. בחירת רמה מפעילה תנועה.','The number is the traffic limit. Selecting a level enables traffic.')+'</p>')
 }
 function startExam(){
- let pool=shuffled(bank.slice(0,300)),topics=shuffled([...new Set(pool.map(q=>q.topic))]),items=shuffled([1,2,3,4,5,6,7,8,9]).slice(0,5).map(n=>shuffled(visualBank.filter(q=>q.section===n))[0]);
+ let here=activeCountry()!=='IL',set26=course26(),pool=shuffled(here?set26.filter(q=>!/local/.test(q.topic)):bank.slice(0,300)),topics=shuffled([...new Set(pool.map(q=>q.topic))]),items=here?shuffled(set26.filter(q=>q.topic==='sign-local')).slice(0,5).concat(shuffled(set26.filter(q=>q.topic==='local')).slice(0,8)):shuffled([1,2,3,4,5,6,7,8,9]).slice(0,5).map(n=>shuffled(visualBank.filter(q=>q.section===n))[0]);
  for(let k of topics)if(items.length<30)items.push(pool.find(q=>q.topic===k));
  items=shuffled(items.concat(pool.filter(q=>!items.includes(q)).slice(0,30-items.length)));
  exam={items,order:items.map(q=>shuffled(q.choices.map((_,i)=>i))),answers:items.map(()=>-1),i:0,until:Date.now()+2400000,done:false};
@@ -8081,7 +8607,7 @@ function tickExam(){
 setInterval(tickExam,500);
 function examPage(){
  let E=exam,past=get('testRecord',[]),go=btn('examStart',icon('lesson')+L('Начать тест','התחלת מבחן','Start test'),'primary wide');
- if(state==='examIntro')return panelUI(examTitle(),'<div class="wide examStats" dir="ltr">30 · 40:00 · 26/30</div><p class="wide">'+L('30 вопросов, из них 5 по картинкам, 40 минут. Для зачёта нужно 26 верных ответов. Можно вернуться и изменить ответ. Разбор появится после сдачи.','30 שאלות, 5 עם תמרורים, 40 דקות. כדי לעבור דרושות 26 תשובות נכונות. ניתן לחזור ולתקן תשובות לפני ההגשה.','30 questions including 5 on sign images, 40 minutes. Get 26 correct to pass. You can go back and change answers. Review after submission.')+'</p><p class="wide">'+L('Учебная версия с авторскими вопросами.','תרגול עם שאלות מקוריות.','Original questions for practice.')+'</p>'+go+(past.length?'<p class="wide">'+L('Последний результат','תוצאה אחרונה','Last score')+' · '+past[0][1]+'/30 &nbsp; '+L('Лучший','שיא','Best')+' · '+max(...past.map(a=>a[1]))+'/30</p>':''));
+ if(state==='examIntro')return panelUI(examTitle(),'<div class="wide examStats" dir="ltr">30 · 40:00 · 26/30</div><p class="wide">'+(activeCountry()==='IL'?'':esc(countryLabel())+' · '+L('учебный тест, формат настоящего экзамена здесь может быть другим. ','מבחן לימוד; המבנה של המבחן הרשמי כאן עשוי להיות שונה. ','a practice test; the official format here may differ. '))+L('30 вопросов, из них 5 по картинкам, 40 минут. Для зачёта нужно 26 верных ответов. Можно вернуться и изменить ответ. Разбор появится после сдачи.','30 שאלות, 5 עם תמרורים, 40 דקות. כדי לעבור דרושות 26 תשובות נכונות. ניתן לחזור ולתקן תשובות לפני ההגשה.','30 questions including 5 on sign images, 40 minutes. Get 26 correct to pass. You can go back and change answers. Review after submission.')+'</p><p class="wide">'+L('Учебная версия с авторскими вопросами.','תרגול עם שאלות מקוריות.','Original questions for practice.')+'</p>'+go+(past.length?'<p class="wide">'+L('Последний результат','תוצאה אחרונה','Last score')+' · '+past[0][1]+'/30 &nbsp; '+L('Лучший','שיא','Best')+' · '+max(...past.map(a=>a[1]))+'/30</p>':''));
  if(state==='examDone')return panelUI(examTitle(),'<div class="wide examStats">'+E.score+' / 30</div><h3 class="wide">'+(E.score>=26?L('Зачёт','עברת','Passed'):L('Нужно повторить','כדאי לנסות שוב','Try again'))+'</h3>'+(E.wrong.length?btn('examReview',icon('lesson')+L('Разобрать ошибки','סקירת טעויות','Review mistakes')+' · '+E.wrong.length,'wide'):'')+go+item('back','back','back','wide'));
  let blank=E.answers.filter(i=>i<0).length;
  if(state==='examConfirm')return panelUI(examTitle(),'<h3 class="wide">'+L('Сдать тест сейчас?','להגיש עכשיו?','Submit now?')+'</h3><p class="wide">'+L('Без ответа','ללא תשובה','Unanswered')+' · '+blank+'</p>'+btn('examReturn',tr('back'))+btn('examSubmit',L('Сдать','הגשה','Submit'),'primary'));
@@ -8232,7 +8758,7 @@ function signalArt(c,type,cc='IL',num=0){
  for(let [x,y] of [[-32,-42],[-13,-62],[5,-70],[23,-58]]){
  c.beginPath();c.roundRect(x-8,y,16,70,8);c.fill()}
  c.strokeStyle='white';c.lineWidth=20;c.lineCap='round';c.beginPath();c.moveTo(19,31);c.lineTo(53,-14);c.stroke()
- }else label(({TR:'DUR',MX:'ALTO',BR:'PARE',AR:'PARE',CL:'PARE',PE:'PARE',CO:'PARE'})[cc]||'STOP',61,23,'white',177)
+ }else label(({TR:'DUR',MX:'ALTO',BR:'PARE',AR:'PARE',CL:'PARE',PE:'PARE',CO:'PARE',TH:'หยุด',CN:'停',AE:'قف',SA:'قف',EG:'قف',JO:'قف',IQ:'قف',KW:'قف',QA:'قف',OM:'قف',LB:'قف',MA:'قف',DZ:'قف'})[cc]||'STOP',61,23,'white',177)
  }else if(type===306){
  if(us){reg(125,4,0,'#ffcb28');reg(116,4,0,ink);reg(110,4,0,'#ffcb28');c.scale(.8,.8)}
  else{c.fillStyle=blue;c.fillRect(-119,-119,238,238);reg(128,3,-pi/2,'white')}
@@ -8526,7 +9052,7 @@ function planParks25(){
    }
    if(every(10,5)&&G>=7){
     let [x,z]=p(G<10?path[0]-.7:path[1]+.55);
-    if(!taken(x,z,.7)){hold(x,z,.7,'shrub');add(x,z,({b})=>{globe(b,0x5d8a3a,x,.3,z,.55,.34,.55,7,4);for(let i=0;i<5;i++)globe(b,i%2?0xf2b84b:0xe2557f,x+.34*cos(i*1.26),.55,z+.34*sin(i*1.26),.1,.09,.1,4,2)})}
+    if(!taken(x,z,.7)){hold(x,z,.7,'shrub');let kind=flora26().shrubs,k=kind[(g.id+rd.name.length)%kind.length];add(x,z,data=>shrub26(data,x,z,a,k,1.3))}
    }
   }
   return out
@@ -8708,10 +9234,10 @@ function geoButton(){return btn('gpsMode',icon('gps')+'GPS · '+tr('drive')+'<sp
 function regionUI(){
  let cc=activeCountry(),left=opts.left,nu=countryLabel();
  let side=left?L('Левостороннее движение','נהיגה בצד שמאל','Keep left'):L('Правостороннее движение','נהיגה בצד ימין','Keep right');
- let txt=theoryOK()?L('Израильские знаки и тренировочный экзамен.','תמרורים ומבחן תרגול ישראלי.','Israeli signs and practice exam.'):L('Свободная езда. Направления и указанные ограничения взяты из OpenStreetMap. Знаки схематичны. Оценка по ПДД и экзамен этой страны недоступны.','נהיגה חופשית. כיוונים ומהירויות לפי OpenStreetMap. התמרורים להמחשה. אין מבחן או הערכת נהיגה מקומיים.','Free drive. Directions and posted limits from OpenStreetMap. Illustrative signs. Local scoring and theory exam unavailable.');
+ let txt=theoryOK()?L('Израильские знаки и тренировочный экзамен.','תמרורים ומבחן תרגול ישראלי.','Israeli signs and practice exam.'):L('Свободная езда. Направления и указанные ограничения взяты из OpenStreetMap. Знаки схематичны. Есть учебная теория по правилам этой страны; оценки самой поездки нет.','נהיגה חופשית. כיוונים ומהירויות לפי OpenStreetMap. התמרורים להמחשה. יש תאוריה לימודית לפי כללי המדינה; אין ניקוד לנסיעה.','Free drive. Directions and posted limits from OpenStreetMap. Illustrative signs. Study theory for this country’s rules; the drive itself is not scored.');
  if(regionStrings[lang]){
  side=left?tr('left'):regionStrings[lang][0];
- if(!theoryOK())txt=tr('free')+' · '+regionStrings[lang][2]
+ if(!theoryOK())txt=tr('free')+' · '+studyTitle()
  }
  let group=[302,301,402,618,303,426].map(k=>'<img width="52" height="52" alt="'+k+'" src="'+iconCanvas(k,cc,miles()?30:50).toDataURL()+'">').join('');
  return panelUI(esc(nu),'<div class="wide weatherInfo"><strong>'+side+' · '+speedUnit()+'</strong><div class="regionIcons">'+group+'</div><small>'+txt+'</small></div>'+item('back','back','back','primary wide'))
@@ -8725,8 +9251,8 @@ function gateAction(a){
  if(a==='gpsMode'){opts.autoGPS=!geoEnabled();geoReady=false;save();renderUI('gpsMode');return true}
  if(a==='regionInfo'){regionFrom=state;state='regionInfo';renderUI();return true}
  if(state==='regionInfo'){if(a==='back'||a==='close'){state=regionFrom;renderUI('regionInfo')}return true}
- if(!theoryOK()&&['examIntro','study','training','memory','caseQuiz','practice','fromFilm'].includes(a)){
- notice(L('Доступна свободная езда. Экзамен и оценка по ПДД есть для Израиля.','נהיגה חופשית בלבד. המבחן זמין בישראל.','Free drive only. Theory and local scoring are available in Israel.'),3500);return true
+ if(!theoryOK()&&['caseQuiz','practice','fromFilm'].includes(a)){
+ notice(L('Здесь свободная езда без оценки поездки. Теория и тест — в разделе «Теория».','כאן נהיגה חופשית בלי ניקוד. תאוריה ומבחן נמצאים תחת «תאוריה».','Free drive here, without drive scoring. Theory and test are under Theory.'),3500);return true
  }
  if(a==='lang-auto'){opts.lang='';lang=deviceLang();endVoice();voiceState=null;save();if(returnTo==='play')resume();else{state=returnTo;renderUI('language')};return true}
  return false
@@ -8826,7 +9352,8 @@ function plateStyle(){
 }
 
 // Illustrated questions. Stable numbers stay independent of the display language.
-const signTitle=()=>L('Знаки Израиля','תמרורי ישראל','Israeli road signs');
+const signTitle=()=>activeCountry()==='IL'?L('Знаки Израиля','תמרורי ישראל','Israeli road signs'):L('Дорожные знаки','תמרורי דרך','Road signs')+' · '+activeCountry();
+const signSet26=()=>activeCountry()==='IL'?visualBank:countrySigns26();
 const signSections=[
  ['Все','הכול','All'],['Опасности','אזהרה','Warnings'],['Предписания','הוראות','Directions'],['Приоритет','קדימות','Priority'],['Запреты','איסורים','Restrictions'],['Общественный транспорт','תחבורה ציבורית','Public transit'],['Указатели','הכוונה','Information'],['Светофоры','רמזורים','Signals'],['Разметка','סימון','Markings'],['Дорожные работы','עבודות','Works'],['Символы','סמלים','Symbols']];
 let signPage=0,signGroup=0,signQuery='',visualBank=[];
@@ -8844,16 +9371,194 @@ let signPage=0,signGroup=0,signQuery='',visualBank=[];
  bank.push(q);visualBank.push(q)
  }
 }
-function catalogHits(){let term=signQuery.trim().toLowerCase();return visualBank.filter(q=>(!signGroup||q.section===signGroup)&&(!term||[q.code,...q.name].join(' ').toLowerCase().includes(term)))}
+// Theory outside Israel. Nothing is stored twice: the questions that hold everywhere come from the common bank,
+// each country adds one short line of facts, each special city a few rules, and questions are built from those.
+// Line: built-up, open road, motorway limit (0 = none, - = not listed), alcohol g/L (X = banned),
+// flags: R turn on red, L lights by day, C leave a corridor in jams, W winter tyres.
+const RULES26=Object.fromEntries(('AE - - - 0|AF - - - X|AL 40 80 110 0.1|AM - - - 0.2|AO - - - 0.6|AR - - - -|AT 50 100 130 0.5 CW|AU 50 100 - 0.5|AZ 60 - 110 0|BA 50 80 130 0.3 L|BD 40 80 80 0|BE 50 - 120 0.5 C|BG 50 90 140 0.5 L|BH - - - 0|BR - - 110 0|BS - - - 0.8|BY 60 90 120 0.3|'
++'CA 50 - - 0.8 R|CH 50 80 120 0.5 LC|CL 50 - 120 0.3|CN - - 120 0.2 R|CO 50 90 120 0.2|CR - 80 - 0.5|CU - - - 0.5|CY 50 - 100 0.5|CZ 50 90 130 0 LC|DE 50 100 0 0.5 CW|DK 50 80 130 0.5 L|DO - - - 0.5|DZ - - - 0.2|EC - - - 0.3|EE 50 90 - 0.2 LW|EG 60 90 - 0.5|ES - 90 120 0.5|ET - - - 0.8|'
++'FI 50 80 - 0.5 LW|FR 50 80 130 0.5|GB 30 60 70 0.8|GE 60 80 110 0.3|GH - - - 0.8|GR - 90 130 0.5|HK 50 - - 0.5|HN - - - 0.7|HR 50 - 130 0.5|HU 50 90 130 0 C|ID - 80 - 0|IE 50 - 120 0.5|IN - - - 0.3|IQ - - - 0.4|IR 50 - - X|IS 50 90 - 0.2 L|IT 50 90 130 0.5|'
++'JM - - - 0.8|JO 60 80 120 0.5|JP - 60 100 0.3|KE - - - 0.8|KH - - - 0.5|KR 50 80 - 0.3 R|KW - - - X|KZ 60 100 140 -|LB 50 - 100 0.2|LK - - - 0.6|LT 50 90 - 0.4 LW|LU 50 90 130 0.5|LV 50 90 - 0.5 LW|LY - - - 0|MA - 100 120 0.2|MD 50 90 - 0.3|ME 50 - - 0.3|MK 50 - 120 0.5 L|MN - - - 0.5|MT - - - 0.5|MX - - - -|MY - - - 0.5|'
++'NA - - - 0.5|NG - - - 0.5|NI - - - 0.5|NL 50 80 - 0.5|NO 50 80 - 0.2 L|NP - - - 0|NZ 50 100 - 0.5|OM - - - 0.8|PA - - - 0.8|PE - 100 - 0.5|PH - - 100 0.5|PK 40 100 - -|PL 50 90 140 0.2 LC|PT 50 90 120 0.5|PY - - - 0|QA - - - 0|RO 50 90 130 0|RS 50 80 130 0.2 L|RU 60 90 110 - W|RW - - - 0.8|'
++'SA - - - X R|SD - - - X|SE 50 70 - 0.2 LW|SG 50 - 90 -|SI 50 90 130 0.5 LC|SK 50 90 130 0 LC|SV - - - 0|TH - - - 0.5|TR 50 90 120 0.5|TW - - - 0.3|TZ - - - 0.8|UA 50 90 130 0.2|UG - - - 0.8|US - - - 0.8 R|UY - - - 0|VE - - - 0.8|VN - - 120 0|YE - - - X|ZA 60 100 120 0.5|ZM - - - 0.8').split('|').map(s=>{let [cc,u,r,m,a,f='']=s.split(' ');return [cc,{u,r,m,a,f}]}));
+const AMBULANCE26={AE:'998',AU:'000',BR:'192',BY:'103',CA:'911',CL:'131',CN:'120',CO:'123',EG:'123',GB:'999',HK:'999',IN:'112',JP:'119',KR:'119',MX:'911',NZ:'111',PE:'106',RU:'112',SA:'997',SG:'995',TH:'1669',TR:'112',TW:'119',UA:'103',US:'911',VN:'115',ZA:'10177'};
+for(let c of 'AT BE BG CH CY CZ DE DK EE ES FI FR GR HR HU IE IS IT LT LU LV MT NL NO PL PT RO SE SI SK'.split(' '))AMBULANCE26[c]='112';
+const tx26=(r,h,e)=>[r,h,e],same26=s=>[s,s,s];
+// One question: the right answer first, then the wrong ones; all explain with the same sentence.
+function ask26(id,q,why,right,wrong,topic='local'){
+ return {id,topic,title:topic==='local'?tx26('Местные правила','כללי המקום','Local rules'):tx26('Местные знаки','תמרורי המקום','Local signs'),q,good:0,choices:[right,...wrong.slice(0,3)].map(c=>[c,why])}
+}
+function localQuestions26(cc){
+ const R=RULES26[cc]||{u:'-',r:'-',m:'-',a:'-',f:''},out=[],unit=miles()?tx26(' миль/ч',' מייל/שעה',' mph'):tx26(' км/ч',' קמ״ש',' km/h'),
+  left=leftCountries.has(cc),id=k=>'w-'+cc+'-'+k,v=n=>unit.map(u=>n+u),
+  others=(n,list)=>list.filter(x=>String(x)!==String(n)).sort((a,b)=>abs(a-n)-abs(b-n)).slice(0,3).map(v),
+  speeds=miles()?[20,25,30,40,50,60,70]:[20,30,40,50,60,70,80,90,100,110,120,130,140],
+  yes=tx26('Да, после полной остановки, если нет запрещающего знака','כן, אחרי עצירה מלאה, אם אין תמרור שאוסר','Yes, after a full stop, unless a sign forbids it'),
+  no=tx26('Нет, нужно ждать разрешающий сигнал','לא, צריך להמתין לאור המתיר','No, wait for a signal that permits it'),
+  green=tx26('Да, без остановки','כן, בלי לעצור','Yes, without stopping'),amber=tx26('Только на мигающем жёлтом','רק בצהוב מהבהב','Only on flashing amber');
+ const add=(k,q,why,right,wrong)=>out.push(ask26(id(k),q,why,right,wrong));
+ add('side',tx26('По какой стороне дороги здесь ездят?','באיזה צד של הכביש נוהגים כאן?','Which side of the road is driven on here?'),
+  left?tx26('Здесь левостороннее движение: держитесь левой стороны.','כאן נוהגים בצד שמאל.','Traffic keeps left here.'):tx26('Здесь правостороннее движение: держитесь правой стороны.','כאן נוהגים בצד ימין.','Traffic keeps right here.'),
+  left?tx26('По левой','בצד שמאל','On the left'):tx26('По правой','בצד ימין','On the right'),
+  [left?tx26('По правой','בצד ימין','On the right'):tx26('По левой','בצד שמאל','On the left')]);
+ if(cc==='JP')add('lane30',tx26('Узкая улица без осевой линии и без знака скорости. Какой лимит?','רחוב צר בלי קו הפרדה ובלי תמרור מהירות. מה המגבלה?','A narrow street with no centre line and no speed sign. What is the limit?'),
+  tx26('С сентября 2026 года на таких улицах в Японии 30 км/ч.','מספטמבר 2026 המגבלה ברחובות כאלה ביפן היא 30 קמ״ש.','Since September 2026 the limit on such streets in Japan is 30 km/h.'),v(30),[v(60),v(50),v(40)]);
+ if(cc==='ES')add('one-lane',tx26('Улица в городе с одной полосой в каждую сторону. Какой лимит?','רחוב עירוני עם נתיב אחד לכל כיוון. מה המגבלה?','A town street with one lane each way. What is the limit?'),
+  tx26('В Испании на таких улицах 30 км/ч, если знак не говорит иное.','בספרד ברחובות כאלה 30 קמ״ש, אלא אם תמרור אומר אחרת.','In Spain such streets are limited to 30 km/h unless signed otherwise.'),v(30),[v(50),v(40),v(20)]);
+ if(R.u!=='-'&&cc!=='ES')add('urban',tx26('Общий по стране лимит в населённом пункте, если нет знаков и местных зон?','מהי המגבלה הארצית ביישוב כשאין תמרור או אזור מיוחד?','What is the national limit in built-up areas, with no sign or local zone?'),
+  tx26('Общий лимит — '+R.u+unit[0]+'. Знаки и местные зоны могут его менять.','המגבלה הכללית היא '+R.u+unit[1]+'. תמרורים ואזורים מקומיים יכולים לשנות אותה.','The general limit is '+R.u+unit[2]+'. Signs and local zones may change it.'),v(R.u),others(R.u,speeds));
+ if(R.r!=='-')add('rural',tx26('Обычный лимит на загородной дороге без разделения?','מהי המגבלה הרגילה בכביש בין־עירוני ללא הפרדה?','What is the usual limit on an ordinary road outside towns?'),
+  tx26('Общий лимит — '+R.r+unit[0]+', если знак не говорит иное.','המגבלה הכללית היא '+R.r+unit[1]+', אלא אם תמרור אומר אחרת.','The general limit is '+R.r+unit[2]+' unless signed otherwise.'),v(R.r),others(R.r,speeds));
+ if(R.m==='0')add('motorway',tx26('Какой лимит на автомагистрали без знаков?','מה המגבלה בכביש מהיר ללא תמרור?','What is the limit on an unsigned motorway?'),
+  tx26('Общего лимита нет; рекомендуется не более 130 км/ч.','אין מגבלה כללית; מומלץ לא יותר מ־130 קמ״ש.','There is no general limit; 130 km/h is advised.'),
+  tx26('Общего лимита нет, рекомендуется 130','אין מגבלה כללית, מומלץ 130','No general limit, 130 advised'),[v(130),v(120),v(110)]);
+ else if(R.m!=='-')add('motorway',tx26('Наибольшая обычная скорость на автомагистрали?','מהי המהירות המרבית הרגילה בכביש מהיר?','What is the usual top speed on a motorway?'),
+  tx26('Обычно '+R.m+unit[0]+'; участки могут иметь свои знаки.','בדרך כלל '+R.m+unit[1]+'; בקטעים מסוימים יש תמרורים אחרים.','Usually '+R.m+unit[2]+'; some stretches are signed differently.'),v(R.m),others(R.m,speeds));
+ if(R.a!=='-'){
+  const say=x=>x==='X'?tx26('Алкоголь запрещён полностью','אלכוהול אסור לחלוטין','Alcohol is banned outright'):x==='0'?tx26('Ноль: нельзя совсем','אפס: אסור בכלל','Zero: none at all'):tx26(x+' г/л (промилле)',x+' גרם לליטר',x+' g/L');
+  add('alcohol',tx26('Сколько алкоголя в крови допустимо обычному водителю?','כמה אלכוהול בדם מותר לנהג רגיל?','How much blood alcohol may an ordinary driver have?'),
+   cc==='GB'?tx26('0,8 г/л в Англии и Уэльсе, 0,5 г/л в Шотландии. Безопаснее не пить вовсе.','0.8 גרם לליטר באנגליה ובוויילס, 0.5 בסקוטלנד. עדיף לא לשתות כלל.','0.8 g/L in England and Wales, 0.5 g/L in Scotland. Safest is none at all.'):tx26('Это предел для обычного водителя; для новичков и профессионалов он часто ниже. Безопаснее не пить вовсе.','זה הגבול לנהג רגיל; לנהגים חדשים ומקצועיים הוא לרוב נמוך יותר. עדיף לא לשתות כלל.','This is the ordinary limit; novices and professionals often have a lower one. Safest is none at all.'),
+   say(R.a),['X','0','0.2','0.5','0.8'].filter(x=>x!==R.a&&!(R.a==='X'&&x==='0')&&!(R.a==='0'&&x==='X')).slice(0,3).map(say))
+ }
+ // only where the rule is clear; New York and Montreal have their own question
+ if((R.f.includes('R')||'AT BE BG BY CH CZ DE DK EE ES FI FR GB GR HK HR HU IE IS IT JP LT LU LV NL NO NZ AU PL PT RO RS RU SE SG SI SK TR UA ZA'.split(' ').includes(cc))&&!['New York','Montreal'].includes(world26?.city)){
+  const allow=R.f.includes('R');
+  add('onred',left?tx26('Можно ли повернуть налево на красный свет?','האם מותר לפנות שמאלה באדום?','May you turn left on a red light?'):tx26('Можно ли повернуть направо на красный свет?','האם מותר לפנות ימינה באדום?','May you turn right on a red light?'),
+   allow?tx26('Здесь это разрешено после остановки и уступив всем, если нет запрещающего знака.','כאן מותר אחרי עצירה ומתן זכות קדימה לכולם, אם אין תמרור שאוסר.','Allowed here after stopping and giving way, unless a sign forbids it.'):tx26('Без отдельной стрелки или таблички на красный не поворачивают.','בלי חץ או שלט מיוחד לא פונים באדום.','Without a dedicated arrow or plate you do not turn on red.'),
+   allow?yes:no,allow?[no,green,amber]:[yes,green,amber])
+ }
+ if(R.f.includes('L'))add('lights',tx26('Нужно ли включать свет фар днём?','האם חובה להדליק אורות ביום?','Are lights required in daytime?'),
+  tx26('Здесь свет обязателен и днём, круглый год.','כאן חובה להדליק אורות גם ביום, כל השנה.','Lights are required by day all year here.'),tx26('Да, всегда, и днём тоже','כן, תמיד, גם ביום','Yes, always, by day too'),
+  [tx26('Нет, только ночью','לא, רק בלילה','No, only at night'),tx26('Только в дождь','רק בגשם','Only in rain'),tx26('Только в туннеле','רק במנהרה','Only in tunnels')]);
+ if(R.f.includes('C'))add('corridor',tx26('Пробка на автомагистрали. Что нужно сделать заранее?','פקק בכביש מהיר. מה עושים מראש?','A motorway queue forms. What must you do early?'),
+  tx26('Оставляют коридор для спасателей между левой и соседней полосой.','משאירים מסדרון לרכבי חירום בין הנתיב השמאלי לזה שלידו.','Leave a rescue corridor between the left lane and the one beside it.'),
+  tx26('Прижаться к краю своей полосы и освободить проход','להיצמד לצד הנתיב ולפנות מעבר','Move to the side of your lane and leave a passage'),
+  [tx26('Занять обочину','לעלות לשוליים','Use the hard shoulder'),tx26('Стоять ровно по центру полосы','לעמוד במרכז הנתיב','Stay in the middle of your lane'),tx26('Включить дальний свет','להדליק אורות גבוהים','Switch to high beam')]);
+ if(R.f.includes('W'))add('winter',tx26('Что требуется от шин в зимних условиях?','מה נדרש מהצמיגים בתנאי חורף?','What is required of tyres in winter conditions?'),
+  tx26('В этой стране в зимних условиях нужны зимние шины; сроки задаёт закон.','במדינה זו נדרשים צמיגי חורף בתנאי חורף; התקופה קבועה בחוק.','This country requires winter tyres in winter conditions; the law sets the dates.'),
+  tx26('Зимние шины','צמיגי חורף','Winter tyres'),[tx26('Летние со сниженным давлением','צמיגי קיץ בלחץ נמוך','Summer tyres at low pressure'),tx26('Любые, если ехать медленно','כל צמיג, אם נוסעים לאט','Any tyre if you drive slowly'),tx26('Зимние только на задней оси','צמיגי חורף רק מאחור','Winter tyres on the rear only')]);
+ if(cc==='US'||cc==='CA')add('schoolbus',tx26('Школьный автобус стоит с мигающими красными огнями на двусторонней дороге без разделителя.','אוטובוס בית ספר עומד עם אורות אדומים מהבהבים בכביש דו־סטרי ללא הפרדה.','A school bus stops with red lights flashing on an undivided two-way road.'),
+  tx26('Останавливаются обе стороны движения, пока огни не погаснут.','שני כיווני התנועה עוצרים עד שהאורות כבים.','Traffic in both directions stops until the lights go out.'),
+  tx26('Остановиться, в том числе на встречной стороне','לעצור, גם בכיוון הנגדי','Stop, also when coming the other way'),
+  [tx26('Объехать медленно','לעקוף לאט','Pass slowly'),tx26('Посигналить и проехать','לצפור ולעבור','Sound the horn and pass'),tx26('Останавливаются только те, кто сзади','רק מי שמאחור עוצר','Only those behind stop')]);
+ if(cc==='US')add('fourway',tx26('Перекрёсток со знаками «стоп» на всех подъездах. Кто едет первым?','צומת עם תמרור עצור בכל הכניסות. מי עובר ראשון?','An all-way stop. Who goes first?'),
+  tx26('Первым едет тот, кто первым остановился; при одновременной остановке уступают правому.','עובר מי שעצר ראשון; בעצירה בו־זמנית נותנים קדימה לבא מימין.','Whoever stopped first goes first; if together, yield to the right.'),
+  tx26('Тот, кто первым остановился','מי שעצר ראשון','Whoever stopped first'),[tx26('Тот, кто едет прямо','מי שנוסע ישר','Whoever goes straight'),tx26('Самый большой автомобиль','הרכב הגדול ביותר','The largest vehicle'),tx26('Тот, кто посигналил','מי שצפר','Whoever sounds the horn')]);
+ if(cc==='GB'||cc==='IE')add('unmarked',tx26('Перекрёсток без знаков и разметки. У кого приоритет?','צומת ללא תמרורים וסימון. למי זכות הקדימה?','A junction with no signs or markings. Who has priority?'),
+  tx26('Здесь никто не получает приоритет автоматически: снизьте скорость и будьте готовы остановиться.','כאן אין זכות קדימה אוטומטית: מאטים ומוכנים לעצור.','Nobody has automatic priority here: slow down and be ready to stop.'),
+  tx26('Ни у кого: снизить скорость и уступить по обстановке','לאף אחד: להאט ולהיזהר','Nobody: slow down and give way as needed'),[tx26('Всегда у правого','תמיד לבא מימין','Always the vehicle from the right'),tx26('У того, кто быстрее','למהיר יותר','The faster vehicle'),tx26('Всегда у левого','תמיד לבא משמאל','Always the vehicle from the left')]);
+ if(cc==='ES')add('v16',tx26('Машина сломалась на дороге. Чем с 2026 года обозначают остановку?','הרכב התקלקל בדרך. איך מסמנים אותו משנת 2026?','Your car breaks down. How is it marked from 2026?'),
+  tx26('С 2026 года в Испании нужен подключённый проблесковый маяк V-16 на крыше.','משנת 2026 בספרד נדרש פנס מהבהב מחובר מסוג V-16 על הגג.','Since 2026 Spain requires the connected V-16 beacon on the roof.'),
+  tx26('Маяком V-16 на крыше','בפנס V-16 על הגג','With a V-16 beacon on the roof'),[tx26('Только аварийной сигнализацией','רק באורות חירום','Hazard lights only'),tx26('Веткой позади машины','בענף מאחורי הרכב','A branch behind the car'),tx26('Открытым багажником','בתא מטען פתוח','An open boot')]);
+ if(AMBULANCE26[cc]){const n=AMBULANCE26[cc];add('ambulance',tx26('По какому номеру вызвать скорую помощь?','לאיזה מספר מתקשרים להזמין אמבולנס?','Which number calls an ambulance?'),
+  tx26('Номер экстренной помощи здесь — '+n+'.','מספר החירום כאן הוא '+n+'.','The emergency number here is '+n+'.'),same26(n),['112','911','999','119','103','000','111'].filter(x=>x!==n).slice(cc.charCodeAt(0)%3,cc.charCodeAt(0)%3+3).map(same26))}
+ cityQuestions26(cc,add,v);
+ return out
+}
+function cityQuestions26(cc,add,v){
+ const city=world26?.city||'',is=list=>list.split(' ').includes(city.replace(/ /g,'_'));
+ const limit30=(why,q=tx26('Обычный лимит на улицах этого города без других знаков?','מהי המגבלה הרגילה ברחובות העיר בלי תמרור אחר?','What is the usual limit on this city’s streets without other signs?'))=>add('city-limit',q,why,v(30),[v(50),v(40),v(60)]);
+ const zone=(k,q,why,right,a,b,c)=>add(k,q,why,right,[a,b,c]);
+ if(is('London'))add('city-limit',tx26('Какой лимит на большинстве улиц центра Лондона?','מה המגבלה ברוב רחובות מרכז לונדון?','What is the limit on most central London streets?'),
+  tx26('Большинство центральных районов перешли на 20 миль/ч.','רוב הרבעים המרכזיים עברו ל־20 מייל לשעה.','Most inner boroughs have moved to 20 mph.'),v(20),[v(30),v(40),v(25)]);
+ if(is('Cardiff'))add('city-limit',tx26('Обычный лимит на освещённых жилых улицах в Уэльсе?','מהי המגבלה הרגילה ברחובות מגורים בוויילס?','What is the default on restricted residential roads in Wales?'),
+  tx26('В Уэльсе с 2023 года по умолчанию 20 миль/ч.','בוויילס ברירת המחדל משנת 2023 היא 20 מייל לשעה.','Wales has had a 20 mph default since 2023.'),v(20),[v(30),v(40),v(25)]);
+ if(is('Paris')){limit30(tx26('В Париже с 2021 года по умолчанию 30 км/ч.','בפריז ברירת המחדל משנת 2021 היא 30 קמ״ש.','Paris has had a 30 km/h default since 2021.'));
+  add('ring',tx26('Какой лимит на кольцевой Périphérique?','מה המגבלה בכביש הטבעת Périphérique?','What is the limit on the Périphérique ring road?'),tx26('С октября 2024 года 50 км/ч.','מאוקטובר 2024 המגבלה 50 קמ״ש.','It has been 50 km/h since October 2024.'),v(50),[v(70),v(90),v(30)])}
+ if(is('Brussels'))limit30(tx26('В Брюсселе с 2021 года по умолчанию 30 км/ч.','בבריסל ברירת המחדל משנת 2021 היא 30 קמ״ש.','Brussels has had a 30 km/h default since 2021.'));
+ if(is('Amsterdam'))limit30(tx26('В Амстердаме с конца 2023 года на большинстве улиц 30 км/ч.','באמסטרדם מסוף 2023 ברוב הרחובות 30 קמ״ש.','Most Amsterdam streets have been 30 km/h since late 2023.'));
+ if(is('Bologna'))limit30(tx26('Болонья — «город 30»: на большинстве улиц 30 км/ч.','בולוניה היא «עיר 30»: ברוב הרחובות 30 קמ״ש.','Bologna is a “City 30”: most streets are 30 km/h.'));
+ if(is('Rome'))limit30(tx26('В историческом центре Рима с января 2026 года 30 км/ч.','במרכז ההיסטורי של רומא מינואר 2026 המגבלה 30 קמ״ש.','Rome’s historic centre has been 30 km/h since January 2026.'),tx26('Какой лимит в историческом центре Рима?','מה המגבלה במרכז ההיסטורי של רומא?','What is the limit in Rome’s historic centre?'));
+ if(is('Rome Florence Bologna Milan Naples Turin Venice'))zone('ztl',tx26('Знак ZTL у въезда в центр. Что он значит?','שלט ZTL בכניסה למרכז. מה משמעותו?','A ZTL sign at the entrance to the centre. What does it mean?'),
+  tx26('Зона ограниченного движения: без разрешения въезд штрафуется камерой.','אזור תנועה מוגבלת: כניסה ללא היתר נקנסת במצלמה.','A limited traffic zone: cameras fine entry without a permit.'),
+  tx26('Въезд только с разрешением','כניסה רק עם היתר','Entry only with a permit'),tx26('Бесплатная парковка','חניה חינם','Free parking'),tx26('Только для грузовиков','למשאיות בלבד','Trucks only'),tx26('Одностороннее движение','כביש חד־סטרי','One-way street'));
+ if(is('London Stockholm Singapore Milan'))zone('charge',tx26('Въезд в центр этого города в рабочее время на машине:','כניסה ברכב למרכז העיר בשעות העבודה:','Driving into the centre of this city at working hours:'),
+  tx26('Здесь действует плата за въезд или проезд по центру; камеры читают номера.','כאן נגבה תשלום על כניסה או נסיעה במרכז; מצלמות קוראות לוחיות.','A road or entry charge applies; cameras read number plates.'),
+  tx26('Может стоить отдельной платы','עשויה לעלות תשלום מיוחד','May cost a separate charge'),tx26('Всегда бесплатен','תמיד חינם','Is always free'),tx26('Запрещён всем','אסורה לכולם','Is banned for everyone'),tx26('Разрешён только по воскресеньям','מותרת רק בימי ראשון','Is allowed only on Sundays'));
+ if(is('Paris Madrid Barcelona Berlin Munich Cologne Stuttgart Brussels London'))zone('emissions',tx26('Зона низких выбросов. От чего зависит, можно ли въехать?','אזור פליטות נמוכות. במה תלויה הכניסה?','A low emission zone. What decides whether you may enter?'),
+  tx26('Въезд зависит от экологического класса машины (наклейка или регистрация номера).','הכניסה תלויה בדרגת הזיהום של הרכב (מדבקה או רישום הלוחית).','Entry depends on the vehicle’s emission class, by sticker or plate registration.'),
+  tx26('От экологического класса машины','בדרגת הזיהום של הרכב','The vehicle’s emission class'),tx26('От цвета машины','בצבע הרכב','The colour of the car'),tx26('От числа пассажиров','במספר הנוסעים','The number of passengers'),tx26('От стажа водителя','בוותק הנהג','The driver’s experience'));
+ if(is('New_York')){add('city-limit',tx26('Лимит на улицах Нью-Йорка, если нет знака?','מה המגבלה ברחובות ניו יורק ללא תמרור?','New York City’s limit where nothing is posted?'),
+  tx26('По умолчанию 25 миль/ч; в отдельных зонах 20.','ברירת המחדל 25 מייל לשעה; באזורים מסוימים 20.','The default is 25 mph, 20 in some zones.'),v(25),[v(30),v(35),v(40)]);
+  zone('city-red',tx26('Поворот направо на красный в Нью-Йорке:','פנייה ימינה באדום בניו יורק:','Turning right on red in New York City:'),
+  tx26('В отличие от большей части США, здесь нельзя без разрешающего знака.','בשונה מרוב ארה״ב, כאן אסור בלי שלט מתיר.','Unlike most of the US, it is banned unless a sign allows it.'),
+  tx26('Запрещён, если знак не разрешает','אסור, אלא אם שלט מתיר','Banned unless a sign allows it'),tx26('Всегда разрешён после остановки','תמיד מותר אחרי עצירה','Always allowed after stopping'),tx26('Разрешён без остановки','מותר בלי עצירה','Allowed without stopping'),tx26('Разрешён только ночью','מותר רק בלילה','Allowed only at night'))}
+ if(is('Montreal'))zone('city-red',tx26('Поворот направо на красный на острове Монреаль:','פנייה ימינה באדום באי מונטריאול:','Turning right on red on the Island of Montreal:'),
+  tx26('На острове Монреаль он запрещён, хотя в остальном Квебеке в основном разрешён.','באי מונטריאול הדבר אסור, אף שברוב קוויבק מותר.','It is banned on the island, though mostly allowed elsewhere in Quebec.'),
+  tx26('Запрещён','אסור','Banned'),tx26('Разрешён после остановки','מותר אחרי עצירה','Allowed after stopping'),tx26('Разрешён без остановки','מותר בלי עצירה','Allowed without stopping'),tx26('Разрешён только такси','מותר רק למוניות','Allowed for taxis only'))
+}
+// ----- Road signs as they look in this country -----
+const SIGNS26={stop:['Остановиться и уступить','לעצור ולתת זכות קדימה','Stop and give way'],yield:['Уступить дорогу','לתת זכות קדימה','Give way'],noentry:['Въезд запрещён','אין כניסה','No entry'],
+ speed:['Ограничение максимальной скорости','הגבלת מהירות מרבית','Maximum speed limit'],round:['Круговое движение','מעגל תנועה','Roundabout'],cross:['Пешеходный переход','מעבר חציה','Pedestrian crossing'],
+ oneway:['Одностороннее движение','כביש חד־סטרי','One-way road'],priority:['Главная дорога','דרך עם זכות קדימה','Priority road'],nopark:['Стоянка запрещена','אסור לחנות','No parking'],
+ overtake:['Обгон запрещён','אסור לעקוף','No overtaking'],children:['Осторожно, дети','זהירות ילדים','Children ahead'],works:['Дорожные работы','עבודות בדרך','Road works'],
+ slippery:['Скользкая дорога','כביש חלקלק','Slippery road'],rail:['Железнодорожный переезд','מפגש מסילת ברזל','Level crossing']};
+const signFamily26=cc=>['US','CA','MX'].includes(cc)?'US':['JP','AU','NZ'].includes(cc)?cc:'EU';
+let signPics26=new Map();
+function roadSign26(kind,cc){
+ let key=kind+'|'+cc;if(signPics26.has(key))return signPics26.get(key);
+ let fam=signFamily26(cc),limit=RULES26[cc]?.u,num=+limit>0?+limit:miles()?30:50,
+  code={stop:302,yield:301,noentry:402,speed:426,round:303,cross:306,oneway:618}[kind];
+ let can=document.createElement('canvas');can.width=can.height=256;let c=can.getContext('2d');c.translate(128,128);
+ const poly=(pts,col)=>{c.beginPath();for(let [x,y] of pts)c.lineTo(x,y);c.closePath();c.fillStyle=col;c.fill()},disk=(r,col)=>{c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle=col;c.fill()},
+  line=(pts,w=13,col='#14202c')=>{c.beginPath();for(let [x,y] of pts)c.lineTo(x,y);c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.lineJoin='round';c.stroke()},
+  dot=(x,y,r,col='#14202c')=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill()};
+ if(code)signalArt(c,code,cc,num);
+ else if(kind==='priority'){poly([[0,-122],[122,0],[0,122],[-122,0]],'#14202c');poly([[0,-116],[116,0],[0,116],[-116,0]],'#fff');poly([[0,-78],[78,0],[0,78],[-78,0]],'#f5c400')}
+ else if(kind==='nopark'){
+  if(fam==='US'){c.fillStyle='#fff';c.fillRect(-100,-118,200,236);c.strokeStyle='#14202c';c.lineWidth=5;c.strokeRect(-94,-112,188,224);c.fillStyle='#14202c';c.font='900 120px Arial';c.textAlign='center';c.fillText('P',0,42);
+   c.strokeStyle='#c8102e';c.lineWidth=14;c.beginPath();c.arc(0,0,78,0,TAU);c.stroke();line([[-55,-55],[55,55]],14,'#c8102e')}
+  else{disk(122,'#c8102e');disk(96,'#11559d');line([[-70,-70],[70,70]],26,'#c8102e')}
+ }else if(kind==='overtake'){
+  if(fam==='US'){c.fillStyle='#fff';c.fillRect(-100,-118,200,236);c.strokeStyle='#14202c';c.lineWidth=5;c.strokeRect(-94,-112,188,224);c.fillStyle='#14202c';c.textAlign='center';c.font='900 52px Arial';c.fillText('DO',0,-35);c.fillText('NOT',0,20);c.fillText('PASS',0,75)}
+  else{disk(122,'#c8102e');disk(98,'#fff');for(let [x,col] of [[-40,'#c8102e'],[40,'#14202c']]){poly([[x-28,28],[x-28,0],[x-18,-24],[x+18,-24],[x+28,0],[x+28,28]],col);dot(x-17,30,9,col);dot(x+17,30,9,col)}}
+ }else{
+  // warning signs: red triangle in most of the world, yellow diamond in America, Japan and Oceania
+  if(fam!=='EU'){poly([[0,-124],[124,0],[0,124],[-124,0]],'#14202c');poly([[0,-116],[116,0],[0,116],[-116,0]],'#f5c400');c.scale(.82,.82)}
+  else if(cc==='CN'){poly([[0,-118],[126,100],[-126,100]],'#14202c');poly([[0,-86],[99,86],[-99,86]],'#f5c400');c.translate(0,22);c.scale(.62,.62)}
+  else{poly([[0,-118],[126,100],[-126,100]],'#c8102e');poly([[0,-80],[94,82],[-94,82]],['SE','FI','PL','IS','GR'].includes(cc)?'#f5c400':'#fff');c.translate(0,22);c.scale(.62,.62)}
+  if(kind==='children'){dot(-24,-52,17);line([[-28,-28],[-18,14],[-40,52]]);line([[-18,14],[6,50]]);line([[-52,-8],[-27,-22],[2,-2]]);dot(38,-24,13);line([[36,-6],[40,22],[24,52]]);line([[40,22],[56,52]]);line([[14,0],[36,-2],[58,14]])}
+  else if(kind==='works'){dot(-4,-50,17);line([[-8,-28],[-30,8],[-52,52]],17);line([[-30,8],[-8,26],[-4,54]],15);line([[-6,-24],[22,-4],[48,30]]);line([[20,-22],[58,38]],9);poly([[24,56],[56,28],[96,56]],'#14202c')}
+  else if(kind==='slippery'){poly([[-44,-26],[-30,-58],[30,-58],[44,-26],[50,-6],[-50,-6]],'#14202c');dot(-30,0,13);dot(30,0,13);line([[-30,20],[-58,42],[-24,66],[-48,88]],10);line([[30,20],[2,42],[36,66],[12,88]],10)}
+  else{c.fillStyle='#14202c';c.fillRect(-58,-24,104,54);c.fillRect(8,-58,40,40);c.fillRect(-48,-52,18,30);poly([[46,-6],[72,30],[46,30]],'#14202c');for(let [x,r] of [[-34,16],[4,16],[38,13]])dot(x,44,r);line([[-64,66],[74,66]],9)}
+ }
+ let url=can.toDataURL();signPics26.set(key,url);return url
+}
+let signCache26=null,signKey26='';
+function countrySigns26(){
+ let cc=activeCountry(),key=cc+'|'+miles();if(key===signKey26)return signCache26;
+ let kinds=Object.keys(SIGNS26).filter(k=>k!=='priority'||signFamily26(cc)==='EU'&&cc!=='GB'&&cc!=='IE');
+ signKey26=key;
+ return signCache26=kinds.map((k,i)=>{
+  let name=SIGNS26[k],wrong=[3,5,7].map(j=>SIGNS26[kinds[(i+j)%kinds.length]]);
+  return {...ask26('s-'+cc+'-'+k,tx26('Что означает этот знак?','מה משמעות התמרור?','What does this sign mean?'),name,name,wrong,'sign-local'),pic:roadSign26(k,cc),code:'',name}
+ })
+}
+// The questions of the place being driven in.
+let courseCache26=null,courseKey26='';
+function course26(){
+ let cc=activeCountry();if(cc==='IL')return bank;
+ let key=cc+'|'+(world26?.city||'')+'|'+miles()+'|'+leftCountries.has(cc);
+ if(key===courseKey26)return courseCache26;
+ let lht=leftCountries.has(cc),mph=miles(),common=bank.filter(q=>{
+  if(q.section||q.topic==='sign')return false;
+  let text=q.q[2]+' '+q.choices.map(c=>c[0][2]+' '+c[1][2]).join(' ');
+  return !/Israel|blue and white|sign \d{3}/i.test(text)&&!(lht&&/\b(left|right)\b/i.test(text))&&!(mph&&/km\/h|\b\d\d\b/.test(text))
+ });
+ courseKey26=key;
+ return courseCache26=[...localQuestions26(cc),...countrySigns26(),...common]
+}
+function catalogHits(){let term=signQuery.trim().toLowerCase(),il=activeCountry()==='IL';return signSet26().filter(q=>(!il||!signGroup||q.section===signGroup)&&(!term||[q.code,...q.name].join(' ').toLowerCase().includes(term)))}
 function signRows(){
  let hits=catalogHits(),pages=max(1,ceil(hits.length/8));signPage=clamp(signPage,0,pages-1);
  return '<div class="wide pageHead">'+btn('sgPrev',icon('back'))+'<bdi>'+(signPage+1)+' / '+pages+' · '+hits.length+'</bdi>'+btn('sgNext',icon('arrow'))+'</div>'+hits.slice(signPage*8,signPage*8+8).map(q=>btn('sgQ'+q.id,'<img class="realSign" src="'+q.pic+'" alt=""><span><bdi>'+esc(q.code)+'</bdi> '+(book[q.id]===1?'✓':book[q.id]===-1?'↺':'')+'<small>'+esc(LT(q.name))+'</small></span>','signTile')).join('')
 }
 function signList(){
- return panelUI(signTitle()+' · '+visualBank.length,
+ let il=activeCountry()==='IL';
+ return panelUI(signTitle()+' · '+signSet26().length,
  '<input class="wide" id="sgSearch" data-action="sgInput" autocomplete="off" placeholder="'+L('Номер или название','מספר או שם','Number or name')+'" value="'+esc(signQuery)+'">'+
- btn('signTrain',L('Тренировка','תרגול','Practice')+' · 10','primary')+btn('sgGroup',LT(signSections[signGroup])+icon('switch'))+
- '<div id="sgRows">'+signRows()+'</div><p class="wide">IL · 2024 · משרד התחבורה · '+L('Выберите карточку для вопроса','בחרו כרטיס לשאלה','Select a card to practise it')+'</p>')
+ btn('signTrain',L('Тренировка','תרגול','Practice')+' · 10','primary')+(il?btn('sgGroup',LT(signSections[signGroup])+icon('switch')):'')+
+ '<div id="sgRows">'+signRows()+'</div><p class="wide">'+(il?'IL · 2024 · משרד התחבורה':esc(countryLabel())+' · '+L('схематичные рисунки','איורים סכמטיים','schematic drawings'))+' · '+L('Выберите карточку для вопроса','בחרו כרטיס לשאלה','Select a card to practise it')+'</p>')
 }
 function filterSigns(){signQuery=$('#sgSearch').value;signPage=0;$('#sgRows').innerHTML=signRows()}
 document.addEventListener('input',e=>{if(e.target.id==='sgSearch')filterSigns()});
@@ -8905,14 +9610,14 @@ function newAction(a){
  if(a==='clearKeys18'){opts.remap={};learnKey=null;save()}
  renderUI(a);return true
  }
- if(a==='signBook'&&theoryOK()){state=a;renderUI();return true}
+ if(a==='signBook'){state=a;renderUI();return true}
  if(state==='signBook'){
  if(back){state='study';renderUI('signBook');return true}
  if(a==='sgInput'){$('#sgSearch').focus();return true}
  if(a==='sgGroup'){signGroup=(signGroup+1)%signSections.length;signPage=0;signQuery=''}
  if(a==='sgPrev'||a==='sgNext'){let n=max(1,ceil(catalogHits().length/8));signPage=(signPage+n+(a==='sgNext'?1:-1))%n}
  if(a==='signTrain'||a.startsWith('sgQ')){
- let single=a!=='signTrain',list=single?[bank[+a.slice(3)]]:candidates(catalogHits()).slice(0,10);if(!list.length)return true;
+ let single=a!=='signTrain',list=single?[signSet26().find(q=>String(q.id)===a.slice(3))]:candidates(catalogHits()).slice(0,10);if(!list.length)return true;
  batch={a:list,i:0,right:0,key:a,origin:state,focus:a,single,missed:[],practical:false};askNext();return true
  }
  renderUI(a);return true
@@ -9851,11 +10556,22 @@ function moveDog19(o,time,power){
  if(!o.pet19&&o.leash19){o.pet19=pet19(false);o.pet19.position.set(.64,-.05,-.65);o.walker.add(o.pet19)}
  if(o.pet19?.tail)o.pet19.tail.rotation.y=.44*sin(time*8.6);if(o.pet19)for(let [i,m] of o.pet19.legs.entries())m.rotation.x=sin(time*13+i%2*pi+floor(i/2)*pi)*.59*power
 }
+// A planted strip by the kerb along part of a street: hedge, clipped balls or what flowers locally.
+function kerbShrubs26(data,g){
+ let {shrubs}=flora26();if(!shrubs.length)return;
+ let side=g.id%2?1:-1,key=shrubs[floor(g.id/3)%shrubs.length];
+ for(let t=13;t<g.l-13;t+=7.4){
+  let q=((map===BAT?bayWidth(g,t,side):edgeWidth(g,t,side))+.62)*side,[x,z]=pos(g,t,q);
+  if(!clearFromRoad(x,z,.3)||!trackClear19(x,z,1.6)||junctionBusy(g,x,z,3.4)||around(stopGrid,x,z,8).some(o=>hypot(o.x-x,o.z-z)<7))continue;
+  box(data.b,0x6b5440,x,-.07,z,.66,.08,3.5,g.a);shrub26(data,x,z,g.a,key,3.2)
+ }
+}
 function sidewalk19(ch,data){
  if(park19)return;let b=data.b;
  for(let g of ch.roads){
  if(g.l<19||g.rd.fast||g.rd.ramp||g.circle)continue;
  let a=g.a;
+ if(g.id%3===0&&g.l>30&&abs(g.h0)<.05&&abs(g.h1)<.05)kerbShrubs26(data,g);
  if(map!==BAT)for(let t=10;t<g.l-6;t+=26){
  let s=(floor(t/6)+g.id)%2?1:-1,[x,z]=pos(g,t,(g.rd.width+1.52)*s);
  if(trackClear19(x,z)&&clearFromRoad(x,z,1.2))avenueTree(data,x,z,4.6+g.id%4)
@@ -9886,6 +10602,82 @@ function sidewalk19(ch,data){
  rod(b,0x152839,pt(0,.19,0),pt(.22,.02,0),.017)
  }}
 }
+// Cats and dogs without owners live in some countries and not in others, and more in some kinds of
+// neighbourhood than in others. Share of streets where one is met: cats, then dogs. Unlisted rich countries: almost none.
+const STRAYS26=Object.fromEntries(('IL:9:0 TR:10:5 GR:9:3 CY:9:1 EG:9:6 MA:9:6 TN:7:4 DZ:6:3 LY:5:3 JO:7:3 LB:8:3 SY:5:4 IQ:4:5 IR:5:3 YE:5:6 AF:3:8 SD:4:5 SA:4:2 AE:3:0 QA:3:0 KW:4:1 BH:4:1 OM:4:2 MT:8:0 '
++'IT:4:1 ES:3:0 PT:3:1 HR:4:0 ME:5:3 AL:5:6 RS:4:4 BG:5:4 RO:4:4 MK:4:5 BA:4:5 XK:4:6 MD:3:5 GE:5:7 AM:4:5 AZ:4:3 RU:3:2 UA:3:3 BY:2:1 KZ:2:3 KG:2:4 UZ:3:3 TJ:2:3 TM:2:2 MN:1:5 '
++'IN:4:10 PK:4:8 BD:4:8 LK:4:8 NP:3:9 MM:4:8 TH:6:8 KH:4:6 LA:4:6 VN:3:2 ID:8:2 MY:7:2 PH:5:5 TW:3:2 CN:2:1 HK:2:0 JP:2:0 KR:2:0 SG:2:0 KP:0:0 '
++'MX:3:6 GT:3:7 HN:3:7 SV:3:6 NI:3:7 CR:2:1 PA:2:2 CU:4:4 DO:3:4 PR:3:4 CO:2:4 VE:3:5 EC:3:6 PE:3:7 BO:3:8 PY:3:5 BR:3:4 AR:3:4 CL:3:7 UY:3:3 '
++'NG:2:3 GH:2:3 KE:2:4 TZ:2:4 UG:2:3 ET:2:6 SN:3:3 ML:2:3 CI:2:2 CM:2:3 CD:2:3 AO:2:4 MZ:2:4 RW:1:1 ZA:2:2 BW:2:3 NA:1:2 ZW:2:3 ZM:2:3 '
++'PL:1:0 CZ:1:0 SK:1:0 HU:2:0 SI:1:0 EE:1:0 LV:1:0 LT:1:0 IS:3:0 US:1:0 CA:0:0 GB:1:0 IE:1:0 FR:1:0 BE:1:0 NL:0:0 DE:0:0 AT:0:0 CH:0:0 LU:0:0 DK:0:0 NO:0:0 SE:0:0 FI:0:0 AU:0:0 NZ:0:0').split(' ').map(s=>{let [c,a,b]=s.split(':');return [c,[a/10,b/10]]}));
+// Modern and suburban quarters have few strays, old crowded ones more.
+const STRAYSTYLE26={glass_cbd:.2,hongkong:.3,asia_towers:.4,us_suburb:.2,australian_villa:.2,gulf_villa:.6,euro_modern:.7,medina:1.4,cairo_brick:1.4,athens:1.2,ottoman:1.3,india_dense:1.3,favela:1.4,hutong:1.2};
+function strays26(){
+ let [cat,dog]=STRAYS26[activeCountry()]||[.05,0],k=STRAYSTYLE26[world26?.style.key]??1;
+ return {cat:min(1,cat*k),dog:min(1,dog*k)}
+}
+// Coat, muzzle, stripes, patches.
+const CATS26=[[0xca7032,0xf4d0a3,0x9e4f1e],[0x8a8580,0xd9d4cc,0x55504b],[0x232125,0x3a373c],[0xeeeae2,0xffffff],[0x232125,0xf5f3ee,null,[0xf5f3ee]],[0xf0ece4,0xffffff,null,[0xd6802f,0x2b2726]],[0x7a5a3a,0xcbb08c,0x3f2c1b],[0xd9a05c,0xfbe9cc,null,[0xf7efe2]]];
+function cat26(n,kitten=false){
+ let [fur,chest,stripe,patch]=CATS26[n%CATS26.length],o=new T.Group(),b=buf();
+ globe(b,fur,0,.395,0,.159,.17,.334);globe(b,fur,0,.58,-.308,.158,.156,.179);globe(b,chest,0,.53,-.465,.091,.082,.085);globe(b,0xc4737a,0,.556,-.548,.026,.02,.02);
+ for(let d of [-1,1]){
+  globe(b,n%8===2?0xd9c23a:0x2f5d2c,d*.082,.613,-.452,.026,.026,.022);globe(b,0x0d0d0f,d*.082,.613,-.474,.009,.022,.006);
+  rod(b,fur,[d*.09,.68,-.32],[d*.108,.82,-.32],.064,.002)
+ }
+ if(stripe!=null)for(let z of [-.17,-.02,.13,.25])box(b,stripe,0,.545-abs(z)*.18,z,.19,.022,.045);
+ if(patch)patch.forEach((c,i)=>{globe(b,c,(i?-1:1)*.075,.47,i?.13:-.08,.11,.11,.16);if(i)globe(b,c,.06,.64,-.29,.1,.08,.1);else globe(b,c,0,.34,-.2,.12,.12,.13)});
+ o.add(mesh(b));o.legs=[];
+ for(let i=0;i<4;i++){let e=buf();rod(e,fur,[0,0,0],[0,-.306,0],.06,.039);globe(e,patch?chest:fur,0,-.306,-.024,.053,.05,.077);
+  let leg=mesh(e);leg.position.set((i%2?1:-1)*.096,.361,i<2?-.184:.193);o.add(leg);o.legs.push(leg)}
+ let t=buf();rod(t,fur,[0,0,0],[0,.19,.27],.06,.037);rod(t,stripe??patch?.[0]??fur,[0,.19,.27],[.08,.34,.22],.037,.018);
+ o.tail=mesh(t);o.tail.position.set(0,.43,.22);o.add(o.tail);
+ o.scale.setScalar(kitten?.34:.6+.02*(n%4));return o
+}
+// Put the strays of this place on the pavements, and let one of each kind wait to run over the road.
+function spawnStrays26(add,gs,p){
+ const s=strays26(),r=Math.random;
+ const perch=(g,t,side,extra)=>{let q=(edgeWidth(g,t,side)+.62+r()*.9)*side,[x,z]=pos(g,t,q);return clearFromRoad(x,z,.4)&&trackClear19(x,z)?{x,z,a:r()*TAU,...extra}:null};
+ const rest=(obj,g,lie)=>{
+  let at=perch(g,g.l*(.15+r()*.7),r()<.5?-1:1,{lie});
+  if(!at)return;
+  obj.position.set(at.x,pitchAt(g,g.l*.5),at.z);obj.rotation.y=at.a;
+  if(lie){for(let m of obj.legs)m.visible=false;obj.position.y-=(obj.kind26==='dog'?.3:.21)*obj.scale.y}
+  add(obj,4,g,at)
+ };
+ for(let i=0;i<3;i++)if(r()<s.cat*.7){let g=gs[floor(r()*min(gs.length,9))];rest(cat26(floor(r()*8)),g,r()<.35)}
+ for(let i=0;i<2;i++)if(r()<s.dog*.7){let g=gs[floor(r()*min(gs.length,9))],o=dog20(null,true);o.kind26='dog';rest(o,g,r()<.4)}
+ const narrow=gs.filter(h=>h.rd.width<=5.4&&h.l>27);
+ if(narrow.length&&r()<s.cat){
+  let h=narrow[0],n=floor(r()*8),t=h.l*(.45+r()*.25),next=clock+2+r()*7;
+  add(cat26(n),3,h,{t,next,speed:4.4,key:'cat'});
+  // Sometimes the mother has kittens behind her.
+  if(r()<.25)for(let i=1,k=1+floor(r()*3);i<=k;i++)add(cat26(r()<.6?n:floor(r()*8),true),3,h,{t:t+(i%2?.25:-.2)*i,next,speed:4.4,lag:.33*i,key:'kit'})
+ }
+ if(narrow.length&&r()<s.dog*.6){
+  let h=narrow[min(1,narrow.length-1)],o=dog20(null,true);
+  add(o,3,h,{t:h.l*(.3+r()*.2),next:clock+5+r()*9,speed:3.1,key:'dog'})
+ }
+}
+// A crossing animal waits for a gap, sometimes a short one, and hurries when a car bears down on it.
+function crossStray26(u,p){
+ let {g,t,obj}=u,radius=g.rd.width+.67,[X,Z]=pos(g,t);
+ if(u.start==null&&clock>u.next){
+  let daring=u.daring??=Math.random()<.35;
+  let clear=[p,...traffic.filter(v=>v.on)].every(v=>hypot(v.x-X,v.z-Z)>(daring?max(11,abs(v.v)*1.35+4):max(14,abs(v.v)*(radius*2/u.speed+.92)+6)));
+  if(clear&&trackClear19(X,Z,2)){u.start=clock+(u.lag||0);u.run=0;u.last=u.start}else u.next=clock+(daring?.4:1.9)
+ }
+ let f=0;
+ if(u.start!=null&&clock>u.start){
+  let [x,z]=pos(g,t,(u.reverse?-1:1)*(radius-u.run)),near=[p,...traffic.filter(v=>v.on)].some(v=>abs(v.v)>1.5&&hypot(v.x-x,v.z-z)<9);
+  u.run+=(clock-u.last)*u.speed*(near?2.1:1);f=u.run
+ }
+ if(u.start!=null)u.last=max(clock,u.start);
+ if(f>radius*2){u.start=null;u.daring=null;u.next=clock+(opts.skill>3?14:30)+Math.random()*16;u.reverse=!u.reverse;u.run=f=0}
+ let [x,z]=pos(g,t,(u.reverse?-1:1)*(radius-f));obj.position.set(x,.053+pitchAt(g,t),z);obj.rotation.y=-g.a+(u.reverse?-1:1)*pi/2;
+ for(let [i,m] of obj.legs.entries())m.rotation.x=f?sin(clock*26+i%2*pi+floor(i/2)*pi)*.86:0;
+ if(obj.tail)obj.tail.rotation.y=.3*sin(clock*(f?14:2.2)+t)
+}
 function streetLife19(){
  if(!renderer||trial||park19||state!=='play')return;
  let p=player;
@@ -9909,11 +10701,11 @@ function streetLife19(){
  let g=gs[0],quiet=traffic.filter(v=>v.on&&hypot(v.x-p.x,v.z-p.z)<42).length<3;
  let t=g.l*.57,point=pos(g,t);
  if(hypot(p.x-point[0],p.z-point[1])<12)t=clamp(t+19,7,g.l-6);
- if((quiet||Math.random()<.19)&&trackClear19(...pos(g,t),2.9)&&!junctionBusy(g,...pos(g,t),3.4)){
+ if(Math.random()<(quiet?.3:.05)&&trackClear19(...pos(g,t),2.9)&&!junctionBusy(g,...pos(g,t),3.4)){
  let value=Math.random(),dir=Math.random()<.5?-1:1;
  add(bird20(Math.random()<.36),2,g,{index:0,t,dir,q:lane(g,cos(g.a-p.a)>0?1:-1)+(Math.random()-.5)*1.08,margin:.38+value*3.8,react:.14+1.77*value*value})
  }
- let h=gs.find(h=>h.rd.width<=5&&h.l>31);if(h)add(pet19(true),3,h,{t:h.l*.58,next:clock+(opts.skill>3?3:8)})
+ spawnStrays26(add,gs,p)
  }
  for(let u of ambience19){
  let {kind,obj,g,index,t}=u,age=clock-u.at;
@@ -9922,19 +10714,9 @@ function streetLife19(){
  poseWalker(u.o,(phase>D+1?-1:1)*(1+phase%(D+1)),clock,true);
  if(!clearWalk21(u.o.walkX,u.o.walkZ,0,u.o.leash19))obj.visible=false;continue
  }
- if(kind===2){
- flight20(u,age);
- }else{
- let radius=g.rd.width+.67,[X,Z]=pos(g,t);
- if(u.start==null&&clock>u.next){
- let clear=[p,...traffic.filter(v=>v.on)].every(v=>hypot(v.x-X,v.z-Z)>max(14,abs(v.v)*(radius*2/4.4+.92)+6));
- if(clear&&trackClear19(X,Z,2))u.start=clock;else u.next=clock+1.9
- }
- let f=u.start==null?0:(clock-u.start)*4.4;
- if(f>radius*2){u.start=null;u.next=clock+(opts.skill>3?17:44);u.reverse=!u.reverse;f=0}
- let [x,z]=pos(g,t,(u.reverse?-1:1)*(radius-f));obj.position.set(x,.053,z);obj.rotation.y=-g.a+(u.reverse?-1:1)*pi/2;
- for(let [i,m] of obj.legs.entries())m.rotation.x=f?sin(clock*26+i%2*pi+floor(i/2)*pi)*.86:0
- }
+ if(kind===2)flight20(u,age);
+ else if(kind===3)crossStray26(u,p);
+ else if(obj.tail)obj.tail.rotation.y=.35*sin(clock*1.7+u.x)
  }
 }
 
@@ -10019,7 +10801,7 @@ function planEdges20(){
    let q=edge21(g,(u+v)/2,d)+d*.34;
    // A wall is only raised outside the urban cut. Keep the tapered separation between two branches low.
    let outer=d===(opts.left?-1:1);
-   let wall=(g.rd.route20||map===BAT&&g.rd.ramp&&g.A.x>1800&&g.A.x<2360&&g.A.z<1200&&g.A.z> -2530)&&
+   let wall=(g.rd.route20||map===BAT&&g.rd.ramp&&g.A.x>1800&&g.A.x<2360&&g.A.z<1340&&g.A.z> -2530)&&
     max(g.h0||0,g.h1||0)<1.88&&v-u>3.2;
    if(wall)for(let t=u+.18;t<v;t+=2){
     let [x,z]=pos(g,t,q+2.1*d);
@@ -10065,32 +10847,44 @@ function drawSide20(b,g,d,lo,hi){
   }
   slab(0xd1cfc8,m,-.17,q,.43,.45,L+.055);
   if(wall){
-   let H=outer?3.23:1.06,Q=q+d*.21;
-   slab(outer?0xe9e7e0:0xe0d6bc,m,.18,Q,.4,H,L+.045);
-   // Ayalon walls: white corrugated concrete under the glass outside, open lattice and white panels on the other side.
-   if(outer)for(let t=u+.31,S=opts.light?1.24:.62;t<v-.1;t+=S)slab(0xd2d0c8,t,.3,Q-d*.21,.05,H-.14,.2);
+   let H=outer?4.2:1.06,Q=q+d*.21;
+   slab(outer?0xd9d5ca:0xe0d6bc,m,.18,Q,.4,H,L+.045);
    slab(0xb2aa98,m,.29,Q-d*.201,.05,.11,L);
-   slab(0xe0dac9,m,H+.12,Q,.47,.15,L+.03);
-   let N=ceil(L/(outer?3.5:3.1)),S=L/N;
-   for(let j=0;j<N;j++){
-    let t=u+(j+.5)*S,h=outer?1.73:1.22;
-    slab(outer?(j%3?0xb9d3d4:0xaecacd):j%3?0x8d8168:0xeceae3,t,H+.26,Q,.14,h,S);
-    slab(outer?0x737f7f:0xe1d5b6,t-S/2,H+.1,Q,outer?.23:.35,h+.22,outer?.092:.25);
-    if(outer){
-     slab(0xc4c1b4,t-S/2,.12,Q-d*.208,.024,H,.045);
-     if((floor((g.along+t)/6)%5+5)%5<3&&!(pitchAt(g,t)<3&&inBox26(...pos(g,t,Q))))for(let i=0;i<4;i++){
-      let [X,Z]=pos(g,t+i*.75-1.08,Q+.28*d);
-      globe(b,i%2?0x69843b:0x58763c,X,H+1.91+.18*sin(t+i),Z,.78,.41,.89,6,4)
-     }
-    }else if(j%3)for(let k=0;k<4;k++){
-     let T=t+(k-1.5)*S*.21;
-     for(let f of [-1,1]){
-      let [x,z]=pos(g,T-.31,Q-.114*d),[X,Z]=pos(g,T+.31,Q-.114*d);
-      rod(b,0xe9ddc3,[x,H+.85-f*.51,z],[X,H+.85+f*.51,Z],.044,.044,4)
+   if(outer){
+    // The cut side of the Ayalon: ribbed concrete with a wavy upper line, smooth concrete above it and ivy hanging over the top.
+    for(let t=u+.31,S=opts.light?1.24:.62;t<v-.1;t+=S)slab(0xe8e4d8,t,.3,Q-d*.215,.07,1.85+.5*sin((g.along+t)/6.5),.25);
+    slab(0xbfbbb0,m,H+.18,Q,.5,.18,L+.03);
+    for(let t=u+.7,S=opts.light?2.6:1.3;t<v;t+=S){
+     let k=floor((g.along+t)/S),r=(sin(k*12.9898)*43758.5453%1+1)%1;
+     if(r<.2||pitchAt(g,t)<3&&inBox26(...pos(g,t,Q)))continue;
+     let [X,Z]=pos(g,t,Q-d*.16),drop=r>.72?1.15:r>.5?.5:0;
+     globe(b,r>.6?0x5c7a38:0x6d8a3f,X,H+.42,Z,.66,.45+.3*r,.66,6,4);
+     if(drop)globe(b,0x54702f,X,H+.3-drop*.55,Z,.36,drop*.7,.36,5,4)
+    }
+    slab(0xc4c1b4,u,.12,Q-d*.208,.024,H,.045)
+   }else{
+    slab(0xe0dac9,m,H+.12,Q,.47,.15,L+.03);
+    let perforated=g.rd.ramp,h=perforated?1.9:1.22,N=ceil(L/3.1),S=L/N;
+    for(let j=0;j<N;j++){
+     let t=u+(j+.5)*S,glass=perforated&&floor((g.along+t)/3.1)%4===3;
+     slab(glass?0xaecacd:perforated?0xd9d4c6:j%3?0x8d8168:0xeceae3,t,H+.26,Q,.14,h,S);
+     slab(0xe1d5b6,t-S/2,H+.1,Q,.35,h+.22,.25);
+     if(perforated){
+      // Concrete noise panels with rows of square blocks.
+      if(!glass&&!opts.light)for(let c=0;c<5;c++)for(let r=0;r<4;r++){
+       let T=t+(c-2)*S*.17,[x,z]=pos(g,T-.11,Q-d*.075),[X,Z]=pos(g,T+.11,Q-d*.075),y=pitchAt(g,T)+H+.56+r*.36;
+       quad(b,0x8f8a7c,d>0?[x,y,z]:[X,y,Z],d>0?[X,y,Z]:[x,y,z],d>0?[X,y+.19,Z]:[x,y+.19,z],d>0?[x,y+.19,z]:[X,y+.19,Z])
+      }
+     }else if(j%3)for(let k=0;k<4;k++){
+      let T=t+(k-1.5)*S*.21;
+      for(let f of [-1,1]){
+       let [x,z]=pos(g,T-.31,Q-.114*d),[X,Z]=pos(g,T+.31,Q-.114*d);
+       rod(b,0xe9ddc3,[x,H+.85-f*.51,z],[X,H+.85+f*.51,Z],.044,.044,4)
+      }
      }
     }
+    slab(0xeee4d6,m,H+(perforated?2.16:1.45),Q,.28,.087,L)
    }
-   slab(outer?0x808c8c:0xeee4d6,m,H+(outer?1.96:1.45),Q,.28,.087,L)
   }
   for(let h of [.43,.66])slab(0xc9d1d3,m,h,q-d*.15,.118,.124,L+.03);
   for(let j=u+.45;j<v;j+=4.16){
@@ -10466,7 +11260,7 @@ function model20(name,year){
  return recipes20.get(id)
 }
 const active20=()=>model20(badge(),opts.carYear);
-function streetCar20(m,style){let list=streetMix20[m];return model20(...list[style%list.length])}
+function streetCar20(m,style){let list=mix26()?.[m]||streetMix20[m];return model20(...list[style%list.length])}
 // Cars have rounded noses, tails and corners. The body is built with flat ends and then bent as one piece,
 // so lamps, plates and grilles stay on the surface. Wheels are separate meshes and are not moved.
 function round25(b,D,coarse=false){
@@ -10491,7 +11285,243 @@ function round25(b,D,coarse=false){
  for(let i=0;i<b.p.length;i+=9)put([0,3,6].map(k=>b.p.slice(i+k,i+k+3)),b.c.slice(i,i+9).slice(0,3),0);
  b.p=P;b.c=C
 }
+// Tesla Model 3, 2018-2023 (the 2021 car): its own body. Side profile, plan widths, window rail and lamp outlines
+// are control curves in metres, measured from the nose (s) and the ground (y).
+const T3={
+ top:[0,.625,.03,.675,.1,.722,.25,.768,.5,.808,.8,.862,1.1,.915,1.35,.958,1.6,1.11,1.85,1.255,2.1,1.362,2.35,1.42,2.65,1.443,3,1.428,3.3,1.385,3.6,1.31,3.9,1.215,4.15,1.135,4.35,1.108,4.55,1.122,4.63,1.112,4.694,1.09],
+ wide:[0,.52,.02,.66,.07,.76,.16,.822,.35,.866,.6,.902,.95,.92,1.4,.915,2,.912,2.9,.92,3.6,.925,4.05,.915,4.35,.893,4.55,.86,4.694,.805],
+ waist:[0,.45,.2,.53,.55,.66,.84,.735,1.4,.74,2.5,.76,3.3,.8,3.72,.845,4.2,.85,4.694,.8],
+ belt:[0,.585,.05,.645,.2,.718,.45,.795,.84,.888,1.15,.926,1.35,.945,2,.962,2.7,.982,3.3,1.01,3.7,1.05,3.95,1.085,4.2,1.092,4.45,1.096,4.6,1.092,4.694,1.04],
+ crest:[0,.4,.06,.57,.2,.69,.45,.765,.84,.8,1.35,.845,2,.86,3,.86,3.7,.835,3.95,.8,4.3,.785,4.55,.765,4.694,.73],
+ rail:[1.35,.945,1.6,1.085,1.9,1.228,2.2,1.312,2.6,1.352,3,1.34,3.35,1.292,3.65,1.2,3.95,1.085],
+ railW:[1.35,.815,1.6,.745,1.9,.668,2.2,.625,2.6,.61,3,.602,3.35,.612,3.65,.66,3.95,.795],
+ sill:[0,.25,.2,.196,.5,.17,1.2,.15,3.4,.15,4.1,.215,4.45,.3,4.694,.39],
+ // [s, position across the section] pairs: upper and lower edge of each part. 4 = widest line, 6 = belt, 7 = window rail.
+ head:[[.1,7.0,.11,6.0],[.24,7.12,.22,5.3],[.44,6.85,.42,5.42],[.62,6.5,.6,5.72],[.78,6.14,.77,6.08]],
+ drl:[[.13,5.95,.13,5.7],[.24,5.56,.23,5.31],[.42,5.66,.42,5.44],[.6,5.93,.6,5.74],[.76,6.12,.76,6.08]],
+ rear:[[4.694,6.05,4.694,5.3],[4.55,6.1,4.55,5.35],[4.38,6.02,4.4,5.62],[4.2,5.92,4.2,5.9]],
+ doors:[[[1.37,6],[1.33,5],[1.33,4],[1.36,3],[1.43,2.1]],[[2.6,6],[2.59,4],[2.6,2.1]],[[3.72,6],[3.7,5.1],[3.6,4.3],[3.4,3.4],[3.27,2.1]],[[1.43,2.1],[2,2.08],[2.6,2.1],[3.27,2.1]],[[.8,6.55],[1.05,6.5],[1.34,6.3]]],
+ handles:[2.33,3.3],
+ // Rear lamp on the tail panel: [x, y] of its outline, starting at the inner tip.
+ lamp:[[.34,.952],[.43,.992],[.7,.992],[.775,.955],[.765,.875],[.62,.868],[.55,.91],[.43,.93]]
+};
+let t3Curves;
+function curve26(a){
+ // Monotone cubic through [s,value] pairs: no overshoot between control points.
+ let n=a.length/2,x=[],y=[],d=[],m=[];
+ for(let i=0;i<n;i++){x.push(a[2*i]);y.push(a[2*i+1])}
+ for(let i=0;i<n-1;i++)d.push((y[i+1]-y[i])/(x[i+1]-x[i]));
+ for(let i=0;i<n;i++)m.push(i===0?d[0]:i===n-1?d[n-2]:d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]));
+ return s=>{
+  if(s<=x[0])return y[0];if(s>=x[n-1])return y[n-1];
+  let i=0;while(s>x[i+1])i++;
+  let h=x[i+1]-x[i],t=(s-x[i])/h,t2=t*t,t3=t2*t;
+  return (2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*h*m[i]+(3*t2-2*t3)*y[i+1]+(t3-t2)*h*m[i+1]
+ }
+}
+function tesla3(b,color,D,detail){
+ let {L,R,H,axles}=D,fine=detail&&!!renderer,C=t3Curves??=Object.fromEntries(['top','wide','waist','belt','crest','rail','railW','sill'].map(k=>[k,curve26(T3[k])]));
+ const axS=axles.map(z=>z+L/2),arch=R+.047,Z=s=>s-L/2,smooth=(a,e,v)=>{let t=clamp((v-a)/(e-a));return t*t*(3-2*t)};
+ // Cross-section at distance s behind the nose: 12 points from under the sill to the middle of the roof.
+ function section(s){
+  let w=C.wide(s),ys=C.waist(s),yf=C.belt(s),wf=C.crest(s),yt=C.top(s),y0=C.sill(s),A=0;
+  for(let a of axS){let d=abs(s-a);if(d<arch)A=R+sqrt(arch*arch-d*d)}
+  let p=[[w*(A?.6:.8),max(y0,A-.015)],[w*.952,max(y0+.055,A)],[w*.972,max(y0+.095,A+.012)],
+   [w*.991,max(mix(y0+.095,ys,.5),A+.034)],[w,max(ys,A+.05)],[mix(w,wf,.28),mix(max(ys,A+.05),yf,.56)],[wf,yf]];
+  // Top: bonnet and boot lid, blended into the glasshouse between the pillars.
+  let cab=smooth(1.2,1.46,s)*(1-smooth(3.9,4.14,s)),
+   yr=max(yf+.001,C.rail(clamp(s,1.35,3.95))),wr=C.railW(clamp(s,1.35,3.95)),
+   u1=[mix(wf*.87,wr,cab),mix(mix(yf,yt,.24),yr,cab)],
+   inset=mix(.055,mix(.07,.17,smooth(3.1,3.85,s)),cab),
+   w2=mix(wf*.62,(u1[0]-inset)*.86,cab),w3=mix(wf*.31,(u1[0]-inset)*.48,cab),
+   y1=u1[1],top=max(yt,y1-.01);
+  p.push(u1,[u1[0]-inset,mix(y1,top,mix(.2,.16,cab))],[w2,mix(y1,top,mix(.55,.5,cab))],[w3,mix(y1,top,mix(.86,.86,cab))],[0,top]);
+  return p
+ }
+ const at=(s,u,d=1,off=0)=>{
+  let p=section(s),i=clamp(floor(u),0,10),f=u-i,x=mix(p[i][0],p[i+1][0],f),y=mix(p[i][1],p[i+1][1],f);
+  if(off){let dx=p[i+1][0]-p[i][0],dy=p[i+1][1]-p[i][1],l=hypot(dx,dy)||1,nx=dy/l,ny=-dx/l;if(nx<0&&ny<0){nx=-nx;ny=-ny}x+=nx*off;y+=ny*off}
+  return [d*x,y,Z(s)]
+ };
+ // Baked light: the sky from above, a soft sun from front-left, and a bright band where paint mirrors the horizon.
+ const rgb=(c,k)=>[clamp((c>>16&255)*k/255),clamp((c>>8&255)*k/255),clamp((c&255)*k/255)];
+ const gloss=(n,c)=>{let ny=n[1];return rgb(c,.73+.22*max(0,ny)-.13*max(0,-ny)+.05*n[0]*-.5-.04*n[2]+.085*Math.exp(-((ny-.3)**2)/.012))};
+ const pane=(n,y)=>{let k=smooth(.3,.98,n[1])*.62+.16*Math.exp(-((n[1]-.55)**2)/.006)+.1*clamp((y-1)*2);return [mix(.075,.36,k),mix(.11,.47,k),mix(.15,.57,k)]};
+ const push=(P,c)=>{for(let i=0;i<3;i++){b.p.push(...P[i]);b.c.push(...c[i])}};
+ const face=(a,c,e,f,ca,cc,ce,cf)=>{push([a,c,e],[ca,cc,ce]);push([a,e,f],[ca,ce,cf])};
+ const start=b.p.length;
+ // Stations: dense at the nose, the tail and round the wheels.
+ let list=[0,.02,.05,.09,.15,.23,.34,.48,1.2,1.35,1.46,1.62,1.8,2,2.2,2.27,2.4,2.53,2.66,2.78,2.9,3.1,3.3,3.5,3.56,3.9,4.1,4.14,4.25,4.38,4.48,4.55,4.62,4.694];
+ if(fine)list.push(1.41,1.54,1.71,1.9,2.1,2.33,3,3.2,3.4,3.7,3.8,4,4.32,4.59,4.66,.7,.12);
+ for(let a of axS){let n=fine?14:8;for(let j=0;j<=n;j++)list.push(a-arch*cos(j*pi/n)*.999);list.push(a-arch-.002,a+arch+.002)}
+ list=[...new Set(list.map(v=>round(clamp(v,0,L)*1000)/1000))].sort((a,e)=>a-e);
+ let G=list.map(section),n=list.length,N=[];
+ for(let i=0;i<n;i++){
+  let row=[];
+  for(let k=0;k<12;k++){
+   let A=G[max(0,i-1)][k],B=G[min(n-1,i+1)][k],c=G[i][max(0,k-1)],e=G[i][min(11,k+1)],
+    ds=max(.001,list[min(n-1,i+1)]-list[max(0,i-1)]),
+    u=[B[0]-A[0],B[1]-A[1],ds],v=[e[0]-c[0],e[1]-c[1],0],
+    m=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]],l=hypot(...m)||1;
+   m=m.map(q=>q/l);if(k===11){m=[0,abs(m[1]),m[2]];l=hypot(...m)||1;m=m.map(q=>q/l)}
+   row.push(m)
+  }
+  N.push(row)
+ }
+ const glassTop=s=>s>1.41&&s<4.1&&!(s>2.2&&s<2.27)&&!(s>2.78&&s<2.9);
+ for(let d of [-1,1])for(let i=0;i<n-1;i++){
+  let s=(list[i]+list[i+1])/2;
+  for(let k=0;k<11;k++){
+   let q=[[i,k],[i,k+1],[i+1,k+1],[i+1,k]],P=q.map(([r,j])=>[d*G[r][j][0],G[r][j][1],Z(list[r])]),m=q.map(([r,j])=>[d*N[r][j][0],N[r][j][1],N[r][j][2]]),col;
+   if(k<2)col=m.map(v=>rgb(0x1a2028,1+.3*v[1]));
+   else if(k===6&&s>1.45&&s<3.9)col=m.map((v,j)=>pane(v,P[j][1]));
+   else if(k>=8&&glassTop(s))col=m.map((v,j)=>pane(v,P[j][1]));
+   else if(k>=8&&s>1.35&&s<3.9&&(s<1.42||s>2.2&&s<2.9))col=m.map(()=>rgb(0x161c24,1));
+   else col=m.map(v=>gloss(v,color));
+   face(...P,...col)
+  }
+ }
+ // Nose and tail panels close the ends of the loft.
+ for(let [i,dir] of [[0,-1],[n-1,1]]){
+  let p=G[i],z=Z(list[i]),mid=[0,(p[0][1]+p[11][1])/2,z+dir*.022];
+  let ring=[...p.map(([x,y])=>[x,y,z]),...p.slice(0,11).reverse().map(([x,y])=>[-x,y,z])];
+  ring.push(ring[0]);
+  for(let j=0;j<ring.length-1;j++){
+   let col=v=>gloss([v[0]*.45,(v[1]-mid[1])*.9,dir*.8],color);
+   push([mid,ring[j],ring[j+1]],[col(mid),col(ring[j]),col(ring[j+1])])
+  }
+ }
+ // A part laid on the surface between an upper and a lower edge.
+ function decal(rows,d,col,off=.007,glow=null){
+  for(let i=1;i<rows.length;i++){
+   let [a,au,c,cu]=rows[i-1],[e,eu,f,fu]=rows[i],along=fine?max(1,ceil(hypot(e-a,f-c)/.14)):1,across=max(1,ceil(max(abs(au-cu),abs(eu-fu))*(fine?1.6:1)));
+   const p=(t,v)=>at(mix(mix(a,e,t),mix(c,f,t),v),mix(mix(au,eu,t),mix(cu,fu,t),v),d,off);
+   for(let j=0;j<along;j++)for(let k=0;k<across;k++){
+    let t=j/along,T=(j+1)/along,v=k/across,V=(k+1)/across,c3=rgb(col,1-.12*v);
+    face(p(t,v),p(T,v),p(T,V),p(t,V),c3,c3,c3,c3)
+   }
+  }
+ }
+ // A line along points [s,u] on the surface.
+ function seam(points,d,col,wide=.0045,off=.008){
+  for(let i=1;i<points.length;i++){
+   let [s,u]=points[i-1],[S,U]=points[i],steps=fine?max(1,ceil(max(abs(S-s)/.16,abs(U-u)))):max(1,ceil(abs(U-u)/2));
+   for(let j=0;j<steps;j++){
+    let t=j/steps,T=(j+1)/steps,A=at(mix(s,S,t),mix(u,U,t),d,off),B=at(mix(s,S,T),mix(u,U,T),d,off),
+     dy=B[1]-A[1],dz=B[2]-A[2],l=hypot(dy,dz)||1,oy=-dz/l*wide,oz=dy/l*wide,flatTop=abs(A[1]-B[1])<.02&&abs(U-u)<.3&&u>6.2,
+     side=flatTop?[d*wide,0,0]:[0,oy,oz],c3=rgb(col,1);
+    face([A[0]-side[0],A[1]-side[1],A[2]-side[2]],[B[0]-side[0],B[1]-side[1],B[2]-side[2]],[B[0]+side[0],B[1]+side[1],B[2]+side[2]],[A[0]+side[0],A[1]+side[1],A[2]+side[2]],c3,c3,c3,c3)
+   }
+  }
+ }
+ const poly=(pts,col,z)=>{let c3=rgb(col,1),cx=0,cy=0;for(let [x,y] of pts){cx+=x/pts.length;cy+=y/pts.length}
+  for(let j=0;j<pts.length;j++){let a=pts[j],e=pts[(j+1)%pts.length];push([[cx,cy,z],[a[0],a[1],z],[e[0],e[1],z]],[c3,c3,c3])}};
+ const line=(pts,col,r,z)=>{for(let j=1;j<pts.length;j++)rod(b,col,[pts[j-1][0],pts[j-1][1],z],[pts[j][0],pts[j][1],z],r,r,fine?5:3)};
+ const zf=Z(0)-.024,zr=Z(L)+.024;
+ // Dark inside of the wheel wells.
+ box(b,0x141a21,0,.19,0,1.12,.4,L-.55);
+ for(let d of [-1,1]){
+  // Side windows: black gloss frame, B-pillar and the small quarter pane.
+  let rail=[],belt=[];for(let s of [1.45,1.62,1.85,2.1,2.35,2.6,2.85,3.1,3.35,3.55,3.75,3.9]){rail.push([s,7]);belt.push([s,6])}
+  seam(rail,d,0x11161d,.014,.009);seam(belt,d,0x11161d,.012,.009);
+  decal([[2.53,7,2.55,6],[2.64,7,2.66,6]],d,0x10151c,.009);
+  decal([[3.47,7,3.52,6],[3.52,7,3.57,6]],d,0x10151c,.009);
+  // Head lamp: dark lens, bright running light along its lower edge, two projectors.
+  decal(T3.head,d,0x2b3946,.008);
+  decal(T3.drl,d,0xdcecf8,.012);
+  decal([[.27,6.55,.27,5.95],[.37,6.5,.37,5.98]],d,0x93a9b8,.013);
+  decal([[.44,6.4,.44,5.98],[.5,6.36,.5,6.02]],d,0x738a9b,.013);
+  seam(T3.head.map(v=>[v[0],v[1]]),d,0x39444f,.004,.011);
+  // Rear lamp wrapping round the corner.
+  decal(T3.rear,d,0x6b1d28,.009);
+  decal([[4.694,5.92,4.694,5.66],[4.55,5.96,4.55,5.72],[4.36,5.93,4.36,5.8]],d,0xc62432,.014);
+  // Fog slot in the front corner and the lower black lip.
+  decal([[.015,3.3,.015,2.75],[.09,3.34,.09,2.8],[.2,3.12,.2,2.95]],d,0x141a22,.008);
+  if(!detail)continue;
+  for(let s of T3.doors)seam(s,d,0x59636d,.0035,.006);
+  for(let s of T3.handles){
+   decal([[s-.085,5.62,s-.085,5.34],[s+.085,5.64,s+.085,5.36]],d,0x333c46,.01);
+   decal([[s-.07,5.6,s-.07,5.52],[s+.07,5.62,s+.07,5.54]],d,0xaab4bd,.013)
+  }
+  // Repeater and camera on the front wing.
+  decal([[1.13,5.42,1.15,5.18],[1.22,5.5,1.22,5.1],[1.31,5.36,1.3,5.2]],d,0x1b222b,.01);
+  decal([[1.17,5.38,1.17,5.24],[1.25,5.38,1.25,5.24]],d,0x8c98a3,.013)
+ }
+ // Door mirrors on short black stalks.
+ for(let d of [-1,1]){
+  let base=at(1.55,6.05,d),x=d*1.015,y=1.045,z=Z(1.62);
+  rod(b,0x161d25,base,[d*.945,1.005,z-.02],.036,.03,6);
+  globe(b,shade(color,.93),x,y,z,.13,.078,.092,fine?12:7,fine?7:4);
+  poly([[x-.108,y-.052],[x+.108,y-.045],[x+.113,y+.033],[x+.056,y+.061],[x-.102,y+.054]],0x1c2832,z+.094);
+  box(b,0x171e27,x,y-.087,z,.17,.022,.12)
+ }
+ // Front: wide lower intake, lip, badge on the bonnet.
+ poly([[-.46,.28],[.46,.28],[.56,.365],[-.56,.365]],0x141a22,zf);
+ poly([[-.5,.25],[.5,.25],[.47,.272],[-.47,.272]],0x2b333c,zf-.001);
+ const badge=(x,y,z,k,up)=>{
+  let p=(u,v)=>up?[x+u*k,y,z-v*k]:[x+u*k,y+v*k,z],c=rgb(up?0x6f7a85:0x2f3842,1),lift=q=>up?[q[0],C.top(q[2]+L/2)+.007,q[2]]:q;
+  let T=(a,e,f)=>push([lift(a),lift(e),lift(f)],[c,c,c]);
+  T(p(-.5,.42),p(0,.5),p(0,.34));T(p(0,.5),p(.5,.42),p(0,.34));
+  T(p(-.34,.26),p(0,.3),p(-.06,.18));T(p(.34,.26),p(.06,.18),p(0,.3));
+  T(p(-.09,.24),p(.09,.24),p(0,-.5))
+ };
+ badge(0,C.top(.19),Z(.19),.135,true);
+ for(let d of [-1,1])seam([[.12,7.0],[.075,8.6],[.06,11]],d,0x8a939d,.0035,.006);
+ // Tail: lamps on the tail panel, boot shut line, black lower bumper, red reflectors, badge.
+ for(let d of [-1,1]){
+  let lamp=T3.lamp.map(([x,y])=>[d*x,y]);
+  poly(lamp,0x4d1620,zr);
+  line([...lamp,lamp[0]],0x2a1118,.008,zr+.002);
+  line([[d*.735,.975],[d*.755,.945],[d*.748,.895],[d*.64,.89],[d*.57,.928],[d*.45,.948],[d*.37,.955]],0xd3263a,.0125,zr+.008);
+  line([[d*.46,.975],[d*.68,.975]],0x8e2532,.007,zr+.007);
+  line([[d*.5,.515],[d*.69,.52]],0xd1232f,.014,zr+.004);
+  line([[d*.6,.705],[d*.575,.86],[d*.56,.905]],0x76808a,.0035,zr+.003)
+ }
+ line([[-.6,.705],[-.53,.665],[.53,.665],[.6,.705]],0x76808a,.0035,zr+.003);
+ poly([[-.7,.4],[.7,.4],[.62,.47],[-.62,.47]],0x1a2028,zr);
+ poly([[-.56,.335],[.56,.335],[.68,.4],[-.68,.4]],0x11171e,zr-.004);
+ badge(0,1.0,zr+.006,.12,false);
+ // Number plates.
+ let plate=plateStyle(),plateY=.8,flatPlate=(y,z,side)=>{
+  box(b,0x19242c,0,y-.09,z,.564,.18,.03);box(b,plate.color,0,y-.067,z+side*.018,.519,.134,.014);
+  box(b,0x1265ac,-side*.235,y-.067,z+side*.028,.045,.134,.008);
+  if(!detail||!renderer)for(let i=-3;i<=3;i++)box(b,0x33372d,.057*i,y-.04,z+side*.028,.021,.08,.006)
+ };
+ flatPlate(plateY,zr,1);flatPlate(.47,zf-.012,-1);
+ // Lean the nose and the tail panel back, as on the car.
+ const lean=a=>{
+  for(let i=a.from||0;i<a.p.length;i+=3){
+   let s=a.p[i+2]+L/2,y=a.p[i+1];
+   a.p[i+2]+=.085*clamp((y-.44)/.24)**2*clamp(1-s/.34)-.115*clamp((y-.7)/.38)*clamp(1-(L-s)/.46)
+  }
+ };
+ b.from=start;lean(b);delete b.from;
+ let lampPaths=[];
+ for(let d of [-1,1])lampPaths.push([[[d*.735,.975,zr],[d*.755,.945,zr],[d*.748,.895,zr],[d*.64,.89,zr],[d*.57,.928,zr],[d*.45,.948,zr],[d*.37,.955,zr]],.0125]);
+ b.d20={D,plateY,plateZ:L/2+.064,lip:.93,Y:0,letter:false,lampPaths,lean,custom:true,turn:[[.62,.862,L/2-.015],[.6,.66,-L/2+.3]]};
+}
+// The 19-inch silver wheel with ten curved spokes.
+function teslaWheel(k,d,R,detail){
+ let n=detail?28:14,p=(u,r,t)=>[d*u,r*cos(t),r*sin(t)],rim=R*.72;
+ for(let j=0;j<n;j++){
+  let a=TAU*j/n,e=TAU*(j+1)/n;
+  for(let [u,r,v,q,c] of [[-.11,rim,-.11,R*.9,0x1c1f25],[-.11,R*.9,-.085,R,0x23262d],[-.085,R,.085,R,0x1b1e24],[.085,R,.11,R*.9,0x262a31],[.11,R*.9,.112,rim,0x1d2027]])quad(k,shade(c,.9+.14*cos(a)),p(u,r,a),p(u,r,e),p(v,q,e),p(v,q,a));
+  quad(k,shade(0xd6dde3,.86+.14*cos(a)),p(.114,rim,a),p(.114,rim,e),p(.118,rim*.9,e),p(.118,rim*.9,a));
+  tri(k,shade(0x565f69,.9+.1*cos(a)),p(.07,0,0),p(.07,rim*.92,e),p(.07,rim*.92,a));
+ }
+ for(let i=0;i<5;i++)for(let pair of [-1,1]){
+  let a=TAU*i/5+pair*.2,c=pair<0?0xc5cdd4:0xdfe5ea;
+  let q=[[.05,a-.3*pair-.22],[rim*.5,a-.08,0],[rim*.93,a+.1*pair]],w=[.23,.12,.085];
+  for(let j=0;j<2;j++){
+   let [r,t]=q[j],[R2,T2]=q[j+1];
+   quad(k,shade(c,j?1:.9),p(.116,r,t-w[j]),p(.119,R2,T2-w[j+1]),p(.119,R2,T2+w[j+1]),p(.116,r,t+w[j]))
+  }
+ }
+ globe(k,0x171d25,d*.116,0,0,.018,R*.19,R*.19,detail?14:8,4);
+ if(detail){let s=R*.085,u=.137;quad(k,0xd3dbe2,[d*u,s*1.1,-s],[d*u,s*1.1,s],[d*u,s*.7,s*.85],[d*u,s*.7,-s*.85]);tri(k,0xd3dbe2,[d*u,s*.55,-s*.22],[d*u,s*.55,s*.22],[d*u,-s*1.1,0])}
+}
 function loft20(b,color,D,detail=true){
+ if(D.design==='t3')return tesla3(b,color,D,detail);
  let {W,L,H,R,axles,base,tail,wind,back,brand,design:id}=D,half=W/2,F=L/2;
  const is=(...names)=>names.includes(id),ev=brand==='Tesla',beak=is('highland','juniper'),suv=H>1.55,short=L<4.2,hatch=tail>.9,fast=ev||is('cn7','c10')||back<.625,boxy=is('j7','rav5','b9')||back>.79,vw=brand==='Volkswagen'||brand==='Škoda',maz=brand==='Mazda',tall=suv||hatch;
  const {waist,nose,trunk}=D,lip=trunk-.112,glass=0x243545,chrome=0xc3ced6,skirt=0x222831,red=0xea2130,clad=suv&&!ev;
@@ -10750,14 +11780,14 @@ function wheels20(obj,b,m,detail){
   let key=D.id+':'+d,wh;
   if(!detail&&tireSet.has(key))wh=tireSet.get(key).clone();
   else{
-   let k=buf();wheel(k,d*.001,0,0,R,.217,detail);
-   let N=D.spokes;
+   let k=buf(),N=D.design==='t3'?0:D.spokes;
+   if(N)wheel(k,d*.001,0,0,R,.217,detail);else teslaWheel(k,d,R,detail);
    for(let i=0;i<N;i++){
     let a=i*TAU/N,X=d*.122,p=(u,v)=>[X,R*v*cos(a+u),R*v*sin(a+u)];
     quad(k,brand==='Tesla'?0x2b3138:0x95a7b4,p(-.51,.134),p(.47,.134),p(.422,.64),p(.091,.66));
     rod(k,brand==='Tesla'?0x4a535c:palette20(d),p(0,.14),p(.116,.675),.008,.007,4)
    }
-   globe(k,0x192328,d*.125,0,0,.02,.05,.05,8,4);wh=mesh(k);if(!detail)tireSet.set(key,wh)
+   if(N)globe(k,0x192328,d*.125,0,0,.02,.05,.05,8,4);wh=mesh(k);if(!detail)tireSet.set(key,wh)
   }
   wh.position.set(d*track,R,z);obj.add(wh);obj.wheels.push(wh)
  }
@@ -10766,7 +11796,8 @@ function wheels20(obj,b,m,detail){
  if(!plateTex||plateRegion!==activeCountry()){
   plateRegion=activeCountry();plateTex?.dispose();plateTex=texture(512,140,(c,w,h)=>{c.fillStyle='#'+ps.color.toString(16).padStart(6,'0');c.fillRect(0,0,w,h);c.fillStyle='#1b252b';c.textAlign='center';c.font='bold 88px monospace';c.fillText(ps.txt,w/2,104,w-18)})
  }
- let p=new T.Mesh(new T.PlaneGeometry(.461,.126),new T.MeshBasicMaterial({map:plateTex}));p.position.set(.022,plateY,L*.5+.078);obj.add(p);
+ let p=new T.Mesh(new T.PlaneGeometry(.461,.126),new T.MeshBasicMaterial({map:plateTex}));p.position.set(.022,plateY,b.d20.plateZ??L*.5+.078);obj.add(p);
+ if(b.d20.custom){let q=p.clone();q.position.set(-.022,.47,-L*.5-.06);q.rotation.y=pi;obj.add(q)}
  if(letter){
   let label=brand==='BYD'?'BUILD YOUR DREAMS':brand.toUpperCase().split('').join(' '),tex=brandText(label,'');
   let p=new T.Mesh(new T.PlaneGeometry(brand==='BYD'?.95:.668,.094),new T.MeshBasicMaterial({map:tex,alphaTest:.29}));
@@ -10780,10 +11811,11 @@ function shine20(b,info){
   let move=t=>[t[0],t[1],t[2]+.016];
   rod(b,0xff4b31,move(p[i-1]),move(p[i]),r*1.23,r*1.23,5)
  }
- box(b,0xff4633,0,lip+.136,D.L*.5+.027,.39,.028,.027)
+ if(!info.custom)box(b,0xff4633,0,lip+.136,D.L*.5+.027,.39,.028,.027)
 }
 function indicator20(b,info,d){
  let {D,lip}=info;
+ if(info.turn){for(let [x,y,z] of info.turn)box(b,0xffaa0b,d*x,y,z,.16,.032,.02);return}
  box(b,0xffaa0b,d*D.W*.365,lip-.092,D.L*.5+.077,.181,.035,.012);
  box(b,0xffaa0b,d*D.W*.365,D.H*.442,-D.L*.5-.066,.187,.039,.019)
 }
@@ -10868,7 +11900,7 @@ const dogs20=[
  ['beagle',.68,.84,.81,0xd9a16a,0x343032,0xfff6eb,0,.97]
 ];
 let lastDog20=-1;
-function dog20(id){
+function dog20(id,stray=false){
  if(id==null){id=floor(Math.random()*dogs20.length);if(id===lastDog20)id=(id+1)%dogs20.length;lastDog20=id}
  let [breed,H,L,W,coat,back,mask,ears,fluff]=dogs20[id],o=new T.Group(),b=buf(),h=.49*H,body=.166*W,face=.125*W,leg=h-body*.42;
  o.breed=breed;o.legs=[];
@@ -10878,7 +11910,7 @@ function dog20(id){
  oval(coat,0,h-.025,-.203*L,body*1.03,body*1.19,.178*L);
  let Y=h+.184*H,Z=-.36*L;
  rod(b,coat,[0,h,-.175*L],[0,Y,Z],body*fluff,face*.88,8);
- rod(b,[0xb82b34,0x0086af,0x327068][id%3],[0,Y-.075*H,Z+.073*L],[0,Y-.045*H,Z+.048*L],face*1.19,face*1.16,9);
+ if(!stray)rod(b,[0xb82b34,0x0086af,0x327068][id%3],[0,Y-.075*H,Z+.073*L],[0,Y-.045*H,Z+.048*L],face*1.19,face*1.16,9);
  oval(coat,0,Y,Z,face,face*1.12,face*1.18);
  oval(mask,0,Y-.34*face,Z-face*1.08,face*.7,face*.56,face*(id===0?1.13:.91));
  oval(0x171921,0,Y-.15*face,Z-face*(id===0?2.09:1.88),face*.4,face*.29,face*.25);
@@ -10887,7 +11919,7 @@ function dog20(id){
   if(ears)rod(b,back,[d*face*.62,Y+face*.58,Z+.013],[d*face*.88,Y+face*(id===0?2.11:1.79),Z+.052],face*.58,.009,6);
   else oval(id===7?0x7e4625:shade(coat,.69),d*face*.98,Y-face*.22,Z+.018,face*.43,face*1.16,face*.76)
  }
- rod(b,0x3b2c23,[0,Y-.039,Z+.061],[-.64,.935,.65],.009,.009,5);
+ if(!stray)rod(b,0x3b2c23,[0,Y-.039,Z+.061],[-.64,.935,.65],.009,.009,5);
  o.add(mesh(b));
  for(let i=0;i<4;i++){
   let e=buf(),d=i%2?1:-1,f=i<2?.015:.058*L;
@@ -11609,7 +12641,7 @@ function log21(title,good,words,topic,amount,id){
 function frightened21(o,dist,lat){
  if(!run||trial||park19||impact||cinema||o.y!=null&&abs(o.y-player.y)>2.2||player.v<7||dist<2||dist>max(13,player.v*2.45)||abs(lat)>o.g.rd.width+1||player.brake||abs(cos(player.a-o.a))<.7)return false;
  let s=care21();
- o.walkDelay=clock+3.2;
+ o.walkDelay=clock+3.2;o.scare??={kind:['hands','step','fist'][(o.look+s.fright)%3],t0:clock};
  if(clock-s.scare>5){
   s.scare=clock;s.fright++;
   log21(L('Пешеход отступил','הולך הרגל נרתע','Pedestrian held back'),false,
@@ -11861,7 +12893,7 @@ function launch21(){
  '<main class="home launch21" dir="'+(rtl()?'rtl':'ltr')+'">'+
  '<div class="origin21">'+tile('map','pin',cur,title21())+tile('dest21','flag21',goal21?goal21[2]:where21(),L('Навигатор','ניווט','Navigator'))+'</div>'+
  '<div class="band21">'+tile('difficulty','wheel',opts.when21?L('По времени','לפי שעה','By time'):wheelLabel()+' '+opts.skill+'/6')+tile('when21','calendar21',opts.when21?opts.when21.slice(5).replace('T',' '):calendar21())+'</div>'+
- '<div class="band21">'+tile('park19','park21',parkingTitle19())+(theoryOK()?tile('study','lesson',studyTitle()):tile('regionInfo','globe',activeCountry()))+'</div>'+
+ '<div class="band21">'+tile('park19','park21',parkingTitle19())+tile('study','lesson',studyTitle())+'</div>'+
  '<div class="fleet21">'+vehicles.map((k,i)=>btn('v'+i,icon(k),'car21 '+(opts.vehicle===i?'chosen21':''),tr(k))).join('')+(opts.vehicle===0?btn('model','<bdi>'+esc(badge())+'</bdi>'+icon('next'),'badge21'):btn('v'+opts.vehicle,tr(vehicles[opts.vehicle]),'badge21'))+'</div>'+
  '<div class="band21 drive21">'+btn('mode',icon(opts.mode?'free':'lesson')+'<span>'+tr(opts.mode?'free':'lesson')+'</span><small>'+(opts.mode?'∞':'5:00')+'</small>','trip21')+btn('start',tr('drive')+icon('arrow'),'primary start21')+'</div></main>'+
  '<div class="help help21"><span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span></div><small class="version21">2.1.0</small>'+credit
@@ -12555,9 +13587,9 @@ function launch22(){
  row(key('difficulty','wheel',levelLabel22()+' '+opts.skill+' / 6')+key('roadSix22',null,'6  ·  '+streetTitle22(),seen22.size+' / '+cases21.length+'   '+L('ситуаций','מצבים','hazards'),chosen(opts.skill===6))+key('when21','calendar21',opts.when21?opts.when21.slice(5).replace('T',' '):calendar21()),'level22')+
  row(vehicles.map((k,i)=>key('v'+i,k,tr(k),'',chosen(i===opts.vehicle))).join(''),'vehicle22')+
  row(key('model','car',opts.vehicle===0?badge():garageTitle(),'', 'model22')+key('controls21','stick22',touch?L('Джойстик','ג׳ויסטיק','Joystick'):ctrlTitle21()),'config22')+
- row(key('park19','park21',parkingTitle19())+(theoryOK()?key('study','lesson',studyTitle()):key('regionInfo','globe',activeCountry())),'config22')+
+ row(key('park19','park21',parkingTitle19())+key('study','lesson',studyTitle()),'config22')+
  row(key('time22',null,'5:00','',chosen(!opts.mode))+key('free22',null,'∞','',chosen(opts.mode)+' inf22')+btn('start',tr('drive')+icon('arrow'),'primary start22'),'run22')+
- '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.6.0</small>'+credit
+ '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.7.0</small>'+credit
 }
 syms.stick22='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0';
 function dashKey22(dx,dy){
@@ -12568,7 +13600,7 @@ function dashKey22(dx,dy){
 }
 function refreshButton22(){
  let web=/^https?:$/.test(location.protocol)&&location.hostname!=='drivelocal.invalid'&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent);
- return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.6.0','wide'):'<small class="wide">DriveLocal 2.6.0</small>'
+ return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.7.0','wide'):'<small class="wide">DriveLocal 2.7.0</small>'
 }
 function tools22(a){
  if(pick25(a))return true;
@@ -12729,12 +13761,14 @@ function chooseBus22(outer,r=Math.random(),d=Math.random()){
  return outer?(r<.77?2:3+floor(d*3)):r<.68?(d<.10?1:0):r<.76?2:3+floor(d*3)
 }
 function buildBus22(b,bus){
- let {length,width,height:H,col,bays:n,front,rear,id}=bus,L=length/2,W=width/2,mini=id>2,coach=id===2,tyre=mini?.348:.455,top=H-.15,hood=mini?.74:.07,G=mini?1.12:coach?1.59:1.32;
+ let {length,width,col,bays:n,front,rear,id}=bus,H=bus.deck?busStyles22[id].height:bus.height,L=length/2,W=width/2,mini=id>2,coach=id===2,tyre=mini?.348:.455,top=H-.15,hood=mini?.74:.07,G=mini?1.12:coach?1.59:1.32;
  const dark=0x1b2e3c,B=(...p)=>box(b,...p);
  B(0x252a33,0,.265,0,width-.18,.47,length-.14);
+ if(bus.band!=null&&!(activeCountry()==='IL'))B(bus.band,0,.5,0,width+.03,.5,length-hood+.014);
+ if(bus.deck){let y=top+.11;B(col,0,y,0,width,1.36,length-.34);B(dark,0,y+.42,0,width+.012,.66,length-.62);for(let i=1;i<8;i++)for(let d of [-1,1])B(col,d*(W+.012),y+.42,-L+i*(length-.6)/8+.3,.02,.66,.09);B(0xe0e7ea,0,y+1.36,0,width-.12,.1,length-.5)}
  B(col,0,.48,0,width,top-.48,length-hood);B(col,0,.48,-L+hood/2,width-.04,.69,hood);
  B(0xe0e7ea,0,top,0,width-.1,.116,length-hood-.04);
- if(!coach&&!mini)B(0xc6d2db,0,top+.11,.41,width*.77,.226,L*1.21);
+ if(!coach&&!mini&&!bus.deck)B(0xc6d2db,0,top+.11,.41,width*.77,.226,L*1.21);
  B(dark,0,G-.01,0,width+.015,top-G,length-hood+.01);
  let z0=-L+hood*.5,step=(2*L-hood-.16)/n;
  for(let d of [-1,1]){
@@ -12759,7 +13793,7 @@ function busBoards22(o,bus){
  destination19(o,il?sign:localWord22(6),L+.088,height-.365);
  let draw=(c,w,h)=>{
   c.fillStyle=mini?'#172e4a':'#'+col.toString(16).padStart(6,'0');c.fillRect(0,0,w,h);
-  c.fillStyle='#fff';c.font='900 65px Arial';c.textAlign='center';c.direction=il?'rtl':'ltr';
+  c.fillStyle=!mini&&(col>>16)*.3+((col>>8)&255)*.6+(col&255)*.1>165?'#14202e':'#fff';c.font='900 65px Arial';c.textAlign='center';c.direction=il?'rtl':'ltr';
   c.fillText(il?label:localWord22(6),w/2,66,w-18)
  };
  for(let d of [-1,1])signPlane(o,d*(width*.5+.079),mini?.908:1.066,d<0?0:length*.257,-pi*d/2,d<0?length*.42:length*.29,mini?.24:.412,draw,640,88);
