@@ -1779,7 +1779,7 @@ function fillChunk(ch){
  let data={b,signs:pan,retail:buf(),art:buf(),glass:buf(),cloth:buf(),labels:buf(),leaves:buf(),numbers:buf()};
  for(let h of ch.houses){
  if(h.facility21)continue;
- if(garages20.has(h)&&!world26)underHouse20(garages20.get(h),b);if(h.industry)industrial(data,h);else if(world26&&!h.known19)house26(data,wall,h,ch.rich);else if(ch.rich||h.known19||map===BAT&&[...lots,...districtLots].some(l=>BAT.B[l.id]===h))buildLot(data,h,wall,walk);else compactHouse(data,wall,h)
+ if(garages20.get(h)?.owner===h&&!world26)underHouse20(garages20.get(h),b);if(h.industry)industrial(data,h);else if(world26&&!h.known19)house26(data,wall,h,ch.rich);else if(ch.rich||h.known19||map===BAT&&[...lots,...districtLots].some(l=>BAT.B[l.id]===h))buildLot(data,h,wall,walk);else compactHouse(data,wall,h)
  }
  decorateCell(ch,data,wall,walk);surveyProps21(ch,data);
  if(ch.staticB)for(let [from,to] of [[ch.staticB,b],[ch.staticP,pan]]){
@@ -1810,7 +1810,7 @@ function buildScene(deferCars=false){
  let placard=new T.Mesh(new T.PlaneGeometry(2.6,1.02),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));placard.position.set(469.4,2.99,363.35);placard.rotation.y=-.83;placard.userData.board=true;world.add(placard);
  rod(b,0x626f82,[469.4,0,363.35],[469.4,2.49,363.35],.054);
  }
- planBusway();drawBusway();plan21();prepareStreets();for(let ch of chunks)for(let h of ch.houses){let P=h[2];if(!h.facility21&&P.length===4)chooseLot20(h,P.reduce((v,p)=>v+p[0]/4,0),P.reduce((v,p)=>v+p[1]/4,0))}planStreet22((x,z,paint)=>{let c=cell(x,z);(c.props||(c.props=[])).push(paint)});prepareBoulevards();if(renderer){localMaterials();
+ planBusway();drawBusway();plan21();prepareStreets();planLanes26();for(let ch of chunks)for(let h of ch.houses){let P=h[2];if(!h.facility21&&P.length===4)chooseLot20(h,P.reduce((v,p)=>v+p[0]/4,0),P.reduce((v,p)=>v+p[1]/4,0))}planStreet22((x,z,paint)=>{let c=cell(x,z);(c.props||(c.props=[])).push(paint)});prepareBoulevards();if(renderer){localMaterials();
 
 
  }
@@ -2307,13 +2307,14 @@ function curvedDeck(data,S,x,y,W,depth,style,kind=0){
  tri(b,0xd6cdbd,p(x,y+.035,.01),at(i-1,.035),at(i,.035));
  tri(b,0x9d998e,p(x,y-.24,.01),at(i-1,-.24),at(i,-.24));
  wallBand(0x9d968b,-.24,-.152);wallBand(0xfaf9f3,-.152,-.085);
- localPanel(art,0,at(i-1,-.084),at(i,-.084),at(i,kind?top:base),at(i-1,kind?top:base),shade(0xffffff,shadeOff),lo,hi,.1,kind?.37:.21);
+ localPanel(art,0,at(i-1,-.084),at(i,-.084),at(i,kind===1?top:kind?.78:base),at(i-1,kind===1?top:kind?.78:base),shade(0xffffff,shadeOff),lo,hi,.1,kind?.37:.21);
  if(!kind){
  wallBand(0x2c4562,base,base+.065);
  localPanel(glass,4,at(i-1,base+.055),at(i,base+.055),at(i,top),at(i-1,top),0xb4daff,.1,.1+k*.31,.05,.86);
  wallBand(0x354e68,top-.04,top+.029);
  wallBand(0xa6bac7,top+.029,top+.049);
  if(i===1||i===list.length-1||i%4===1||k>.47)beam(0x51677e,u,y+base,g,u,y+top,g,.034)
+ }else if(kind===2){wallBand(0x7d756e,.8,1.36);wallBand(0xfbfaf6,1.38,1.47);wallBand(0xfbfaf6,.76,.81);beam(0xfbfaf6,u,y+.78,g,u,y+1.43,g,.03)
  }else wallBand(0xffffff,top,top+.085);
  seam+=k
  }
@@ -2699,7 +2700,10 @@ function setupParking(b){
  let [x,,z]=S.p(u,0,d);addCar(0,x,z,S.a+a,m,c,true)}
  }
  }
- for(let {k,S} of pointsOfInterest)if(k===3||k===6){
+ for(let {k,S} of pointsOfInterest)if(k===3){
+ for(let [u,d,turn,m,c] of [[5,1.45,1,0,0xc3c8ce],[5,-1.45,1,2,0x8fa3bd],[5,-4.35,1,0,0x2b2d31],[17.2,-7.5,-1,0,0xf4f5f2],[20.6,1.5,-1,1,0x5d6166]]){
+ let [x,,z]=S.p(u,0,d);addCar(0,x,z,S.a+turn*pi/2,m,c,true)}
+ }else if(k===6){
  for(let j of [0,1,3]){
  let [x,,z]=S.p(.47+(S.w-.94)*(j+.5)/4,0,j===1?-1.71:-.38);
  if(clearFromRoad(x,z,2.91))addCar(0,x,z,S.a+(j?pi:0),j%3,[0xc4c9ca,0x3a4956,0x484848,0x9caaa9][j],true)
@@ -4086,8 +4090,8 @@ function drawCPU(show,screen=cpu){
  let {S,k}=spec,mid=S.p(S.w/2,0,0);
  if(hypot(mid[0]-cx,mid[2]-cz)>198)continue;
  let tower=k<3,house=k===3||k===6,park=k===8,high=k===5,
- D=tower?[22,23,25][k]:house?17:11.1,offset=tower||house?0:k===9?3.28:k===4?9.34:k===14?4.2:7,
- N=tower?[26,38,42][k]:house?k===3?4:7:high||k===9?3:k===7?2:1,
+ D=tower?[22,23,25][k]:house?17:11.1,offset=tower||house||k===16?0:k===9?3.28:k===4?9.34:k===14?4.2:7,
+ N=tower?[26,38,42][k]:house?k===3?4:7:high||k===9?3:k===7||k===16?2:1,
  rise=tower?3.12:house?3.09:3.44,base=tower?4:house?2.7:0,E=base+N*rise;
  function surface(V){
  let point=(u,y,d=0)=>proj(...V.p(u,y,d)),W=V.w;
@@ -6055,7 +6059,7 @@ function leafy(data,x,y,z,w,h,k=0){
  }
 }
 function avenueTree(data,x,z,h=6,palm=false,narrow=false){
- if(around(stopGrid,x,z,4).some(o=>hypot(o.x-x,o.z-z)<3))return;
+ if(around(stopGrid,x,z,4).some(o=>hypot(o.x-x,o.z-z)<3)||map===BAT&&hypot(x-411,z-279.5)<6)return;
  if(!trackClear19(x,z,2.14)||!clearFromRoad(x,z,narrow?.235:1.03))return;
  let {b}=data,pt=[x,.02,z],top=[x+.22,h*.64,z-.22];
  disc(b,0x71814e,x,-.019,z,narrow?.22:.63,narrow?.22:.56);
@@ -6133,26 +6137,65 @@ function skylineTower(data,S,k){
  }}
  plaque(data,S,k,X+3,1.6,.35,3.5,1.42)
 }
+// Bar Yehuda 32 as seen from the street: white tiles, rounded balconies (two at the sides, then one in the
+// middle), grilled shutters, round columns, the cars under the house and behind the low wall with a green fence.
+function house32(data,S){
+ let {boxAt:B,flatAt:F,w,p,a,win,beam,compressor}=localTools(data,S),{b}=data,N=4,H=2.7+3.09*N,cream=0xeae5d8,white=0xf8f6f0,green=0x3f6b45;
+ function grille(u,y,W,h){
+  let n=round(W/.21);for(let j=0;j<=n;j++){let x=u-W/2+j*W/n;beam(white,x,y-.03,.17,x,y+h+.03,.17,.012)}
+  for(let v of [y-.03,y+h*.62,y+h+.03])beam(white,u-W/2,v,.17,u+W/2,v,.17,.017)
+ }
+ function shutters(u,y,W=1.5,h=1.25){win(u,y,W,h,2,.075,white);grille(u,y,W,h)}
+ flat(b,0xb1aa9d,...p(w/2,-.027,-3.2),w+.45,17.2,a);
+ flat(b,0x96584d,...p(16.4,-.019,-2),13,15,a);
+ for(let u of [17.6,22.8])B(0xe8e6de,u,-.012,2.6,.1,.006,4.9);
+ // ground floor: the back rooms with the entrance, a glass-block wall and a white garage shutter
+ B(0xdcd5c6,w/2,0,-13.25,w,2.7,7.5);
+ F(0xf4f2ec,4.6,0,-9.47,3.4,2.2);for(let v=.35;v<2.2;v+=.35)F(0xc9c6bd,4.6,v,-9.45,3.4,.035);
+ F(0x55443a,11,0,-9.47,1.1,2.2);F(0xa8352c,12.3,.8,-9.47,.5,.85);
+ F(0x8aa7a2,14.6,.15,-9.47,2.4,2.3);
+ for(let j=0;j<=8;j++)F(0xe4e8e2,13.4+j*.3,.15,-9.45,.04,2.3);
+ for(let v=.15;v<2.5;v+=.32)F(0xe4e8e2,14.6,v,-9.45,2.4,.04);
+ for(let u of [.45,8.9,10.2,18.4,23.55])rod(b,white,p(u,0,-.45),p(u,2.7,-.45),.26,.26,10);
+ B(cream,w/2,2.7,-8.5,w,H-2.7,17);
+ for(let i=0;i<N;i++){
+  let y=2.7+i*3.09;B(white,w/2,y-.14,.05,w+.12,.2,.17);
+  if(i%2===0){
+   for(let u of [5,19.2]){win(u,y+.28,3.3,2.3,1,.075,white);curvedDeck(data,S,u,y+.24,8.6,1.75,0,2)}
+   for(let u of [10.85,13.4])shutters(u,y+.95);
+  }else{
+   win(12,y+.28,4,2.3,1,.075,white);curvedDeck(data,S,12,y+.24,9.4,2.05,0,2);
+   // the right half of the middle balcony is closed with windows
+   for(let j=0;j<4;j++)beam(white,12.6+j*1.15,y+1.65,1.99,12.6+j*1.15,y+2.85,1.99,.032);
+   for(let v of [y+2.25,y+2.85])beam(white,12.6,v,1.99,16.05,v,1.99,.035);
+   for(let u of [2,22])shutters(u,y+.95,1.3,1.35);
+   for(let u of [5.9,18.3]){B(cream,u,y+.06,.24,1.5,3,.5);win(u,y+.95,.85,1.35,2,.57,white)}
+  }
+ }
+ compressor(3.5,5.8+1.5);compressor(20.6,8.9+2.2);B(0x262522,23.2,4.5,.12,.24,.34,.2);
+ B(white,w/2,H,-8.5,w+.36,.3,17.3);B(0xe0dace,w*.4,H+.3,-7,w*.36,1.8,5);
+ plaque(data,S,3,21,2.99,1.79,1.15,.5);
+ // front: white block wall with a green picket fence on the left, pillar and flower bed on the right
+ B(0xece9e0,4.6,0,3.6,9.2,.9,.22);B(0xece9e0,.12,0,1.6,.22,.9,4.2);
+ for(let u=.2;u<9.2;u+=.25)beam(green,u,.9,3.6,u,1.46,3.6,.019);
+ beam(green,.1,1.36,3.6,9.2,1.36,3.6,.022);
+ B(0xe6e2d8,23.25,0,3.6,1.4,.95,.5);for(let u=22.7;u<23.9;u+=.25)beam(green,u,.95,3.6,u,1.45,3.6,.019);
+ for(let d of [.9,2.4]){
+  leafy(data,...p(23.35,.05,d),1.7,1.25,0);
+  for(let j=0;j<9;j++)globe(b,j%3?0xc4468c:0xa93676,...p(23.3+sin(j*2.4)*.45,.75+(j%4)*.19,d+cos(j*2.4)*.5),.17,.14,.17,5,3)
+ }
+}
 function homesSpecial(data,S,k){
- let {boxAt:B,flatAt:F,w,p,win,compressor}=localTools(data,S),N=k===3?4:7,D=17,H=2.7+3.09*N;
+ let {boxAt:B,flatAt:F,w,p,win,compressor}=localTools(data,S),N=7,D=17,H=2.7+3.09*N;
  flat(data.b,0xb1aa9d,...p(w/2,-.027,-2.7),w+.45,14.3,S.a);
  flat(data.b,0x827f78,...p(w/2,-.018,-4.6),w,10.8,S.a);
  for(let j=0;j<5;j++)B(0xbab5aa,w/2,-.021,.92+.63*j,w,.01,.037);
- B(0x4b4b48,w/2,.02,-10,w,2.69,11);B(k===3?0xeee5d8:0xedeeea,w/2,2.69,-D/2,w,H-2.69,D);
+ B(0x4b4b48,w/2,.02,-10,w,2.69,11);B(0xedeeea,w/2,2.69,-D/2,w,H-2.69,D);
  for(let i=0;i<5;i++)B(0xd6d4ca,.42+i*(w-.84)/4,0,-.44,.48,2.8,.71);
  for(let i=0;i<N;i++){
  let y=2.7+i*3.09;
- if(k===3){
- for(let j=0;j<3;j++){
- let x=w*(j+.5)/3;
- if((i+j)%2===0)curvedDeck(data,S,x,y+.18,w/3-.35,2.21,(i+j*3)%5);
- else win(x,y+1.04,1.59,1.28,1+i%3)
- }
- B(0xebe3d5,w/2,y-.13,.11,w,.18,.25);
- }else{
  for(let j=0;j<2;j++){let x=w*(.27+.46*j);win(x,y+.23,w*.403,2.41,(j+i)%5);porch(data,S,x,y+.09,w*.443,1.97,false,0x3c5873)}
  B(0x595e63,w/2,y-.08,1.95,.27,3.12,.32);compressor(w-.58,y+.23,.15,1.1)
- }
  for(let s of [rotateFace(S,0,-D,D,pi/2),rotateFace(S,w,0,D,-pi/2)]){
  let f=localTools(data,s);for(let u of [2,6,13])f.win(u,y+.97,1.32,1.41,(i+u)%6);f.compressor(12,y+.23)
  }}
@@ -6161,7 +6204,48 @@ function homesSpecial(data,S,k){
  for(let x of [1.8,w-1.8]){
  B(0xcfc0a7,x,0,3.37,3.48,.65,.81);leafy(data,...p(x,.51,3.4),4.19,1.2,0)
  }
- if(k===6)for(let x of [1.03,w-1.09]){let [u,,v]=p(x,0,3.47);avenueTree(data,u,v,8+x*.14,true)}
+ for(let x of [1.03,w-1.09]){let [u,,v]=p(x,0,3.47);avenueTree(data,u,v,8+x*.14,true)}
+}
+// The HaShikma school seen from Bar Yehuda (its back, with the emergency door): two floors of coloured panels,
+// a long row of sun fins, red pipes, a mesh fence on a low wall and oleander bushes.
+function schoolBack(data,S){
+ let {boxAt:B,flatAt:F,w,p,a,beam,compressor}=localTools(data,S),{b}=data,H=6.9,red=0xbb3a2e,steel=0xb9bfc4;
+ flat(b,0xc9b793,...p(w/2,-.025,1.5),w,3,a);
+ B(0xece6d2,w/2,0,-5.5,w,H,11);B(0xf3e9c4,w/2,H-.55,.07,w+.1,.55,.16);B(0xd8d2c0,w/2,H,-5.5,w+.3,.22,11.3);
+ let tints=[0xc7d3ea,0xdfe4ee,0xf1f0e6,0xc7d3ea,0xf0dca6,0xf1f0e6,0xd3dcee];
+ for(let n=0,u=0;u<w-.5;n++,u+=2.6){
+  let W=min(2.55,w-u);
+  for(let [y,h,k] of [[.1,1.3,0],[1.45,1.75,3],[3.25,3,1]])F(tints[(n+k)%7],u+W/2,y,.03,W-.05,h);
+ }
+ // middle part: grilled windows behind tall fins that go from white to yellow to blue
+ const from=26,to=48;
+ for(let [y,h] of [[1.25,1.9],[4.05,2]]){
+  F(0x56636b,(from+to)/2,y,.05,to-from,h);
+  for(let u=from;u<=to;u+=.32)F(0xbfc4c2,u,y,.065,.035,h);
+  for(let v=y;v<=y+h;v+=.4)F(0xbfc4c2,(from+to)/2,v,.07,to-from,.03);
+ }
+ for(let i=0,u=from+.2;u<to;i++,u+=.62){
+  let k=(u-from)/(to-from);
+  B(k<.34?0xf4f3ee:k<.5?(i%2?0xe9c268:0xdca54e):i%3?0x9db4da:0x7f9cca,u,.95,.36,.14,H-1.15,.55)
+ }
+ // emergency door with a red frame, five steps and a handrail; red pipes along the wall
+ F(0x9ca2a4,23.6,.95,.08,1.35,2.25);F(0x6d7274,23.6,3.25,.08,1.35,.6);
+ for(let x of [22.82,24.38])B(red,x,.95,.13,.09,3,.09);B(red,23.6,3.95,.13,1.65,.09,.09);
+ for(let j=0;j<5;j++)B(j%2?0xc9a28f:0xd7b7a5,23.6,0,.2+j*.32,1.9,.95-j*.19,.34);
+ beam(0x8d9296,22.72,1.95,.1,22.72,.95,1.75,.035);beam(0x8d9296,22.72,0,1.75,22.72,.95,1.75,.035);
+ for(let [u,v] of [[0,22.82],[24.38,w]])B(red,(u+v)/2,1.15,.11,v-u,.09,.09);
+ for(let [u,y] of [[5,1.1],[13.5,1.3],[21.8,3.7],[25,.9],[50.5,1.4],[58,3.6]])compressor(u,y,.12,1.25);
+ // low retaining wall, welded mesh fence and the bushes behind it
+ B(0xd6c29c,w/2,0,3,w,.62,.3);B(0xc4b08a,w/2,.62,3,w,.07,.4);
+ for(let v of [.82,1.2,1.58,1.96,2.28])beam(steel,0,v,3,w,v,3,.014);
+ for(let u=0;u<=w;u+=.24)F(steel,u,.66,3,.022,1.64);
+ for(let u=0;u<=w;u+=2.5)beam(0x8e959b,u,.62,3.03,u,2.42,3.03,.035);
+ for(let i=0,u=2;u<w-1;i++,u+=2.3){
+  if(abs(u-23.6)<1.8)continue;
+  let h=1.5+(i*7%5)*.2;leafy(data,...p(u,.05,1.8+(i%3)*.22),2.3,h,0);
+  if(i%4===1)for(let j=0;j<7;j++)globe(b,0xdc8fa8,...p(u+sin(j*2.4)*.7,h*.55+(j%3)*.25,2+cos(j*2.4)*.35),.1,.09,.1,5,3)
+ }
+ plaque(data,S,7,31,1.1,3.2,2.1,1.05);
 }
 function schoolGround(data,S,k){
  let {w,p,a,boxAt:B,flatAt:F,win,beam}=localTools(data,S),X=w/2,hi=k===5,primary=k===4,clinic=k===9,kinder=k===14,D=clinic?3.28:primary?9.34:kinder?4.2:7;
@@ -6259,7 +6343,7 @@ function prepareStreets(){
  let spec={S,k,id,title,caption,views};
  pointsOfInterest.push(spec);tourLots.push(spec);
  add(x,z,data=>{
- if(k<3)skylineTower(data,S,k);else if(k===3||k===6)homesSpecial(data,S,k);else if(k===8)parkCorner(data,S);else schoolGround(data,S,k)
+ if(k<3)skylineTower(data,S,k);else if(k===3)house32(data,S);else if(k===6)homesSpecial(data,S,k);else if(k===8)parkCorner(data,S);else if(k===16)schoolBack(data,S);else schoolGround(data,S,k)
  })
  };
  let roadSide=(name,x,z,side,dist,w)=>{
@@ -6273,6 +6357,7 @@ function prepareStreets(){
  [[[38,3,523,96,32,571,85],[43,3.7,545,127,43,544,84],[89,3,454,129,43,542,84]][k],[[80,3.3,455,90,43,569,78],[104,3.3,455,138,42,538,82],[43,3,537,161,50,491,75]][k]])
  }
  named(587,3,stationFace(405.9,283,-1.408,24),address('Бар-Йехуда, 32','בר יהודה 32','Bar Yehuda 32'),address('1990-е · Балконы в шахматном порядке','שנות ה־90 · מרפסות מדורגות','1990s · Staggered balconies'));
+ named(480,16,makeAxis(0,[431.3,234.3],[420.84,296.34]),address('Школа · со стороны Бар-Йехуда','בית ספר · מצד בר יהודה','School · Bar Yehuda side'),address('Запасной вход · напротив дома 32','כניסת חירום · מול מספר 32','Emergency entrance · opposite no. 32'));
  let ort=spawnOn('Ort Israel',950,349),g=ort.g;
  function side(d,w){let [x,z]=pos(g,ort.t,d*7.24);return stationFace(x,z,g.a+d*pi/2,w)}
  named(744,4,side(1,36),address('Школа Бен-Гурион','בית ספר בן גוריון','Ben Gurion School'),address('Орт Исраэль · Справа на юг · 1–6 классы','אורט ישראל · מימין דרומה · א–ו','Ort Israel · Right heading south · Grades 1–6'));
@@ -6799,14 +6884,16 @@ function outdoorParking(){
 }
 let parkX=-1e8,parkZ=-1e8;
 function displayStreetCars(x,z){
- if(!renderer||map!==BAT)return;
+ if(!renderer||map!==BAT&&!lots20.length)return;parkTextures||=shadow(3.02,5.91);
  let R=opts.light?96:148;
  if(parkPool.length&&abs(x-parkX)+abs(z-parkZ)<3.1)return;parkX=x;parkZ=z;
- let visible=around(parkGrid,x,z,R).filter(o=>(o.x-x)**2+(o.z-z)**2<R*R);
- visible.sort((a,b)=>hypot(a.x-x,a.z-z)-hypot(b.x-x,b.z-z));
+ // cars under houses are half hidden: show them nearer only, and never instead of the cars along the street
+ let L=opts.light?55:90,far=o=>hypot(o.x-x,o.z-z)*(o.under?1.6:1);
+ let visible=around(parkGrid,x,z,R).filter(o=>(o.x-x)**2+(o.z-z)**2<(o.under?L*L:R*R));
+ visible.sort((a,b)=>far(a)-far(b));
  let j=0;
- for(let v of visible.slice(0,opts.light?67:140)){
- let close=hypot(x-v.x,z-v.z)<(opts.light?36:53),geo=parkedBody(v.model,v.color,!close,(v.key>>>5)%streetMix20[v.model].length),obj=parkPool[j++];
+ for(let v of visible.slice(0,opts.light?80:160)){
+ let close=far(v)<(opts.light?36:53),geo=parkedBody(v.model,v.color,!close,(v.key>>>5)%streetMix20[v.model].length),obj=parkPool[j++];
  if(!obj){
  obj=new T.Mesh(geo,solid);obj.userData.trafficShell=true;
  let sh=parkTextures.clone();sh.userData.trafficShell=true;obj.add(sh);world.add(obj);parkPool.push(obj)
@@ -9561,11 +9648,11 @@ function destination19(obj,txt,L,Y=2.718){
 }
 const block19=[
  [592,42,'השקמה',4,6,'#ccc4b9',.72],[315,47,'השקמה',4,6,'#c5c0b6',.49],[56,49,'השקמה',4,7,'#c3b9ab',.84],
- [411,26,'בר יהודה',6,6,'#ffffff',0],[548,28,'בר יהודה',6,6,'#b5bbc2',0],[344,42,'בר יהודה',5,7,'#fdfbf9',.19],[842,8,'יצחק שדה',7,36,'#f6f5f2',0]
+ [411,26,'בר יהודה',6,6,'#ffffff',0],[548,28,'בר יהודה',6,6,'#b5bbc2',0],[344,42,'בר יהודה',5,7,'#fdfbf9',.19],[298,34,'בר יהודה',2,4,'#d8bf9a',0],[545,36,'בר יהודה',2,4,'#d8bf9a',0],[842,8,'יצחק שדה',7,36,'#f6f5f2',0]
 ];
 for(let [id,num,road,k,n,color,works] of block19){
  let H=BAT.B[id],P=H[2],x=0,z=0;for(let [a,b] of P){x+=a/P.length;z+=b/P.length}
- H.known19={num,road,k,n,color,works};H[0]=n;H[1]=color;
+ H.known19={num,road,k,n,color,works,lane:num===34||num===36};H[0]=n;H[1]=color;
  if(!BAT.A.some(a=>a[2]==num&&a[3]===road))BAT.A.push([x,z,String(num),road])
 }
 function works19(b,S,H,front,h,w,G){
@@ -10060,11 +10147,110 @@ function inEntry20(x,z,m=0,interior=false){
   if(f>=-u.gap-.55-m&&f<=(interior?u.deep:.7)+m&&abs(q)<(interior&&f>.2?u.w:2.53)+m)return true
  }return false
 }
+// In Israel an old block on columns has one entrance in the middle and cars on both sides, four or five each.
+const israel26=()=>!world26&&(map===BAT||map.lat>29.4&&map.lat<33.34&&map.lon>34.2&&map.lon<35.9);
+// Columns and parked cars of one lot. One bay by the entrance stays free for the player.
+function bays26(u,num){
+ let {x,z,a,c,s,count}=u,at=(q,t)=>[x+q*c+t*s,z+q*s-t*c];
+ for(let d of [-1,1]){
+  for(let j=0;j<=count;j++){
+   if(j%2&&j!==count)continue;
+   for(let edge of [2.83,7.89]){
+    let [X,Z]=at(edge*d,.25+j*2.78);
+    if(!clearFromRoad(X,Z,.48)||!trackClear19(X,Z,.9))return false;
+    u.posts.push({x:X,z:Z,y:0,a,half:.19,len:.18,hard:true,column:true,v:0})
+   }
+  }
+  for(let j=0;j<count;j++){
+   let [X,Z]=at(d*5.37,.25+(j+.5)*2.78);
+   if(!trackClear19(X,Z,3.9)||!clearFromRoad(X,Z,2.45))return false;
+   let K=(num+81*d+31*j)>>>0;
+   if(!(j===0&&d===1))u.cars.push({x:X,z:Z,a:a+pi/2*(K%2?1:-1),key:K,model:K%3,color:paints[(K>>>2)%paints.length],v:0,parked:true,kind:0,n:-1,under:true,obj:{model:K%3}})
+  }
+ }
+ return true
+}
+function addLot26(u,houses){
+ for(let post of u.posts)binPoint(pillars20,post.x,post.z,post);
+ for(let H of houses)garages20.set(H,u);
+ u.owner=houses[0];lots20.push(u);
+ for(let i=floor((u.x-24)/64);i<=floor((u.x+24)/64);i++)for(let j=floor((u.z-24)/64);j<=floor((u.z+24)/64);j++)binPoint(entries20,i*64,j*64,u);
+ for(let v of u.cars){binPoint(parkGrid,v.x,v.z,v);bayTotal++}
+}
+// Two neighbouring old blocks: a shared lane between them, open to the sky, with the bays under both.
+// The pairs are chosen and their two facing walls moved once per map; every rebuild reuses them.
+function pairLanes26(){
+ let list=[],used=new Set(),half=2.75,pairs=[],own=new Set(map.B),grid=new Map();
+ // cheap test first: only houses that stand side by side are worth measuring properly
+ let plots=new Map(),all=[],size=H=>H[2].length===4&&own.has(H);
+ for(let ch of chunks)for(let H of ch.houses){
+  if(!size(H)||H.industry||H.facility21||H.known19&&!H.known19.lane||H[0]>6)continue;
+  let P=H[2],x=(P[0][0]+P[2][0])/2,z=(P[0][1]+P[2][1])/2;all.push({H,x,z});binPoint(plots,x,z,all[all.length-1])
+ }
+ function beside(A){
+  let [p,q]=A.H[2],l=hypot(q[0]-p[0],q[1]-p[1])||1,c=(q[0]-p[0])/l,s=(q[1]-p[1])/l;
+  let box=H=>{let u=[],v=[];for(let [x,z] of H[2]){u.push(x*c+z*s);v.push(z*c-x*s)}return [min(...u),max(...u),min(...v),max(...v)]},a=box(A.H);
+  return around(plots,A.x,A.z,60).some(B=>{
+   if(B===A||hypot(B.x-A.x,B.z-A.z)>60)return false;
+   let b=box(B.H);return [[0,2],[2,0]].some(([i,j])=>{
+    let room=max(b[i]-a[i+1],a[i]-b[i+1]);return room>0&&room<6.5&&min(a[j+1],b[j+1])-max(a[j],b[j])>10
+   })
+  })
+ }
+ for(let V of all){
+  let H=V.H,P=H[2];if(map===BAT&&[...lots,...districtLots].some(l=>BAT.B[l.id]===H)||!beside(V))continue;
+  let F=facadeData(H);if(F.fixed||F.k>=8||F.n<3||F.n>6||F.distance>13||F.distance<1.1)continue;
+  let A=P[F.idx],B=P[(F.idx+1)%4],S=F.sign>0?makeAxis(0,B,A):makeAxis(0,A,B);
+  if(P.some((p,j)=>{let q=P[(j+1)%4];return abs(sin(2*(atan2(q[1]-p[1],q[0]-p[0])-S.a)))>.105}))continue;
+  let [x,,z]=S.p(S.w/2,0),v={H,F,x,z,a:S.a};list.push(v);binPoint(grid,x,z,v)
+ }
+ // the pair seen on Bar Yehuda goes first, then every other pair that fits
+ list.sort((A,B)=>!!B.H.known19?.lane-!!A.H.known19?.lane);
+ for(let A of list){
+  if(used.has(A.H))continue;
+  let c=cos(A.a),s=sin(A.a),box=H=>{
+   let q=[],t=[];for(let [x,z] of H[2]){q.push((x-A.x)*c+(z-A.z)*s);t.push((x-A.x)*s-(z-A.z)*c)}
+   return {q0:min(...q),q1:max(...q),t0:min(...t),t1:max(...t)}
+  },a=box(A.H);
+  for(let B of around(grid,A.x,A.z,60,true)){
+   if(B===A||used.has(B.H)||hypot(B.x-A.x,B.z-A.z)>60||cos(B.a-A.a)<.995)continue;
+   let b=box(B.H),room=b.q0-a.q1,front=max(a.t0,b.t0),deep=min(a.t1,b.t1)-front,m=(a.q1+b.q0)/2;
+   if(room<.4||room>half*2+.05||deep<11.6||abs(a.t0-b.t0)>4||m-half-a.q0<8.5||b.q1-m-half<8.5)continue;
+   let x=A.x+m*c+front*s,z=A.z+m*s-front*c,E=near(x,z),g=E.g;
+   if(abs(sin(g.a-A.a))<.97||g.rd.local||express20(g)||g.circle||map===BAT&&!g.skin||g.rd.lanes>2||g.rd.width>5.1||E.y>.4||min(E.t,g.l-E.t)<5||!trackClear19(x,z,10)||junctionBusy(g,x,z,4))continue;
+   let gap=(E.d-g.rd.width)/abs(sin(g.a-A.a));if(gap<1.1||gap>13)continue;
+   let count=deep>=14.75?5:4,u={x,z,w:8.1,a:A.a,c,s,deep:count*2.78+.7,gap,count,posts:[],cars:[]};
+   if(!bays26(u,A.F.num))continue;
+   // move only the two facing walls, so the lane is the same width everywhere
+   for(let [H,F,d,edge] of [[A.H,A.F,1,m-half],[B.H,B.F,-1,m+half]]){
+    H.visualSeed=F.num; // same look after the outline changes
+    for(let p of H[2]){
+     let q=(p[0]-A.x)*c+(p[1]-A.z)*s;
+     if((q-edge)*d>0){p[0]+=(edge-q)*c;p[1]+=(edge-q)*s}
+    }
+    districtCache.delete(H)
+   }
+   let a2=box(A.H),b2=box(B.H);
+   pairs.push({houses:[A.H,B.H],x,z,a:A.a,c,s,gap,count,deep:u.deep,num:A.F.num,core:[[-1,m-a2.q0,a2.t1-front],[1,b2.q1-m,b2.t1-front]]});
+   used.add(A.H);used.add(B.H);
+   break
+  }
+ }
+ return pairs
+}
+function planLanes26(){
+ if(!israel26()||park19)return;
+ map.lanes26||=pairLanes26();
+ for(let {houses,num,...p} of map.lanes26){
+  let E=near(p.x,p.z),u={...p,w:8.1,g:E.g,t:E.t,posts:[],cars:[]};
+  if(bays26(u,num))addLot26(u,houses)
+ }
+}
 // Select only existing residential footprints with space for two full rows and an unobstructed entrance.
 function chooseLot20(H,x,z){
- if(map!==BAT||park19||H.industry||H.known19||H[0]<3||H[0]>12||H[2].length!==4)return;
+ if(!israel26()||garages20.has(H)||park19||H.industry||H.known19||H[0]<3||H[0]>12||H[2].length!==4)return;
  let nearRoad=near(x,z),g=nearRoad.g;
- if(express20(g)||g.circle||g.rd.local||nearRoad.d>27||g.rd.lanes>2||!g.skin||g.rd.width>5.1||nearRoad.y>.25)return;
+ if(express20(g)||g.circle||g.rd.local||nearRoad.d>27||g.rd.lanes>2||map===BAT&&!g.skin||g.rd.width>5.1||nearRoad.y>.25)return;
  let F=facadeData(H);if(F.fixed||F.k===9||F.k===8||F.W<16.5||F.distance>12||F.distance<1.8)return;
  let P=H[2],A=P[F.idx],B=P[(F.idx+1)%4],S=F.sign>0?makeAxis(0,B,A):makeAxis(0,A,B),a=S.a,c=cos(a),s=sin(a);
  let [X,,Z]=S.p(S.w/2,0),D=(x-X)*s-(z-Z)*c,deep=2*D;
@@ -10073,32 +10259,14 @@ function chooseLot20(H,x,z){
  if(abs(sin(g.a-a))<.97||g.rd.local||min(E.t,g.l-E.t)<5||express20(g)||g.circle||E.y>.4)return;
  let gap=(E.d-g.rd.width)/abs(sin(g.a-a));
  if(gap<1.1||gap>13||!trackClear19(X,Z,10)||junctionBusy(g,X,Z,4))return;
- let count=deep>=14.75?5:4,u={x:X,z:Z,w:8.1,a,c,s,deep:count*2.78+.7,gap,count,g,t:E.t,seed:F.num,posts:[],cars:[]};
+ let count=deep>=14.75?5:4,u={x:X,z:Z,w:8.1,a,c,s,deep:count*2.78+.7,gap,count,g,t:E.t,posts:[],cars:[]};
  for(let j=0;j<4;j++){
   let p=P[j],q=P[(j+1)%4],a0=atan2(q[1]-p[1],q[0]-p[0]);
   if(abs(sin(2*(a0-a)))>.105)return
  }
- if(!clearFromRoad(x,z,6.25))return;
- for(let d of [-1,1]){
-  for(let j=0;j<=count;j++){
-   if(j%2&&j!==count)continue;
-   for(let edge of [2.83,7.89]){
-    let [X,,Z]=S.p(S.w*.5+edge*d,0,-(.25+j*2.78));
-    if(!clearFromRoad(X,Z,.48)||!trackClear19(X,Z,.9))return;
-    u.posts.push({x:X,z:Z,y:0,a,half:.19,len:.18,hard:true,column:true,v:0})
-   }
-  }
-  for(let j=0;j<count;j++){
-   let [X,,Z]=S.p(S.w*.5+d*5.37,0,-(.25+(j+.5)*2.78));
-   if(!trackClear19(X,Z,3.9)||!clearFromRoad(X,Z,2.45))return;
-   let K=(F.num+81*d+31*j)>>>0;
-   if(K%7<4&&!(j===0&&d===1))u.cars.push({x:X,z:Z,a:a+pi/2*(K%2?1:-1),key:K,model:K%3,color:paints[(K>>>2)%paints.length],v:0,parked:true,kind:0,n:-1,obj:{model:K%3}})
-  }
- }
- for(let post of u.posts)binPoint(pillars20,post.x,post.z,post);
- garages20.set(H,u);lots20.push(u);
- for(let i=floor((X-24)/64);i<=floor((X+24)/64);i++)for(let j=floor((Z-24)/64);j<=floor((Z+24)/64);j++)binPoint(entries20,i*64,j*64,u);
- for(let v of u.cars){binPoint(parkGrid,v.x,v.z,v);bayTotal++}
+ if(!clearFromRoad(x,z,6.25)||!bays26(u,F.num))return;
+ u.core=[[-1,S.w/2,deep],[1,S.w/2,deep]];
+ addLot26(u,[H])
 }
 function underHouse20(u,b){
  let {x,z,a,c,s,deep,gap,count,posts}=u;
@@ -10120,6 +10288,13 @@ function underHouse20(u,b){
   }
   box(b,0xc7c7bb,x+d*8.07*c+s*deep*.5,2.47,z+d*8.07*s-c*deep*.5,.43,.29,deep,a);
   if(gap>3)box(b,0xddd5c3,x+d*2.7*c-s*(gap-2)*.5,0,z+d*2.7*s+c*(gap-2)*.5,.18,.63,gap-2,a)
+ }
+ for(let [d,far,end] of u.core||[]){
+  let w=far-8.5,t0=.4,t1=end-.4;if(w<1||t1<3)continue;
+  let at=(q,t)=>[x+d*q*c+t*s,z+d*q*s-t*c],[X,Z]=at(8.25+w*.5,(t0+t1)/2),[U,V]=at(8.23,min(deep,t1)*.55),[m,n]=at(8.25+w*.5,t0-.03);
+  box(b,0xd6c4a6,X,0,Z,w,2.7,t1-t0,a);
+  box(b,0x4b3a30,U,0,V,.08,2.15,1.15,a);
+  box(b,0x4b3a30,m,0,n,min(1.3,w*.5),2.15,.08,a)
  }
 }
 let glowMat20;
@@ -12382,7 +12557,7 @@ function launch22(){
  row(key('model','car',opts.vehicle===0?badge():garageTitle(),'', 'model22')+key('controls21','stick22',touch?L('Джойстик','ג׳ויסטיק','Joystick'):ctrlTitle21()),'config22')+
  row(key('park19','park21',parkingTitle19())+(theoryOK()?key('study','lesson',studyTitle()):key('regionInfo','globe',activeCountry())),'config22')+
  row(key('time22',null,'5:00','',chosen(!opts.mode))+key('free22',null,'∞','',chosen(opts.mode)+' inf22')+btn('start',tr('drive')+icon('arrow'),'primary start22'),'run22')+
- '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.5.0</small>'+credit
+ '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.6.0</small>'+credit
 }
 syms.stick22='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0';
 function dashKey22(dx,dy){
@@ -12393,7 +12568,7 @@ function dashKey22(dx,dy){
 }
 function refreshButton22(){
  let web=/^https?:$/.test(location.protocol)&&location.hostname!=='drivelocal.invalid'&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent);
- return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.5.0','wide'):'<small class="wide">DriveLocal 2.5.0</small>'
+ return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.6.0','wide'):'<small class="wide">DriveLocal 2.6.0</small>'
 }
 function tools22(a){
  if(pick25(a))return true;
