@@ -4646,7 +4646,7 @@ function lesson(dt){
  }
  if(f< -4)o.waited=false;o.prev=f
  }
- run.bus=busway.length&&!bad&&km>4&&buswayNear(p.x,p.z).d<2.9?run.bus+dt:0;
+ run.bus=busway.length&&!bad&&km>4&&buswayNear(p.x,p.z)?.d<2.9?run.bus+dt:0;
  if(run.bus>.1){alerts.push([0,'busway']);if(run.bus>=1.2&&run.bus-dt<1.2)ruleFault('busway',12,6)}
  let hit=null,close=false;
  if(abs(p.y||0)<2.4)for(let u of nearRail19)if(overlap(u.x,u.z,u.a,7.56,2.55))hit=u;
@@ -11571,7 +11571,7 @@ function dashKey22(dx,dy){
 }
 function refreshButton22(){
  let web=/^https?:$/.test(location.protocol)&&location.hostname!=='drivelocal.invalid'&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent);
- return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.3.0','wide'):'<small class="wide">DriveLocal 2.3.0</small>'
+ return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.3.1','wide'):'<small class="wide">DriveLocal 2.3.1</small>'
 }
 function tools22(a){
  if(pick25(a))return true;
@@ -12307,6 +12307,7 @@ addEventListener('blur',()=>{endVoice();clearKeys();pause()});document.addEventL
 addEventListener('resize',()=>{resize();if(state==='play')fitHUD();if(state==='atlas')paintAtlas();dirty=true});
 let last=0,tick=0,acc=0,density=1,lastRender=0;
 function frame(ms){
+ requestAnimationFrame(frame);
  let wall=max(0,(ms-last)*.001),dt=clamp(wall,0,.16);last=ms;
  readPad();fetchSky();weatherFX(ms);
  if(state==='play'){
@@ -12314,14 +12315,13 @@ function frame(ms){
  if(driveStamp===null){wall=0;dt=0;acc=0}
  driveStamp=ms;
  let ratio=dt>0?wall/dt:1;
- acc+=dt;while(acc>=1/60&&state==='play'){simulate(1/60,ratio/60);acc-=1/60}
+ acc=min(acc+dt,.2);while(acc>=1/60&&state==='play'){acc-=1/60;try{simulate(1/60,ratio/60)}catch(e){console.error(e)}}
  project();dirty=false;if(ms-tick>44){tick=ms;preloadDistrict();surveyTick21(ms);updateHUD();audioLevel()}
  }else if(state==='cinema'){lastRender=0;filmTick(cinema.stamp===null?0:clamp(wall,0,.35));cinema.stamp=ms
  }else{
  lastRender=0;if(state==='wheel'&&ms-tick>100){showCalibration();tick=ms}
  if(dirty){if(state==='home'){updateSignals(0);updateTraffic(0)}project();dirty=false}
  }
- requestAnimationFrame(frame)
 }
 function boot(){
  if(navigator.userAgent.includes('DriveLocalMobile')||navigator.maxTouchPoints&&!/Android.*TV|GoogleTV|DriveLocalTV/.test(navigator.userAgent))document.body.classList.add('mobile');
