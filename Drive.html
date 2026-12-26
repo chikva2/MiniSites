@@ -772,10 +772,10 @@ body.mobile #game.sideMap #mapbox{width:min(29vw,37vh);height:min(29vw,37vh);bot
 #hands21[data-gear=R] .shift21 button[aria-pressed=true]{background:#ffa387}
 .analog21 #gear,.analog21 #hold21{display:none!important}
 .analog21 #tip{max-width:34vw;bottom:3%;font-size:max(10px,1.9vh)}
-body .analog21 #mapbox{bottom:36vh;left:4vw;width:min(13vw,22vh);height:min(13vw,22vh)}
-body .analog21 #dial{bottom:37vh;right:4vw;width:min(13vw,22vh);height:min(13vw,22vh)}
+body .analog21 #mapbox{bottom:36%;left:4vw;width:min(13vw,22vh);height:min(13vw,22vh)}
+body .analog21 #dial{bottom:37%;right:4vw;width:min(13vw,22vh);height:min(13vw,22vh)}
 body .analog21 #dial b{font-size:min(6vw,9vh);margin:0}body .analog21 #dial span{font-size:1.9vh}
-body .analog21 #limit{bottom:calc(37vh + min(9vw,15vh));right:calc(3vw + min(10vw,17vh));font-size:3.2vh}
+body .analog21 #limit{bottom:calc(37% + min(9vw,15vh));right:calc(3vw + min(10vw,17vh));font-size:3.2vh}
 @media(orientation:portrait){
  #hands21{--joy:clamp(102px,31vw,194px);--foot:clamp(47px,13vw,92px)}
  body .analog21 #mapbox,body .analog21 #dial{width:24vw;height:24vw;bottom:27vh}
@@ -792,7 +792,8 @@ body .analog21 #limit{bottom:calc(37vh + min(9vw,15vh));right:calc(3vw + min(10v
 #game.analog21 #parkHint19{max-width:34vw;text-align:center}
 .analog21 #hands21 .pedal21 bdi{font-size:max(10px,1em)}
 .analog21 .wing19{top:24%;width:min(15vw,25vh)}
-#game.analog21.sideMap #mapbox{bottom:36vh;left:1.8vw;height:min(22vw,28vh);width:min(22vw,28vh)}
+#game.analog21.sideMap #mapbox{bottom:36%;left:1.8vw;height:min(22vw,28vh);width:min(22vw,28vh)}
+@media(orientation:landscape){body.mobile #game.analog21.sideMap #mapbox{bottom:37%;height:33%;width:auto;aspect-ratio:1}}
 #game.analog21.sideMap #left19{width:min(13vw,21vh);top:23.6%}
 #game:has(#gm21) #left19{top:21.5%;width:min(13vw,19vh)}
 #game.analog21:has(#gm21) #left19{left:1.8vw;top:17%;width:min(12vw,19vh)}
@@ -1457,9 +1458,169 @@ function panel(b,c,a,d,e,f,i,w=1,h=1){
  quad(b,c,a,d,e,f);let l=i%4*.25+.001,r=l+.248*w,v=1-floor(i/4)*.25-.001,t=v-.248*h;
  b.uv.push(l,t,r,t,r,v,l,t,r,v,l,v)
 }
+// Where a ramp crosses an elevated street (the Ayalon bridges) there is one open junction: street and ramp share
+// its asphalt, no rail, wall or kerb runs across it, and it gets lights and blue highway signs. The striped areas
+// between a ramp and the highway are open in the same way.
+let junctions26=[],gores26=[],open26=new Map();
+function openBox26(j){
+ let r=hypot(j.u,j.v);
+ for(let a=floor((j.x-r)/32);a<=floor((j.x+r)/32);a++)for(let b=floor((j.z-r)/32);b<=floor((j.z+r)/32);b++){
+  let k=a+':'+b,l=open26.get(k);if(!l)open26.set(k,l=[]);l.push(j)
+ }
+}
+function inBox26(x,z,y){
+ let l=open26.size&&open26.get(floor(x/32)+':'+floor(z/32));if(!l)return false;
+ for(let j of l){
+  if(y!=null&&abs(y-j.y)>2.75)continue;
+  let X=x-j.x,Z=z-j.z;if(abs(X*j.s-Z*j.c)<j.u&&abs(X*j.c+Z*j.s)<j.v)return true
+ }return false
+}
+// Follow a ramp to the highway it serves; null when a city street comes first.
+function ramp26(g,fwd){
+ for(let i=0,seen=new Set();i<220&&g&&!seen.has(g);i++){
+  seen.add(g);if(g.rd.route20&&!g.rd.ramp)return g;
+  let n=fwd?g.B:g.A,a=g.a;if(n.all.some(h=>!h.rd.ramp&&!h.rd.fast))return null;
+  g=n.all.filter(h=>h!==g&&(fwd?h.A===n:h.B===n)).sort((h,k)=>cos(k.a-a)-cos(h.a-a))[0]
+ }return null
+}
+function planJunctions26(){
+ let found=[];
+ for(let n of nodes.values()){
+  let g=n.all.find(g=>!express20(g)&&!isCircle(g)&&pitchAt(g,g.A===n?0:g.l)>2&&n.all.some(r=>express20(r)&&abs(cos(r.a-g.a))<.55));
+  if(!g)continue;
+  let j=found.find(k=>hypot(k.nodes[0].x-n.x,k.nodes[0].z-n.z)<30);
+  if(!j)found.push(j={nodes:[],g});j.nodes.push(n)
+ }
+ for(let {nodes:N,g} of found){
+  let x=0,z=0,y=0,across=0,w=0,{s,c}=g;
+  for(let n of N){let h=n.all[0];x+=n.x/N.length;z+=n.z/N.length;y+=pitchAt(h,h.A===n?0:h.l)/N.length}
+  for(let n of N){across=max(across,abs((n.x-x)*c+(n.z-z)*s));for(let h of n.all)if(!express20(h))w=max(w,h.rd.width)}
+  let j={x,z,y,s,c,u:9.5,v:across+w+.6,nodes:N};junctions26.push(j);openBox26(j)
+ }
+ // Ramps are named for where they go instead of a bare "Exit".
+ for(let rd of cityRoads){
+  if(!rd?.ramp||rd.name&&rd.name!=='Exit')continue;
+  let g=rd.list[rd.list.length>>1],to=g&&ramp26(g,true),m=to||g&&ramp26(g,false);if(!m)continue;
+  let [he,en,ru]=cos(m.a)>0?['צפון','North','Север']:['דרום','South','Юг'];
+  if(to){rd.name='To Ayalon '+en;rd.he='לאיילון '+he;rd.ru='На Аялон '+ru}
+  else{rd.name='From Ayalon';rd.he='מאיילון';rd.ru='С Аялона'}
+ }
+ // The short piece across a junction belongs to the way down: it carries that name, not "From Ayalon".
+ for(let j of junctions26){
+  let on=j.nodes.flatMap(n=>n.all.filter(r=>r.rd.ramp&&r.A===n&&r.rd.name.startsWith('To ')))[0];
+  if(on)for(let n of j.nodes)for(let g of n.all)if(express20(g)&&inBox26(g.A.x,g.A.z)&&inBox26(g.B.x,g.B.z))g.rd={...g.rd,name:on.rd.name,he:on.rd.he,ru:on.rd.ru}
+ }
+ planGores26()
+}
+// The wedge between a joining (or leaving) ramp and the highway: paved and striped, with nothing standing in it.
+function planGores26(){
+ for(let start of segments){
+  if(!start.rd.ramp)continue;
+  for(let end of [1,-1]){
+   let node=end>0?start.B:start.A;if(!node.all.some(h=>h.rd.route20&&!h.rd.ramp))continue;
+   let g=start,done=0,last=null;
+   for(let d=1.3;d<90&&g;d+=2.6){
+    while(d-done>g.l){
+     done+=g.l;let n=end>0?g.A:g.B,a=g.a;g=n.all.find(h=>h!==g&&h.rd.ramp&&(end>0?h.B===n:h.A===n)&&cos(h.a-a)>.7);if(!g)break
+    }
+    if(!g)break;
+    let t=end>0?g.l-(d-done):d-done,[x,z]=pos(g,t),y=pitchAt(g,t),best=null,near=40;
+    for(let h of around(wayGrid,x,z,30,true)){
+     if(!h.rd.route20||h.rd.ramp||cos(h.a-g.a)<.8)continue;
+     let X=x-h.A.x,Z=z-h.A.z,k=clamp(X*h.s-Z*h.c,0,h.l),[u,v]=pos(h,k),q=hypot(x-u,z-v);
+     if(q<near&&abs(pitchAt(h,k)-y)<1.5){near=q;best={u,v,w:h.rd.width,h}}
+    }
+    if(!best)break;
+    let gap=near-best.w-g.rd.width;if(gap>3.6)break;
+    if(gap<.3){last=null;continue}
+    let nx=(x-best.u)/near,nz=(z-best.v)/near,
+     a=[best.u+nx*(best.w-.1),y,best.v+nz*(best.w-.1)],b=[x-nx*(g.rd.width-.1),y,z-nz*(g.rd.width-.1)],gore={a,b,last,y};
+    gores26.push(gore);last=gore;
+    openBox26({x:(a[0]+b[0])/2,z:(a[2]+b[2])/2,y,s:best.h.s,c:best.h.c,u:1.6,v:gap/2+.7})
+   }
+  }
+ }
+}
+function drawGore26(road,b,gore){
+ let {a,b:e,last,y}=gore;if(!last)return;
+ let P=(p,h)=>[p[0],p[1]+h,p[2]],i0=road.p.length;
+ quad(road,0x535e6d,P(last.a,-.004),P(last.b,-.004),P(e,-.004),P(a,-.004));
+ quad(road,0x535e6d,P(a,-.004),P(e,-.004),P(last.b,-.004),P(last.a,-.004));
+ for(let i=i0;i<road.p.length;i+=3)road.uv.push(road.p[i]/4,road.p[i+2]/4);
+ let line=(p,q,W,col)=>{let dx=q[0]-p[0],dz=q[2]-p[2],l=hypot(dx,dz);if(l>.05)flat(b,col,(p[0]+q[0])/2,(p[1]+q[1])/2+.042,(p[2]+q[2])/2,W,l,atan2(dx,-dz))};
+ line(last.a,a,.16,0xf2f0e8);line(last.b,e,.16,0xf2f0e8);line(last.a,e,.42,0xf2f0e8)
+}
+function pave26(road,j){
+ let legs=[...new Set(j.nodes.flatMap(n=>n.all.flatMap(g=>[g,...g.A.all,...g.B.all])))].filter(g=>max(g.h0,g.h1)>2);
+ // The asphalt lies on the highest leg under each point, so no deck or pavement below it shows through.
+ let P=(t,q)=>{let x=j.x+t*j.s+q*j.c,z=j.z-t*j.c+q*j.s,best=1e9,y=j.y,top=-1e9;
+  for(let g of legs){let X=x-g.A.x,Z=z-g.A.z,k=clamp(X*g.s-Z*g.c,0,g.l),d=hypot(X-g.s*k,Z+g.c*k),h=pitchAt(g,k);
+   if(d<best){best=d;y=h}if(d<g.rd.width+1.1)top=max(top,h)}
+  return [x,(top>-1e9?top:y)-.005,z]};
+ let n=ceil(2*j.u/1.4),m=ceil(2*j.v/1.4),i0=road.p.length;
+ for(let i=0;i<n;i++)for(let k=0;k<m;k++){
+  let t=-j.u+i*2*j.u/n,T=t+2*j.u/n,q=-j.v+k*2*j.v/m,Q=q+2*j.v/m;
+  quad(road,0x535e6d,P(t,q),P(t,Q),P(T,Q),P(T,q))
+ }
+ for(let i=i0;i<road.p.length;i+=3)road.uv.push(road.p[i]/4,road.p[i+2]/4)
+}
+// A round or eight-sided plate facing drivers heading a.
+function plate26(x,y,z,a,r,sides,painter){
+ let tex=texture(128,128,painter),o=new T.Mesh(new T.CircleGeometry(r,sides,sides===8?pi/8:0),new T.MeshBasicMaterial({map:tex}));
+ o.rotation.y=-a;o.position.set(x-sin(a)*.15,y,z+cos(a)*.15);o.userData.board=true;world.add(o)
+}
+// Plates on the approach light: straight-or-left (or right), and the stop hand for when the lights are off.
+function lightPlates26(o,side){
+ let [x,z]=o.pole,y=o.y;
+ plate26(x,y+4.55,z,o.a,.42,28,(c,w,h)=>{
+  c.fillStyle='#1c55a5';c.fillRect(0,0,w,h);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=13;
+  let X=v=>64+side*v;c.beginPath();c.moveTo(X(-6),108);c.lineTo(X(-6),34);c.moveTo(X(-6),80);c.quadraticCurveTo(X(-4),58,X(26),56);c.stroke();
+  c.beginPath();c.moveTo(X(-6),12);c.lineTo(X(-24),38);c.lineTo(X(12),38);c.fill();c.beginPath();c.moveTo(X(48),56);c.lineTo(X(24),38);c.lineTo(X(24),74);c.fill()
+ });
+ plate26(x,y+2.55,z,o.a,.4,8,(c,w,h)=>{
+  c.fillStyle='#c4262e';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(9,9,110,110);c.fillStyle='#fff';
+  for(let i=0;i<4;i++)c.fillRect(43+i*12,30+(i===0?8:i===3?14:0),9,50);c.fillRect(43,66,45,36);
+  c.beginPath();c.moveTo(43,72);c.lineTo(28,60);c.lineTo(24,68);c.lineTo(43,96);c.fill()
+ })
+}
+// The big blue sign across the junction and the small route plate on the way down.
+function junctionSigns26(b){
+ for(let j of junctions26){
+  let ramps=[];for(let m of j.nodes)for(let r of m.all)if(r.rd.ramp&&r.A===m){let main=ramp26(r,true);if(main)ramps.push([r,main])}
+  for(let n of j.nodes)for(let g of n.all){
+   let d=g.B===n?1:-1;if(express20(g)||d<0&&g.rd.one||j.nodes.includes(d>0?g.A:g.B))continue;
+   let a=g.a+(d<0?pi:0);
+   for(let [r,main] of ramps){
+    let side=sin(r.a-a)>0?1:-1,[he,ar,en]=cos(main.a)>0?['צפון','شمال','North']:['דרום','جنوب','South'],
+     x=j.x+sin(a)*(j.u+1.6)+cos(a)*side*(j.v+1.4),z=j.z-cos(a)*(j.u+1.6)+sin(a)*side*(j.v+1.4),y=j.y+5.1;
+    for(let k of [-1.75,1.75])rod(b,0x9aa1a6,[x+cos(a)*k+sin(a)*.14,0,z+sin(a)*k-cos(a)*.14],[x+cos(a)*k+sin(a)*.14,y+1.2,z+sin(a)*k-cos(a)*.14],.13,.11,7);
+    box(b,0x8d949a,x+sin(a)*.06,y-1.45,z-cos(a)*.06,4.66,2.9,.06,a);
+    signPlane(world,x,y,z,a,4.6,2.85,(c,w,h)=>{
+     c.fillStyle='#1c55a5';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=9;c.strokeRect(11,11,w-22,h-22);
+     c.fillStyle='#fff';c.textAlign='center';c.font='bold 82px Arial';c.fillText('איילון '+he,w/2,98);c.font='bold 58px Arial';c.fillText('أيالون '+ar,w/2,176);c.font='bold 66px Arial';c.fillText('Ayalon '+en,w/2,252);
+     let X=v=>side<0?v:w-v;c.lineWidth=17;c.beginPath();c.moveTo(X(175),285);c.lineTo(X(93),355);c.stroke();c.beginPath();c.moveTo(X(66),378);c.lineTo(X(80),326);c.lineTo(X(123),375);c.fill();
+     c.fillRect(268,285,96,86);c.fillStyle='#1c55a5';c.fillRect(281,296,10,66);c.fillRect(341,296,10,66);c.fillRect(313,300,6,22);c.fillRect(313,336,6,22);
+     c.fillStyle='#fff';c.fillRect(400,290,150,76);c.fillStyle='#1c55a5';c.font='bold 66px Arial';c.fillText('20',475,352)
+    },640,400)
+   }
+  }
+  for(let [r,main] of ramps){
+   let g=r,path=[r];
+   while(path.length<80){let m=g.B,a=g.a;if(m.all.some(h=>h.rd.route20&&!h.rd.ramp))break;g=m.all.filter(h=>h.A===m&&h.rd.ramp).sort((h,k)=>cos(k.a-a)-cos(h.a-a))[0];if(!g)break;path.push(g)}
+   let back=62,i=path.length-1;while(i>0&&back>path[i].l)back-=path[i--].l;
+   let h=path[i],t=max(0,h.l-back),[x,z]=pos(h,t,h.rd.width+1.25),y=pitchAt(h,t),[he,ar,en]=cos(main.a)>0?['צפון','شمال','North']:['דרום','جنوب','South'];
+   rod(b,0x9aa1a6,[x+sin(h.a)*.08,0,z-cos(h.a)*.08],[x+sin(h.a)*.08,y+3.3,z-cos(h.a)*.08],.07,.07,7);
+   signPlane(world,x,y+2.75,z,h.a,1.05,1.75,(c,w,h)=>{
+    c.fillStyle='#f4f5f2';c.fillRect(0,0,w,h);c.strokeStyle='#c4262e';c.lineWidth=18;c.strokeRect(20,18,w-40,118);
+    c.fillStyle='#14202b';c.textAlign='center';c.font='bold 92px Arial';c.fillText('20',w/2,110);c.strokeStyle='#14202b';c.lineWidth=5;c.strokeRect(14,158,w-28,h-172);
+    c.font='bold 58px Arial';c.fillText(he,w/2,224);c.font='bold 46px Arial';c.fillText(ar,w/2,284);c.fillText(en,w/2,344)
+   },240,400)
+  }
+ }
+}
 function roadData(){
  districtCache=new WeakMap();
- segments=[];nodes=new Map();signals=[];starts=[];edgeCars=[];traffic=[];buildings=[];chunks=[];
+ segments=[];nodes=new Map();signals=[];starts=[];edgeCars=[];traffic=[];buildings=[];chunks=[];junctions26=[];gores26=[];open26=new Map();
  function node(p,y){let k=p.join(',')+'@'+round(y||0);if(!nodes.has(k))nodes.set(k,{x:p[0],z:p[1],links:[],all:[]});return nodes.get(k)}
  let id=-1;for(let d of map.R){id++;
  let [name,he,ru,one,type,limit,pts,n,w,flags=0,grades]=d;
@@ -1469,7 +1630,7 @@ function roadData(){
  for(let j=1;j<pts.length;j++){let A=node(pts[j-1],grades?.[j-1]),B=node(pts[j],grades?.[j]),x=B.x-A.x,z=B.z-A.z,l=hypot(x,z);if(l<.25)continue;
  let g={A,B,l,rd,h0:grades?.[j-1]||0,h1:grades?.[j]||0,s:x/l,c:-z/l,a:atan2(x,-z),part:j-1,id:segments.length,along};along+=l;segments.push(g);rd.list.push(g);A.links.push([g,1]);if(!one)B.links.push([g,-1]);A.all.push(g);B.all.push(g);
  }}
- gridRoads();surveyRoads21();initRoadwork();tapers21()
+ gridRoads();surveyRoads21();initRoadwork();tapers21();planJunctions26()
 }
 function near(x,z,angle=null,height=null){return streetAt(x,z,angle,height)}
 function lane(g,dir=1){
@@ -1613,6 +1774,8 @@ function fillChunk(ch){
  let b=buf(),wall=buf(),road=buf(),pan=buf(),walk=buf();
  if(ch.blocks)surfaceChunk(ch,b,road,walk);
  for(let g of ch.roads)makeGradedRoad(b,road,pan,g,walk);
+ for(let j of junctions26)if(cell(j.x,j.z)===ch)pave26(road,j);
+ for(let q of gores26)if(cell(q.a[0],q.a[2])===ch)drawGore26(road,b,q);
  let data={b,signs:pan,retail:buf(),art:buf(),glass:buf(),cloth:buf(),labels:buf(),leaves:buf(),numbers:buf()};
  for(let h of ch.houses){
  if(h.facility21)continue;
@@ -1651,7 +1814,7 @@ function buildScene(deferCars=false){
 
 
  }
- signalObjects();setupParking(b);loadWalls();readDetails();restoreSurveys21();outdoorParking();world.add(mesh(b),mesh(pan,signMat));
+ signalObjects();if(renderer)junctionSigns26(b);setupParking(b);loadWalls();readDetails();restoreSurveys21();outdoorParking();world.add(mesh(b),mesh(pan,signMat));
  walkingRoutes();streetFixtures();sidewalks22();routes22();
  // Freeze once after all fixtures have been drawn. The cell will only be read from now on.
  for(let ch of chunks)if(ch.staticB)for(let b of [ch.staticB,ch.staticP]){
@@ -5094,7 +5257,7 @@ function present(){
 function startRun(){clear21();if(rebuildRoads21&&!park19&&!trial)buildScene(true);
 
  endVoice();voiceState=null;
- clearKeys();impact=null;cinema=null;clock=0;acc=0;driveStamp=null;backOK=false;run={parked:new Set(),parkingTime:0,parkingAt:null,timed:!opts.mode,events:[],hits:[],tape:[],walkers:signals.filter(o=>o.walker),cut:0,score:0,gained:0,lost:0,clean:0,maxSpeed:0,dist:0,elapsed:0,valid:0,errors:0,crash:0,cd:{},off:0,respawn:0,wrong:0,bus:0,slow:0,tail:0,limit:50,notice:0,recent:null,done:false};
+ clearKeys();impact=null;cinema=null;clock=0;acc=0;driveStamp=null;backOK=false;run={parked:new Set(),parkingTime:0,parkingAt:null,timed:!opts.mode,events:[],hits:[],tape:[],walkers:signals.filter(o=>o.walker),cut:0,score:0,gained:0,lost:0,clean:0,maxSpeed:0,dist:0,elapsed:0,valid:0,errors:0,crash:0,cd:{},drove:0,earned:0,off:0,respawn:0,wrong:0,bus:0,slow:0,tail:0,limit:50,notice:0,recent:null,done:false};
  chooseWalks22();for(let o of signals){o.crossing=false;o.freeze=0;o.impactAt=null;o.walkTime=-1;o.walkDelay=0;o.walkDir=1;o.lastGrade=-99;o.stop=0;o.passed=false;o.waited=false;o.mayStop=false;o.prev=null;o.phase=-1}
  setupTraffic();present();run.limit=lastNear.g.rd.limit;alerts=[];flash=0;state='play';path21=null;renderUI();updateSignals(0);updateTraffic(0);saveFrame(true);project();updateHUD();audioStart();
  if(!trial&&!opts.instructor&&opts.voice&&voiceWelcome!==lang)announce('ok',0)
@@ -5146,7 +5309,7 @@ function lesson(dt,prior){
  run.limit=rd.limit;alerts=[];run.notice-=dt;run.respawn-=dt;
  let wrong=rd.one?n.sign===-1:n.q*(opts.left?-1:1)<-.75;
  let bounds=max(rd.width,edgeWidth(n.g,n.t,n.q*n.sign)-specs[opts.vehicle][4]*.5);
- let room=intersectionRadius(n),inTurn=room>0;
+ let room=intersectionRadius(n),inTurn=room>0||inBox26(p.x,p.z,p.y||0);
  if(bypass21()||inTurn||p.v<0||inEntry20(p.x,p.z,0,true))wrong=false;
  let bad=p.curb?p.curb.amount>.5:(!inTurn&&n.d>bounds+.04)||dividerContact(p),fast=gradeSpeed(km,rd);
  if(fast){alerts.push([0,'speed']);run.slow+=dt;if(run.slow>=1.15&&run.slow-dt<1.15)ruleFault('speed',km-rd.limit>30?30:km-rd.limit>20?24:6,3)}else run.slow=0;
@@ -5203,7 +5366,12 @@ function simulate(dt,wall=dt){
  if(impact){
  impact.t+=wall;if(impact.person){let o=impact.person;poseWalker(o,o.walkCode,clock,true);reactionPose(o,impact.t)}run.notice-=wall;flash=max(0,flash-dt);
  if(impact.t>=(impact.person?1.21:.74))(trial||park19?stopImpact:gameOver25)()
- }else simulateDrive(dt);
+ }else{
+ simulateDrive(dt);
+ // Points are earned at the wheel (moving, or waiting at a red light or for a pedestrian), faster on higher levels:
+ // a clean 5-minute trip gives 50 points on level 1 and 100 on level 6.
+ if(abs(player.v)>1||alerts.some(a=>a[0]<62&&(a[1]==='red'||a[1]==='amber'||a[1]==='walker'))){run.drove+=wall;run.earned+=wall*(.4+.1*opts.skill)/DRIVE_SECONDS}
+ }
  run.maxSpeed=max(abs(player.v)*3.6,run.maxSpeed);saveFrame();
  if(run.timed&&run.elapsed>=DRIVE_SECONDS)finishDrive()
 }
@@ -5504,11 +5672,13 @@ function streetAt(x,z,angle=null,h=null){
  let X=x-g.A.x,Z=z-g.A.z,t=clamp(X*g.s-Z*g.c,0,g.l),q=X*g.c+Z*g.s,L=X-g.s*t,M=Z+g.c*t,v=L*L+M*M;if(v>k+.1)return;
  let cs=angle===null?1:cos(angle-g.a),sign=cs<0?-1:1,y=pitchAt(g,t);
  let cost=v+5.6*(1-abs(cs))+(h===null?0:4.5*(y-h)**2);
- // The ramp centreline can lie within the through lane for the full length of the taper.
- if(g.rd.ramp&&angle!==null&&pool.some(h=>{
-  if(!h.rd.fast||h.rd.ramp||cos(h.a-angle)<.86||cos(h.a-g.a)<.83)return false;
-  let a=x-h.A.x,b=z-h.A.z,u=a*h.s-b*h.c;
-  return u>0&&u<h.l&&abs(a*h.c+b*h.s)<h.rd.width-.25&&abs(pitchAt(h,u)-y)<1.6
+ // The ramp centreline can lie within the through lane for the full length of the taper. Inside the lanes of the
+ // road being driven (a highway, or any street at the car's own height) the car stays on it: the slip road beside
+ // the Ayalon bridge climb must not pull the car down under the deck.
+ if(g.rd.ramp&&angle!==null&&pool.some(m=>{
+  if(!(m.rd.fast||h!==null)||m.rd.ramp||cos(m.a-angle)<.86||cos(m.a-g.a)<.83)return false;
+  let a=x-m.A.x,b=z-m.A.z,u=a*m.s-b*m.c;
+  return u>0&&u<m.l&&abs(a*m.c+b*m.s)<m.rd.width-.25&&(m.rd.fast?abs(pitchAt(m,u)-y)<1.6:abs(pitchAt(m,u)-h)<.5)
  }))cost+=225;
  if(cost<k){k=cost;best={g,t,q:q*sign,d:sqrt(v),sign,a:g.a+(sign<0?pi:0),x:x-L,z:z-M,y}}
  }
@@ -5522,6 +5692,7 @@ function edgeWidth(g,t,q){
  return bayWidth(g,t,q)
 }
 function clearFromRoad(x,z,margin,skip){
+ if(inBox26(x,z))return false;
  if(inEntry20(x,z,margin))return false;
  let bus=busway.length&&buswayNear(x,z);if(bus&&bus.d<3+margin)return false;
  for(let g of wayGrid.get(gridID(floor(x/64),floor(z/64)))||[]){
@@ -5628,9 +5799,11 @@ function sideNumbers25(n){
 function withNumber(n){let s=roadName(n.g.rd),no=nearbyNumber(n);return no?s+', '+no:s}
 function editGrade(stream,start,g){
  if(!g.h0&&!g.h1)return;
+ // A round cap reaching past an end follows the slope of the piece it lies on, so it never juts out above it.
+ let next=n=>n.all.length===2?n.all.find(h=>h!==g):null,before=next(g.A),after=next(g.B);
  for(let j=start;j<stream.p.length;j+=3){
- let t=(stream.p[j]-g.A.x)*g.s-(stream.p[j+2]-g.A.z)*g.c;
- stream.p[j+1]+=pitchAt(g,t)
+ let x=stream.p[j],z=stream.p[j+2],t=(x-g.A.x)*g.s-(z-g.A.z)*g.c,h=t<0?before:t>g.l?after:null;
+ stream.p[j+1]+=h?pitchAt(h,clamp((x-h.A.x)*h.s-(z-h.A.z)*h.c,0,h.l)):pitchAt(g,t)
  }
 }
 function makeGradedRoad(b,road,pan,g,walk){
@@ -6769,9 +6942,9 @@ function retreat(g,d,t,dist){
 }
 function signalObjects(){
  let grid=new Map(),lights=[],seen=new Set();
- function add(g,t,kind,dir,synthetic=false,offset=0,roundway=false,control=null){
+ function add(g,t,kind,dir,synthetic=false,offset=0,roundway=false,control=null,ramp=false){
  let [x,z]=pos(g,t),a=g.a+(dir<0?pi:0),s=sin(a),c=cos(a),w=g.rd.width;
- if(g.rd.fast||g.rd.ramp||isCircle(g)||!control&&(t<-.3||t>g.l+.3))return;
+ if(express20(g)&&!ramp||isCircle(g)||!control&&(t<-.3||t>g.l+.3))return;
  let side=dir*(opts.left?-1:1),q=g.rd.one?0:side*w/2,[X,Z]=pos(g,t,q);
  if(!control&&around(signGrid,X,Z,24).some(v=>!(roundway&&kind==='cross'&&v.kind==='yield')&&cos(v.a-a)>.68&&hypot(v.x-X,v.z-Z)<(kind==='light'?20:kind==='cross'?(v.kind==='light'?6:8):9)))return;
  let pole=null,base;
@@ -6790,7 +6963,7 @@ function signalObjects(){
  signals.push(o);binPoint(signGrid,X,Z,o);
  if(kind==='cross'){
  if(!signals.some(p=>p!==o&&p.kind==='cross'&&hypot(p.g.A.x+p.g.s*p.t-x,p.g.A.z-p.g.c*p.t-z)<3.4)){
- for(let j=-w+.48;j<w-.12;j+=.87){let [u,v]=pos(g,t,j);flat(b,0xf5f2e8,u,.048,v,.47,3.2,a)}
+ for(let j=-w+.48;j<w-.12;j+=.87){let [u,v]=pos(g,t,j);flat(b,0xf5f2e8,u,control?.lift26||.048,v,.47,3.2,a)}
  }
  if(!control)signboard(b,pan,g,t,dir,1)
  }else{
@@ -6826,7 +6999,9 @@ function signalObjects(){
  let f=mesh(faces);f.position.y=elevation;f.visible=false;world.add(f);o.lamp=f;o.col=f.geometry.attributes.color
  }else signboard(b,pan,g,t,dir,kind==='stop'?0:roundway?3:2)
  }
- if(elevation)for(let [stream,j] of [[b,startB],[pan,startP]])for(let i=j+1;i<stream.p.length;i+=3)stream.p[i]+=elevation;
+ // A crossing is paint: it lies along the slope instead of floating level at one height.
+  if(kind==='cross')for(let [stream,j] of [[b,startB],[pan,startP]])editGrade(stream,j,g);
+  else if(elevation)for(let [stream,j] of [[b,startB],[pan,startP]])for(let i=j+1;i<stream.p.length;i+=3)stream.p[i]+=elevation;
  return o
  }
  for(let [x,z,k] of signalList21){
@@ -6860,6 +7035,20 @@ function signalObjects(){
  if(!other)add(g,t+2.57*d,'cross',d,true,x.offset,false,x)
  }
  }
+ }
+ // Bridge junctions: lights on both carriageways and where the ramp comes up.
+ for(let j of junctions26){
+  let offset=round((j.x+j.z)/65)*2;
+  for(let n of j.nodes)for(let g of n.all){
+   let d=g.B===n?1:-1,far=d>0?g.A:g.B,ramp=express20(g);
+   if(d<0&&g.rd.one||j.nodes.includes(far)||ramp&&inBox26(far.x,far.z))continue;
+   let ahead=g.a+(d<0?pi:0),ret=max(1,(ramp?j.v+1.6:j.u+4.2)+(n.x-j.x)*sin(ahead)-(n.z-j.z)*cos(ahead));
+   let [h,t,back]=retreat(g,d,d>0?g.l:0,ret),o=add(h,t,'light',back,false,offset+(ramp?20:0),false,null,true);
+   if(!o||ramp)continue;
+   o.lift26=.1;let [H,T2,B]=retreat(g,d,d>0?g.l:0,max(.5,ret-2.6));add(H,T2,'cross',B,true,o.offset,false,o);
+   let turn=0;for(let m of j.nodes)for(let r of m.all)if(r.rd.ramp&&r.A===m&&ramp26(r,true))turn=sin(r.a-o.a)>0?1:-1;
+   if(turn&&o.pole&&renderer)lightPlates26(o,turn)
+  }
  }
  for(let [x,z,k] of signalList21){
  if(k===1)continue;
@@ -8124,7 +8313,7 @@ function makeDividers(){
  }
  let [X,Z]=pos(g,t,q);
  if(!trackClear19(X,Z,1.7)||roadsAt20(X,Z).some(h=>express20(h)&&segmentNear20(h,X,Z,W*.5+1.15)))continue;
- if(junctionBusy(g,X,Z,.98)||around(signGrid,X,Z,6).some(o=>o.kind==='cross'&&hypot(o.x-X,o.z-Z)<2.24))continue;
+ if(inBox26(X,Z,pitchAt(g,t))||junctionBusy(g,X,Z,.98)||around(signGrid,X,Z,6).some(o=>o.kind==='cross'&&hypot(o.x-X,o.z-Z)<2.24))continue;
  if(!dual&&W<.51&&abs(q)<r.width-.22)continue;
  if(bal&&X<340&&Z>467.8)continue;
  if(busway.length&&buswayNear(X,Z)?.d<3)continue;
@@ -9690,6 +9879,7 @@ let fences20=new Map(),entries20=new Map(),garages20=new WeakMap(),lots20=[],pil
 function express20(g){return !!(g.rd.fast||g.rd.ramp)}
 function roadsAt20(x,z){return wayGrid.get(gridID(floor(x/64),floor(z/64)))||[]}
 function roadMask20(x,z,y,margin,g=null,mark=false){
+ if(inBox26(x,z,y))return true;
  for(let h of roadsAt20(x,z)){
   if(h.id===g?.id)continue;
   let dx=x-h.A.x,dz=z-h.A.z,t=dx*h.s-dz*h.c,k=clamp(t,0,h.l),q=dx*h.c+dz*h.s;
@@ -9789,21 +9979,23 @@ function drawSide20(b,g,d,lo,hi){
   slab(0xd1cfc8,m,-.17,q,.43,.45,L+.055);
   if(wall){
    let H=outer?3.23:1.06,Q=q+d*.21;
-   slab(outer?0xd0c6ad:0xe0d6bc,m,.18,Q,.4,H,L+.045);
+   slab(outer?0xe9e7e0:0xe0d6bc,m,.18,Q,.4,H,L+.045);
+   // Ayalon walls: white corrugated concrete under the glass outside, open lattice and white panels on the other side.
+   if(outer)for(let t=u+.31,S=opts.light?1.24:.62;t<v-.1;t+=S)slab(0xd2d0c8,t,.3,Q-d*.21,.05,H-.14,.2);
    slab(0xb2aa98,m,.29,Q-d*.201,.05,.11,L);
    slab(0xe0dac9,m,H+.12,Q,.47,.15,L+.03);
    let N=ceil(L/(outer?3.5:3.1)),S=L/N;
    for(let j=0;j<N;j++){
     let t=u+(j+.5)*S,h=outer?1.73:1.22;
-    slab(outer?(j%3?0xbac3bc:0xabb7b5):0xa89b84,t,H+.26,Q,.14,h,S);
+    slab(outer?(j%3?0xb9d3d4:0xaecacd):j%3?0x8d8168:0xeceae3,t,H+.26,Q,.14,h,S);
     slab(outer?0x737f7f:0xe1d5b6,t-S/2,H+.1,Q,outer?.23:.35,h+.22,outer?.092:.25);
     if(outer){
      slab(0xc4c1b4,t-S/2,.12,Q-d*.208,.024,H,.045);
-     if((floor((g.along+t)/6)%7+7)%7===2)for(let i=0;i<4;i++){
+     if((floor((g.along+t)/6)%5+5)%5<3&&!(pitchAt(g,t)<3&&inBox26(...pos(g,t,Q))))for(let i=0;i<4;i++){
       let [X,Z]=pos(g,t+i*.75-1.08,Q+.28*d);
       globe(b,i%2?0x69843b:0x58763c,X,H+1.91+.18*sin(t+i),Z,.78,.41,.89,6,4)
      }
-    }else for(let k=0;k<4;k++){
+    }else if(j%3)for(let k=0;k<4;k++){
      let T=t+(k-1.5)*S*.21;
      for(let f of [-1,1]){
       let [x,z]=pos(g,T-.31,Q-.114*d),[X,Z]=pos(g,T+.31,Q-.114*d);
@@ -10670,12 +10862,18 @@ function deck21(b,g){
  let w=g.rd.width+.43;
  box(b,0x7e8281,...[...pos(g,g.l/2)].flatMap((v,i)=>i?[v]:[v,-.8]),2*w,.72,g.l+.12,g.a,true);
  if(min(g.h0,g.h1)<3.1||g.l<1)return;
+ let n=ceil(g.l/.8),L=g.l/n;
  for(let s of [-1,1]){
-  let [x,z]=pos(g,g.l/2,w*s);
-  if(roadMask20(x,z,pitchAt(g,g.l/2),.27,g))continue;
-  box(b,0xcdd0ca,x,-.53,z,.32,1.05,g.l+.025,g.a,true);
-  box(b,0x869aa1,x,.75,z,.14,.11,g.l,g.a,true);
-  for(let t=.2;t<g.l;t+=3.45){let [u,v]=pos(g,t,w*s);box(b,0x788692,u,.49,v,.09,.35,.09)}
+  let from=null;
+  for(let i=0;i<=n;i++){
+   let t=(i+.5)*L,[x,z]=pos(g,t,w*s);
+   if(i<n&&!roadMask20(x,z,pitchAt(g,t),.27,g)&&!atStation26(x,z)){from??=i*L;continue}
+   if(from==null)continue;
+   let m=(from+i*L)/2,len=i*L-from,[X,Z]=pos(g,m,w*s);
+   box(b,0xcdd0ca,X,-.53,Z,.32,1.05,len+.025,g.a,true);box(b,0x869aa1,X,.75,Z,.14,.11,len,g.a,true);
+   for(let T=from+.2;T<i*L;T+=3.45){let [u,v]=pos(g,T,w*s);box(b,0x788692,u,.49,v,.09,.35,.09)}
+   from=null
+  }
  }
 }
 function trainName21(r){return L(r[4],r[2],r[3])}
@@ -10718,7 +10916,9 @@ function plan21(){
     entry={u,v,y,a:g.a+(s>0?pi:0)};break
    }
   }
-  let data={x,z,entry,st,best};localStations21.push(data);
+  let entries=entry?[entry]:[];
+  if(best&&pitchAt(best.g,best.t)>4){let two=bridgeEntrances26(best);if(two.length){entries=two;entry=null}}
+  let data={x,z,entry,entries,st,best};localStations21.push(data);
   (cell(x,z).rail21??=[]).push(data)
  }
 }
@@ -10737,7 +10937,8 @@ function details21(ch,b,group){
    }
   }
  }
- for(let {x,z,entry,st} of ch.rail21||[]){
+ for(let rail of ch.rail21||[]){
+  let {x,z,entry,st}=rail;
   let a=st[6],s=sin(a),c=cos(a);
   if(!st[7])for(let k=-6;k<=6;k++){
    let X=x+s*k*6,Z=z-c*k*6;
@@ -10750,6 +10951,7 @@ function details21(ch,b,group){
     if(abs(k)<5){box(b,0x727f8a,u,.69,v,.14,2.27,.18);box(b,0x627884,u,2.96,v,2.18,.135,6.02,a,true)}
    }
   }
+  for(let e of rail.entries)if(e.side)stationHouse26(b,group,e,st);
   if(!entry)continue;
   let {u,v,y,a:ang}=entry;
   box(b,0x284e65,u,y,v,3.24,2.62,1.66,ang,true);box(b,0xe9e9e3,u,y+2.62,v,4.03,.22,2.16,ang,true);
@@ -10768,10 +10970,79 @@ function cpu21(proj,poly,paint,add){
   let u=(q,k)=>{let [X,Z]=pos(g,t+k,q);return proj(X,.12,Z)};
   for(let q=-g.rd.width+.3;q<g.rd.width-.43;q+=.72)paint.push(['#fff5c5',u(q,-1.45),u(q+.33,-1.45),u(q+.33,1.45),u(q,1.45)])
  }
+ for(let {entries} of localStations21)for(let e of entries)if(e.side){
+  let P=(q,l,h)=>proj(e.x+cos(e.a)*e.side*(e.w+q)+sin(e.a)*l,e.y+h,e.z+sin(e.a)*e.side*(e.w+q)-cos(e.a)*l);
+  add(P(3.4,0,1),()=>{for(let [col,q,l,L,h,H] of [['#4d6b80',3.4,-5.4,3.4,0,3.1],['#9ca2a6',1.8,-6,4.6,3.1,3.7],['#134a7b',1.75,-4.4,3,3.2,3.6],['#b25a43',3.9,4.8,7.2,0,11]])poly(col,P(q,l,h),P(q,L,h),P(q,L,H),P(q,l,H))})
+ }
  for(let {entry:e} of localStations21)if(e){
   let P=(off,h)=>proj(e.u+cos(e.a)*off,e.y+h,e.v+sin(e.a)*off);
   add(P(0,1),()=>{for(let [c,h,H]of [['#517b8e',0,2.7],['#134a7b',2.7,3.76]])poly(c,P(-1.85,h),P(1.85,h),P(1.85,H),P(-1.85,H))})
  }
+}
+
+// Forward or back along the same carriageway.
+function rampTitle26(g){
+ let n=near(g.u+g.s*g.l/2,g.v-g.c*g.l/2);return n&&n.d<2.5&&/Ayalon/.test(n.g.rd.name)?roadName(n.g.rd):L('Съезд','יציאה','Exit')
+}
+function walk26(g,t,dist){
+ t+=dist;
+ for(let i=0;i<30&&(t>g.l||t<0);i++){
+  let on=t>g.l,n=on?g.B:g.A,a=g.a,h=n.all.find(h=>h!==g&&!express20(h)&&(on?h.A===n:h.B===n)&&cos(h.a-a)>.8);
+  if(!h)return [g,clamp(t,0,g.l)];
+  t=on?t-g.l:t+h.l;g=h
+ }return [g,t]
+}
+// A station under a bridge street has an entrance on each pavement, never in the middle of the road.
+function bridgeEntrances26(A){
+ let [ax,az]=pos(A.g,A.t),B=null,near=30,out=[];
+ for(let g of around(wayGrid,ax,az,45,true)){
+  if(express20(g)||g===A.g||cos(g.a-A.g.a)>-.8||max(g.h0,g.h1)<4)continue;
+  let t=clamp((ax-g.A.x)*g.s-(az-g.A.z)*g.c,0,g.l),[u,v]=pos(g,t),d=hypot(u-ax,v-az);
+  if(d<near){near=d;B={g,t}}
+ }
+ for(let [P,O,side] of B?[[A,B],[B,A]]:[[A,null,1],[A,null,-1]]){
+  if(O){let [px,pz]=pos(P.g,P.t),[ox,oz]=pos(O.g,O.t);side=(ox-px)*P.g.c+(oz-pz)*P.g.s>0?-1:1}
+  for(let shift of [0,-7,7,-14,14,-21,21,-28,28,-35,35]){
+   let [g,t]=walk26(P.g,P.t,shift),w=g.rd.width,y=pitchAt(g,t);
+   if([-8,-4,0,4,8].some(l=>[w+1,w+4,w+7.5].some(q=>{let [x,z]=pos(g,t,side*q);x+=g.s*l;z-=g.c*l;return inBox26(x,z,y)||roadMask20(x,z,y,.2)})))continue;
+   let [x,z]=pos(g,t);out.push({x,z,y,a:g.a,side,w});break
+  }
+ }
+ return out
+}
+function atStation26(x,z){
+ for(let {entries} of localStations21)for(let e of entries)if(e.side){
+  let X=x-e.x,Z=z-e.z,l=X*sin(e.a)-Z*cos(e.a),q=(X*cos(e.a)+Z*sin(e.a))*e.side;if(abs(l)<8&&q>e.w&&q<e.w+8)return true
+ }return false
+}
+// An Israel Railways entrance as it stands on the Yoseftal bridge: flat canopy with the blue name board,
+// glass doors, the brick clock tower, yellow-capped bollards and flags.
+function stationHouse26(b,group,e,st){
+ let {x,z,y,a,side,w}=e,s=sin(a),c=cos(a),face=a+side*pi/2;
+ let P=(q,l,h=0)=>[x+c*side*(w+q)+s*l,y+h,z+s*side*(w+q)-c*l],
+  B=(col,q,l,h,W,H,D)=>box(b,col,...P(q,l,h),W,H,D,a,true);
+ B(0xb5aea2,3.95,0,-.75,7.1,.76,16);B(0xc7a596,3.95,0,.012,7.1,.012,16);
+ B(0x8e959b,5.3,-1,0,3.6,3.15,9.4);B(0x4d6b80,3.46,-1,0,.1,2.6,8.8);
+ for(let l=-5.4;l<=3.5;l+=1.1)B(0xdfe4e6,3.39,l,0,.1,2.6,.09);
+ B(0xdfe4e6,3.39,-1,2.55,.11,.1,8.9);B(0x9ca2a6,4.4,-.7,3.15,5.4,.55,10.6);B(0x6e757a,1.72,-.7,3.1,.14,.66,10.7);
+ for(let l of [-5.6,4.2])rod(b,0x7d858a,P(2,l),P(2,l,3.2),.09,.09);
+ B(0xb25a43,5.1,6,0,2.4,11,2.4);for(let h=1;h<11;h++)B(0x9a4937,5.1,6,h,2.43,.05,2.43);B(0x8f9396,5.1,6,11,2.7,.35,2.7);
+ for(let l=-7.4;l<=7.5;l+=1.48){rod(b,0x54585d,P(.95,l),P(.95,l,.75),.085,.085,7);rod(b,0xf0c33a,P(.95,l,.75),P(.95,l,.92),.11,.07,7)}
+ for(let l of [-6.3,-7,-7.7]){
+  rod(b,0xc9ced2,P(3.1,l),P(3.1,l,5.4),.045,.035);B(0xf6f7f8,3.1,l-.45,4.6,.03,.68,.8);
+  for(let h of [4.69,5.1])B(0x1d4f9c,3.1,l-.45,h,.05,.09,.8)
+ }
+ let name=(c,W,H)=>{c.fillStyle='#14539a';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+  c.font='bold 58px Arial';c.fillText(st[2],W*.74,H/2+3,W*.45);c.font='bold 40px Arial';c.fillText(String(st[3]).toUpperCase(),W*.24,H/2+3,W*.43);
+  c.lineWidth=7;c.strokeStyle='#fff';for(let d of [-12,12]){c.beginPath();c.moveTo(W*.485-20,H/2+d);c.lineTo(W*.485+20,H/2+d);c.stroke()}};
+ let [X,Y,Z]=P(1.6,-.7,3.42);signPlane(group,X,Y,Z,face,8,.78,name,1024,100);
+ for(let [l,h] of [[-6.07,a],[4.67,a+pi]]){let [u,v,q]=P(4.4,l,3.42);signPlane(group,u,v,q,h,5.2,.55,name,1024,108)}
+ let [u,v,q]=P(3.86,6,7.5);
+ signPlane(group,u,v,q,face,1.55,1.55,(c,W,H)=>{c.fillStyle='#14539a';c.fillRect(0,0,W,H);c.strokeStyle='#fff';c.lineWidth=14;c.lineCap='round';
+  for(let [y0,d] of [[46,1],[82,-1]]){c.beginPath();c.moveTo(64-38*d,y0);c.lineTo(64+38*d,y0);c.lineTo(64+14*d,y0-18);c.stroke()}},128,128);
+ let clock=texture(128,128,c=>{c.fillStyle='#f5f4ee';c.fillRect(0,0,128,128);c.strokeStyle='#222c36';c.lineWidth=6;c.beginPath();c.arc(64,64,59,0,TAU);c.stroke();
+  c.lineWidth=9;c.beginPath();c.moveTo(64,28);c.lineTo(64,64);c.lineTo(92,74);c.stroke()});
+ let face26=new T.Mesh(new T.CircleGeometry(.66,28),new T.MeshBasicMaterial({map:clock}));face26.position.set(...P(3.83,6,9.6));face26.rotation.y=-face;face26.userData.board=true;group.add(face26)
 }
 
 // Edges are directional. Never link streets merely because their outlines intersect.
@@ -10884,7 +11155,7 @@ function guide21(){
   if(dist>800)break;
   if(abs(angle)>.59&&g.name!==v.name||abs(angle)>1.14||g.ramp&&!v.ramp){
    let arrow=abs(angle)>2.54?'↶':angle<0?'↰':'↱';
-   return p.msg=arrow+' '+fmt(dist)+'  ·  '+(g.ramp?L('Съезд','יציאה','Exit'):g.name||L('Поворот','פנייה','Turn'))+'  ·  '+fmt(remain)
+   return p.msg=arrow+' '+fmt(dist)+'  ·  '+(g.ramp?rampTitle26(g):g.name||L('Поворот','פנייה','Turn'))+'  ·  '+fmt(remain)
   }
  }
  return p.msg='↑ '+fmt(remain)+'  ·  '+goal21[2]
@@ -11143,13 +11414,15 @@ function summary21(){
  let s=run.care||{},rules=eventCount()?round(100*run.valid/eventCount()):100,
  smooth=max(0,100-(s.sharp||0)*6-(s.jerk||0)*5-(s.humps||0)*7),
  safety=max(0,100-30*run.crash-13*(s.fright||0)-9*(s.risks||0)-min(25,round(s.close||0)*2)),
- total=clamp(round(rules*.38+smooth*.23+safety*.39)-min(42,run.crash*15),0,100);
- return {rules,smooth,safety,total}
+ quality=clamp(round(rules*.38+smooth*.23+safety*.39)-min(42,run.crash*15),0,100),
+ total=run.over?0:run.park19||run.trial?quality:round(quality*min(1,run.earned));
+ return {rules,smooth,safety,quality,total}
 }
 function breakdown21(){
  let b=summary21(),s=run.care||{};
- let up=b.total>=90&&run.dist>=350&&opts.skill<6&&!opts.when21&&!run.crash&&!s.fright;
+ let up=b.quality>=90&&run.dist>=350&&opts.skill<6&&!opts.when21&&!run.crash&&!s.fright;
  return '<div class="score21"><div>'+[[L('ПДД','חוקים','Rules'),b.rules],[L('Плавность','חלקות','Smoothness'),b.smooth],[L('Безопасность','בטיחות','Safety'),b.safety]].map(([n,v])=>'<span>'+n+' <b>'+v+'</b></span>').join('')+'</div><small>'+L('Резкие манёвры','תמרונים חדים','Harsh manoeuvres')+' '+((s.sharp||0)+(s.jerk||0))+' · '+L('Испуг пешеходов','הולכי רגל שנבהלו','Pedestrians startled')+' '+(s.fright||0)+'</small>'+
+ (run.park19||run.trial?'':'<small>'+L('За рулём','בנהיגה','At the wheel')+' '+formatTime(floor(run.drove))+' · '+L('уровень ','רמה ','level ')+opts.skill+': '+(40+10*opts.skill)+L(' очков за 5 минут',' נקודות ב-5 דקות',' points per 5 minutes')+'</small>')+
  (up?btn('raise21',icon('up')+L('Попробовать уровень ','נסו רמה ','Try level ')+(opts.skill+1)):'')+'</div>'
 }
 function care21(){
@@ -11838,10 +12111,15 @@ document.addEventListener('click',e=>{
 addEventListener('popstate',()=>{if(state==='play')pause()});
 document.addEventListener('contextmenu',e=>{if(state==='play')e.preventDefault()});
 // Portrait: whatever the screen height, a wing mirror never covers the speedometer.
+// Wing mirrors never cover the map, the speedometer, the limit sign or the street card.
 function placeWing25(e){
- e.style.top='';if(innerWidth>=innerHeight)return;
- let d=$('#dial')?.getBoundingClientRect(),r=e.getBoundingClientRect();
- if(d?.width&&r.bottom>d.top-12)e.style.top=max(0,d.top-r.height-12)+'px'
+ let st=e.style;st.top=st.left=st.right='';
+ let box=q=>{let b=$(q)?.getBoundingClientRect();return b?.width?b:null},r=e.getBoundingClientRect(),low=['#mapbox','#dial','#limit'].map(box).filter(Boolean);
+ if(innerWidth<innerHeight){let top=min(...low.map(b=>b.top));if(r.bottom>top-12)st.top=max(0,top-r.height-12)+'px';return}
+ let left=e.id==='left19',hit=b=>r.left<b.right+6&&r.right>b.left-6&&r.top<b.bottom+4&&r.bottom>b.top-4;
+ // Short landscape screens: first below the street card, then inwards past whatever is underneath.
+ for(let q of ['#gps','.hudbar .cluster']){let b=box(q);if(b&&hit(b)){st.top=b.bottom+5+'px';r=e.getBoundingClientRect()}}
+ for(let i=0;i<3;i++)for(let b of low)if(hit(b)){st[left?'left':'right']=(left?b.right+8:innerWidth-b.left+8)+'px';r=e.getBoundingClientRect()}
 }
 
 let rounds22=0, panelsFrom21='home',qualityLevel21=6,fps21=0,stable21=0,slow21=0,historyGfx21=[],lastGfx21=0;
@@ -12104,7 +12382,7 @@ function launch22(){
  row(key('model','car',opts.vehicle===0?badge():garageTitle(),'', 'model22')+key('controls21','stick22',touch?L('Джойстик','ג׳ויסטיק','Joystick'):ctrlTitle21()),'config22')+
  row(key('park19','park21',parkingTitle19())+(theoryOK()?key('study','lesson',studyTitle()):key('regionInfo','globe',activeCountry())),'config22')+
  row(key('time22',null,'5:00','',chosen(!opts.mode))+key('free22',null,'∞','',chosen(opts.mode)+' inf22')+btn('start',tr('drive')+icon('arrow'),'primary start22'),'run22')+
- '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.4.0</small>'+credit
+ '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.5.0</small>'+credit
 }
 syms.stick22='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0';
 function dashKey22(dx,dy){
@@ -12115,7 +12393,7 @@ function dashKey22(dx,dy){
 }
 function refreshButton22(){
  let web=/^https?:$/.test(location.protocol)&&location.hostname!=='drivelocal.invalid'&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent);
- return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.4.0','wide'):'<small class="wide">DriveLocal 2.4.0</small>'
+ return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.5.0','wide'):'<small class="wide">DriveLocal 2.5.0</small>'
 }
 function tools22(a){
  if(pick25(a))return true;
