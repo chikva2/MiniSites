@@ -770,7 +770,7 @@ body.mobile #game.sideMap #mapbox{width:min(29vw,37vh);height:min(29vw,37vh);bot
 #grade21{position:absolute;right:4%;top:16%;color:var(--sea);font:bold clamp(11px,min(1.24vw,2.6vh),29px) Metro,Arial;z-index:6;padding:.41em .84em;border:1px solid #7dabb466;border-radius:4em;background:#0d2336ed;direction:ltr}
 .rating>div{font-size:1.28em!important}
 @media(orientation:portrait){#grade21{top:13%;font-size:2.75vw}}
-#hands21{--joy:clamp(108px,min(20vw,30vh),206px);--pad:clamp(11px,3.3vh,30px);--foot:clamp(50px,min(8vw,16vh),103px);position:absolute;inset:0;pointer-events:none}
+#hands21{--joy:clamp(120px,min(23vw,36vh),232px);--pad:clamp(11px,3.3vh,30px);--foot:clamp(50px,min(8vw,16vh),103px);position:absolute;inset:0;pointer-events:none}
 #hands21 .steer26,#hands21 .drive26{position:absolute;bottom:max(var(--pad),env(safe-area-inset-bottom));display:flex;gap:calc(var(--foot)*.12);padding:calc(var(--foot)*.12);border-radius:calc(var(--foot)*.8);background:#0c1928cc;border:2px solid #d3e5f766;pointer-events:auto}
 #hands21 .steer26{left:max(2vw,env(safe-area-inset-left));align-items:center}
 #hands21 .drive26{right:max(2vw,env(safe-area-inset-right));flex-direction:column}
@@ -781,22 +781,14 @@ body.mobile #game.sideMap #mapbox{width:min(29vw,37vh);height:min(29vw,37vh);bot
 #hands21.remote26 button.ok26{width:calc(var(--foot)*.86);height:calc(var(--foot)*.86);font-size:calc(var(--foot)*.28);background:#2f5270}
 #hands21.remote26 button.held{background:#087b6a;border-color:var(--sea)}
 #hands21 *{touch-action:none;-webkit-touch-callout:none}
+#stick21{left:max(2.6vw,env(safe-area-inset-left));width:var(--joy);height:var(--joy);border-radius:50%}
+#stick21 svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 7px #000a);pointer-events:none}
+#stick21.held svg{filter:drop-shadow(0 0 7px #7ff3dcd0)}
 #stick21,.feet21{position:absolute;bottom:max(var(--pad),env(safe-area-inset-bottom));pointer-events:auto}
-#stick21{left:max(3.7vw,env(safe-area-inset-left));border-radius:50%;width:var(--joy);height:var(--joy);border:2px solid #d3e5f7a6;display:grid;place-items:center;background:radial-gradient(circle,#0c1928b0 42%,#2c455ba9 43%,#101e30c9 69%,#ffffff75);box-shadow:0 4px 18px #09182948}
-#stick21:after,#stick21:before,#stick21 i{content:"";width:86%;height:1.5%;background:#deeeeeb0;position:absolute;border-radius:99px}
-#stick21:after{width:2.1%;height:9%;top:5%;background:var(--sea)}
-#stick21 i{border-radius:50%;border:1px solid #d7f5ff42;height:76%;width:76%;background:none}
-#stick21 b{width:42%;height:42%;border-radius:50%;position:relative;background:radial-gradient(circle at 42% 22%,#fdffff,#c0ccdb 71%,#8396aa);border:2px solid white;box-shadow:0 4px 10px #0615228f;transition:transform .14s}
-#stick21.held{border-color:var(--sea)}#stick21.held b{background:var(--sea);transition:none}
 .feet21{right:max(3.7vw,env(safe-area-inset-right));display:flex;align-items:end;gap:calc(var(--foot)*.15);font-size:calc(var(--foot)*.22)}
 #hands21 button{font:800 1em Arial;box-shadow:none;border-radius:1em;padding:0;min-height:0;transition:none}
-#hands21 .pedal21{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.54em;background:#122639df;border:1px solid #c0dbe5a8;width:calc(var(--foot)*1.35);height:calc(var(--foot)*1.23);padding:.88em .18em;color:#ffe7e1}
-#hands21 .gas21{width:var(--foot);height:calc(var(--foot)*1.8);background:#133d46eb;color:#dbfffa}
-#hands21 .pedal21 i{display:block;width:65%;flex:1;border-radius:.2em;background:repeating-linear-gradient(0deg,#ffa08c 0 .2em,transparent .21em .52em)}
-#hands21 .gas21 i{background:repeating-linear-gradient(0deg,var(--sea) 0 .2em,transparent .21em .52em)}
-#hands21 .pedal21.held{background:#a04035;border-color:#ffe5d4;transform:translateY(3px)}#hands21 .gas21.held{background:#087b6a;border-color:var(--sea)}
 .shift21{display:grid;background:#0c1e30e8;overflow:hidden;border:1px solid #97b1c795;border-radius:2em;padding:.28em;margin-right:.4em}
-#hands21 .shift21 button{background:none;border:0;width:max(39px,calc(var(--foot)*.71));height:max(34px,calc(var(--foot)*.625));font-size:1.17em}
+#hands21 .shift21 button{background:none;border:0;width:max(39px,calc(var(--foot)*.71));height:max(31px,calc(var(--foot)*.56));font-size:1.12em}
 #hands21 .shift21 button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
 #hands21[data-gear=R] .shift21 button[aria-pressed=true]{background:#ffa387}
 .analog21 #gear,.analog21 #hold21{display:none!important}
@@ -806,7 +798,7 @@ body .analog21 #dial{bottom:37%;right:4vw;width:min(13vw,22vh);height:min(13vw,2
 body .analog21 #dial b{font-size:min(6vw,9vh);margin:0}body .analog21 #dial span{font-size:1.9vh}
 body .analog21 #limit{bottom:calc(37% + min(9vw,15vh));right:calc(3vw + min(10vw,17vh));font-size:3.2vh}
 @media(orientation:portrait){
- #hands21{--joy:clamp(102px,31vw,194px);--foot:clamp(47px,13vw,92px)}
+ #hands21{--joy:clamp(116px,35vw,214px);--foot:clamp(47px,13vw,92px)}
  body .analog21 #mapbox,body .analog21 #dial{width:24vw;height:24vw;bottom:27vh}
  body .analog21 #limit{right:22vw;bottom:calc(27vh + 15vw);font-size:3.8vw}
  body .analog21 #dial b{font-size:10vw}body .analog21 #dial span{font-size:2.6vw}
@@ -831,7 +823,7 @@ body .analog21 #limit{bottom:calc(37% + min(9vw,15vh));right:calc(3vw + min(10vw
  #game.analog21:has(#gm21) #gm21{left:1.5vw;top:2vh;bottom:auto;height:200px;width:200px}
  #game.analog21:has(#gm21) #gps{visibility:hidden;max-width:27vw;min-width:min(27vw,210px)}
  #game.analog21:has(#gm21) #left19{left:1.5vw;top:calc(2vh + 205px);width:min(14vw,19vh)}
- #game.analog21:has(#gm21) #stick21{width:min(26vh,116px);height:min(26vh,116px);left:min(13vw,112px)}
+ #game.analog21:has(#gm21) #stick21{width:min(30vh,130px);height:min(30vh,130px);left:min(13vw,112px)}
  #game.analog21:has(#gm21) #left19{max-width:10vw}
 }
 @media(orientation:portrait){
@@ -874,10 +866,19 @@ body .analog21 #limit{bottom:calc(37% + min(9vw,15vh));right:calc(3vw + min(10vw
 .foot22{font-size:min(1.35vw,2.35vh);bottom:4.2%}
 .bar22{top:4%}
 #game.analog21 #hands21{z-index:12}
-#game.analog21 #stick21{border:2px solid #84f7e5;background:radial-gradient(circle,#0c1928dc 42%,#28515ae6 43%,#0e2236eb 69%,#ecfffd);box-shadow:0 2px 13px #0006,inset 0 0 0 4px #9ff6e821}
-#stick21 b{background:radial-gradient(circle at 35% 16%,#eefffa,#71f3d9 56%,#26949b);display:grid;place-items:center}
-#stick21 b:before{content:"";width:38%;height:38%;border:2px solid #08777987;border-radius:50%}
 #hands21 .feet21{align-items:flex-end}
+body:has(#stick21) #notify{box-sizing:border-box;max-width:35vw;width:max-content;bottom:4vh}
+@media(orientation:portrait){body:has(#stick21) #notify{bottom:auto;top:35vh;max-width:86vw}}
+#hands21 .pedal21{--p:0;--c:#ff5b48;position:relative;display:flex;flex-direction:column;align-items:center;flex:none;width:calc(var(--foot)*1.42);height:calc(var(--foot)*1.62);padding:0 0 0 8px;border:0;border-radius:0;background:none;color:#fff}
+#hands21 .gas21{--c:#22d3a8;width:calc(var(--foot)*1.05);height:calc(var(--foot)*2.1)}
+#hands21 .pedal21 svg{display:block;width:100%;flex:1;min-height:0;transform-origin:50% 0;filter:drop-shadow(0 4px 5px #000b);pointer-events:none}
+#hands21 .gas21 svg{transform-origin:50% 100%}
+#hands21 .pedal21.held svg{transform:perspective(240px) rotateX(calc(var(--p)*-36deg));filter:drop-shadow(0 1px 2px #000b) brightness(1.3)}
+#hands21 .gas21.held svg{transform:perspective(300px) rotateX(calc(var(--p)*42deg))}
+#hands21 .pedal21 em{position:absolute;left:0;top:12%;bottom:22%;width:5px;border-radius:3px;background:linear-gradient(0deg,var(--c) calc(var(--p)*100%),#ffffff45 0);box-shadow:0 0 0 1px #0008;pointer-events:none}
+#hands21 .pedal21 b{margin-top:2px;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}
+#hands21 .shift21 button[data-action=shiftP]{color:#9fd0ff}
+#hands21[data-gear=P] .shift21 button[aria-pressed=true]{background:#9fd0ff;color:var(--navy)}
 #game #gps #count22{font:bold .84em Arial;color:#ffdb84;margin-top:.22em}
 #game .hudbar .cluster{gap:.34em}
 /* Right-hand traffic: the street and its numbers sit on the right, the buttons on the left */
@@ -915,10 +916,6 @@ html,body{overscroll-behavior:none}
 .pick25>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.4em}
 .sheet .list .pick25 button{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.25em;padding:.5em .15em;font-size:.86em;min-height:3.2em}
 /* Pedals: the higher the ball, the harder the press */
-#hands21 .pedal21{--p:0;--c:#b24434;display:block;position:relative;flex:none;width:calc(var(--foot)*1.42);height:calc(var(--foot)*1.42);padding:0;border-radius:50%;border:2px solid #c0dbe5a8;background:#122639e0;touch-action:none}
-#hands21 .gas21{--c:#0f8a76}
-#hands21 .pedal21.held{transform:none;border-color:#fff;background:linear-gradient(0deg,var(--c) calc(25% + var(--p)*75%),#122639e0 0)}
-#hands21 .pedal21 b{position:absolute;left:21%;bottom:4%;width:58%;height:58%;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:radial-gradient(circle at 38% 22%,#fff,#c6d2e0 68%,#8396aa);border:2px solid var(--c);box-shadow:0 3px 8px #0615228f;color:#0d1c2c;transform:translateY(calc(var(--p)*-58%))}
 .analog21 #hands21 .pedal21 bdi{font-size:clamp(9px,calc(var(--foot)*.19),16px)}
 /* Portrait: wing mirrors sit higher, clear of the speedometer */
 @media(orientation:portrait){.wing19,.wing19.compact21,.analog21 .wing19,#game.analog21.sideMap #left19{top:29%}}
@@ -3982,6 +3979,7 @@ function poseWalker(o,code,time,visible){
  let path=o.path22,t22=dir>0?travel:distance-travel;
  o.walkX=path?path.x+t22*path.c:o.cx+q*o.c;o.walkZ=path?path.z+t22*path.s:o.cz+q*o.s;o.walkCode=code;
  if(on){o.walkX+=tail[0]*on;o.walkZ+=tail[1]*on}
+ if(o.dodge30){o.walkX-=(path?path.s:o.s)*o.dodge30;o.walkZ+=(path?path.c:o.c)*o.dodge30}
  if(visible&&(raw<=0||raw>=distance)&&(o.leash19?!clearWalk21(o.walkX,o.walkZ,o.y||0,true):roadMask20(o.walkX,o.walkZ,o.y||0,.06)||!trackClear19(o.walkX,o.walkZ,1.9)))visible=false;
  g.position.set(o.walkX,.064+(o.y||0),o.walkZ);g.visible=visible;
  if(!visible)return;
@@ -4147,7 +4145,14 @@ function stepWalker(o,dt,f,b,visible){
   else if(t<0||t>(sc.kind==='run'||sc.kind==='back'?7:2.6))o.scare=sc=null;
   if(sc)pace=({run:2.7,back:-2.5,freeze:0,jump:0,fist:o.walkTime>=0&&t<1.1?0:1}[sc.kind]??1)*(sc.big?1.45:1)
  }
- if(o.walkTime>=0&&!(o.freeze>0)){
+ let go=true;
+ if(o.walkTime>=0&&dt&&!refuge&&o.walkX!=null&&!(o.freeze>0)){
+  let tail=o.tail28,along=tail&&o.walkTime>time,C=o.path22?o.path22.c:o.c,S=o.path22?o.path22.s:o.s,sign=o.walkDir*(Math.sign(pace)||1),r=o.mates28?.length?.75:.35;
+  go=steer30(o,C,S,along?tail[0]:C*sign,along?tail[1]:S*sign,dt,r);
+  // Stopping on a crossing makes people walk round the car: that is a fault of its own.
+  if(o.dodgeTo30&&run&&!along&&abs(player.v)<.3&&inZebra(o,player.x,player.z,player.a,specs[opts.vehicle][5]/2,specs[opts.vehicle][4]/2,0))ruleFault('block31',5,25)
+ }
+ if(o.walkTime>=0&&!(o.freeze>0)&&go){
   o.walkTime+=dt*pace;if(refuge)o.walkTime=time;
   if(sc?.kind==='back'&&o.walkTime<=0){o.walkTime=-1;o.walkDelay=clock+10;o.scare={kind:'hands',t0:clock}}
   if(sc?.kind==='run'&&o.walkTime>=time)o.scare=null
@@ -4184,6 +4189,31 @@ function crossingSpeed(v){
  if(along>0&&abs(X*cos(v.a)+Z*sin(v.a))<v.half+1.61)goal=min(goal,max(0,(along-v.len-1.8)*.90))
  }
  return goal
+}
+// The vehicle (the player's, a passing one or a parked one) that takes up this spot, if any.
+function vehicleAt30(x,z,y,r,standing){
+ const test=(v,L,W)=>{
+  let X=x-v.x,Z=z-v.z;if(abs(X)>L+W+r||abs(Z)>L+W+r||abs((v.y||0)-y)>2.4)return false;
+  let s=sin(v.a),c=cos(v.a);return abs(X*s-Z*c)<L+r&&abs(X*c+Z*s)<W+r
+ };
+ if((!standing||abs(player.v)<.6)&&test(player,specs[opts.vehicle][5]/2,specs[opts.vehicle][4]/2))return player;
+ for(let v of traffic.concat(buswayBuses))if(v.on&&(!standing||v.v<.6)&&test(v,v.len||2.36,v.half||1.03))return v;
+ for(let list of [edgeCars,garageCars,around(parkGrid,x,z,7)])for(let v of list){
+  if(abs(v.x-x)>6||abs(v.z-z)>6)continue;
+  let D=parkedSize26(v);if(test(v,D.L/2,D.W/2))return v
+ }
+}
+// Someone on foot goes round a standing vehicle and waits for a moving one. (C,S) is the line across the road,
+// (dx,dz) the way he is heading. Returns false while the next step is taken.
+function steer30(o,C,S,dx,dz,dt,r){
+ let nx=-S,nz=C,now=o.dodge30||0,bx=o.walkX-nx*now,bz=o.walkZ-nz*now,y=o.y||0;
+ const free=(D,from,to,standing)=>{for(let k=from;k<=to;k+=.35)if(vehicleAt30(bx+nx*D+dx*k,bz+nz*D+dz*k,y,r,standing))return false;return true};
+ let want=o.dodgeTo30||0;
+ if(want&&free(0,0,2.4,true))want=0;
+ if(!free(want,.35,1.6,true))search:for(let m=.5;m<=4.5;m+=.5)for(let side of [1,-1])if(free(now+side*m,0,1.75,true)){want=now+side*m;break search}
+ o.dodgeTo30=want;
+ o.dodge30=now+clamp(want-now,-1.5*dt,1.5*dt);
+ return free(o.dodge30,.35,.45)
 }
 function walkBlock(v,x,z,a,y){
  for(let o of liveWalks){
@@ -5095,7 +5125,7 @@ function roadEvent(e){if(e.title21)return e.title21;
  if(e.key==='bump')return L('Лёгкое касание стоящей машины','נגיעה קלה ברכב חונה','Light touch on a parked car');
  if(e.key==='park')return L('Парковка в кармане','חניה במפרץ','Parked in the bay');
  if(e.parked)return L('Задели припаркованную машину','פגיעה ברכב חונה','Parked vehicle contact');
- if(e.key==='hit')return e.good===null?L('Контакт без штрафа','מגע ללא קנס','No-fault contact'):e.fx?.ped?L('Наезд на переходе','פגיעה במעבר','Crosswalk collision'):tr('hit');
+ if(e.key==='hit')return e.good===null?L('Контакт без штрафа','מגע ללא קנס','No-fault contact'):e.fx?.ped?L('Наезд на пешехода','פגיעה בהולך רגל','Pedestrian hit'):tr('hit');
  let a=e.good?{
  speed:L('100 м без ошибок','100 מ׳ ללא טעויות','100 m without mistakes'),
  light:L('Проезд на зелёный','מעבר בירוק','Crossed on green'),
@@ -5108,6 +5138,8 @@ function roadEvent(e){if(e.title21)return e.title21;
  red:L('Проезд на красный','מעבר באדום','Red light violation'),
  amber:L('Въезд на жёлтый','כניסה בצהוב','Late amber'),
  walker:L('Не пропустили пешехода','לא נתת להולך הרגל לעבור','Did not yield to pedestrian'),
+ touch31:L('Задели пешехода','נגעת בהולך רגל','Touched a pedestrian'),
+ block31:L('Встали на переходе','עצרת על מעבר החצייה','Stopped on a crossing'),
  speed:L('Превышение','מהירות מופרזת','Speeding')+' · '+e.km+' / '+e.limit,
  yield:L('Слишком быстрый въезд','כניסה מהירה מדי','Entered too fast'),
  gap:L('Малая дистанция','מרחק קצר מדי','Too close'),
@@ -5376,9 +5408,11 @@ function resultOf(key,good,delta){
  rail:L('Это пути лёгкого метро. Вернитесь на проезжую часть.','אלה פסי הרכבת הקלה. חזרו לכביש.','These are the light rail tracks. Return to the road.'),
  twowheel:L('Скоростная дорога закрыта для велосипедов и электросамокатов. Выберите городскую улицу или велодорожку.','כביש מהיר אסור לאופניים ולקורקינט חשמלי. בחרו רחוב עירוני או שביל אופניים.','Expressways are closed to bicycles and e-scooters. Take a city street or a bike path.'),
  busway:L('Это полоса только для автобусов. Вернитесь в общий поток.','זהו נתיב לאוטובוסים בלבד. חזרו לנתיב הכללי.','This lane is for buses only. Return to general traffic.'),
+ touch31:L('Вы задели пешехода. Там, где ходят люди, машина стоит, пока они не отойдут.','נגעת בהולך רגל. במקום שאנשים הולכים, עוצרים עד שהם מתרחקים.','You touched a pedestrian. Where people walk, stand still until they have moved away.'),
+ block31:L('Вы остановились на переходе, и людям пришлось обходить машину. Останавливайтесь до разметки.','עצרת על מעבר החצייה ואנשים נאלצו לעקוף. יש לעצור לפני הסימון.','You stopped on the crossing and people had to walk round you. Stop before the markings.'),
  gap:L('Запас до машины впереди сокращается. Отпустите газ и увеличьте дистанцию.','המרווח מצטמצם. הרפו מדוושת התאוצה והגדילו מרחק.','The gap is shrinking. Ease off and increase your distance.')
  };
- return logDrive(good,key,results[key]||tr(key),({waited:'cross',red:'light',amber:'light',walker:'cross',edge:'turn',wrong:'lane',busway:'lane',rail:'lane',slow:'gap',twowheel:'lane'})[key]||key,delta)
+ return logDrive(good,key,results[key]||tr(key),({waited:'cross',red:'light',amber:'light',walker:'cross',edge:'turn',wrong:'lane',busway:'lane',rail:'lane',slow:'gap',twowheel:'lane',touch31:'cross',block31:'cross'})[key]||key,delta)
 }
 function collide(target){
  saveFrame(true);
@@ -5386,7 +5420,7 @@ function collide(target){
  along=X*sin(p.a)-Z*cos(p.a),right=X*cos(p.a)+Z*sin(p.a),reverse=p.v<-.03,angle=cos(target.a-p.a),rear=!ped&&!reverse&&along< -1.45,
  cross=!ped&&(abs(angle)<.65||abs(right)>1.61&&abs(along)<3.2),head=!ped&&angle<-.65;
  let why,tip,topic;
- if(target.hard){why=target.post22?L('Удар о тротуарный столбик.','פגיעה בעמודון מדרכה.','Hit a sidewalk bollard.'):target.column?L('Столкновение с колонной.','פגיעה בעמוד.','Pillar collision.'):L('Удар об ограждение.','פגיעה במעקה בטיחות.','Guardrail impact.');tip=L('Проверьте боковой интервал до начала поворота.','בדקו מרווח צד לפני הפנייה.','Check side clearance before turning.');topic='lane'}else if(target.kind===8){why=L('Контакт с трамваем','מגע ברכבת הקלה','Contact with a tram');tip=L('До путей проверьте сигналы и свободное место за рельсами.','בדקו את הרמזור ומקום פנוי אחרי המסילה.','Check signals and available space beyond the tracks.');topic='light'}else if(target.parked){
+ if(target.stroll){why=L('Наезд на пешехода на тротуаре.','פגיעה בהולך רגל על המדרכה.','You hit a person on the pavement.');tip=L('Тротуар для людей. Въезжать можно только во двор или на парковку, шагом и уступая всем.','המדרכה להולכי רגל. נכנסים רק לחניה או לחצר, בהליכה ונותנים קדימות לכולם.','The pavement belongs to people. Cross it only into a driveway, at walking pace, giving way.');topic='cross'}else if(target.hard){why=target.post22?L('Удар о тротуарный столбик.','פגיעה בעמודון מדרכה.','Hit a sidewalk bollard.'):target.column?L('Столкновение с колонной.','פגיעה בעמוד.','Pillar collision.'):L('Удар об ограждение.','פגיעה במעקה בטיחות.','Guardrail impact.');tip=L('Проверьте боковой интервал до начала поворота.','בדקו מרווח צד לפני הפנייה.','Check side clearance before turning.');topic='lane'}else if(target.kind===8){why=L('Контакт с трамваем','מגע ברכבת הקלה','Contact with a tram');tip=L('До путей проверьте сигналы и свободное место за рельсами.','בדקו את הרמזור ומקום פנוי אחרי המסילה.','Check signals and available space beyond the tracks.');topic='light'}else if(target.parked){
  why=right>0?L('Вы задели припаркованную машину справа.','פגעת ברכב חונה מימין.','You clipped a parked car on the right.'):L('Вы задели припаркованную машину слева.','פגעת ברכב חונה משמאל.','You clipped a parked car on the left.');
  tip=L('Снизьте скорость до узкого участка. Проверьте боковой интервал, выровняйте колёса и оставьте место для открывающейся двери.','יש להאט לפני קטע צר, לבדוק מרווח צד, ליישר את ההגה ולהשאיר מקום לפתיחת דלת.','Slow down before the narrow section. Check side clearance, straighten the wheels and leave room for doors.');topic='park'
  }else if(ped&&target.path22&&abs(p.v)>=.12){
@@ -5423,7 +5457,7 @@ function collide(target){
  let e=logDrive(neutral?null:false,'hit',why+' '+tip,topic,neutral?0:-16-soft28(28,abs(p.v-(ped||target.hard?0:(target.v||0)*cos((target.a??p.a)-p.a)))*3.6,25));
  let localX=clamp(right*.6,-specs[opts.vehicle][4]/2,specs[opts.vehicle][4]/2),localZ=clamp(along,-specs[opts.vehicle][5]/2,specs[opts.vehicle][5]/2);
  impact={why,tip,e,topic,neutral,p,target,closing:abs(p.v-(ped||target.hard?0:(target.v||0)*cos((target.a??p.a)-p.a)))*3.6,other:ped?null:kmh(target.v),limit:run.limit,t:0,cam:opts.cam,pt:new T.Vector3(p.x+sin(p.a)*localZ+localX*cos(p.a),.81,p.z-cos(p.a)*localZ+localX*sin(p.a)),ped,sign:Math.sign(along),shake:clamp((abs(p.v)+(ped?0:abs(target.v)))/14,.25,1)};
- if(ped){impact.person=target;target.impactAt=clock}
+ if(ped&&!target.stroll){impact.person=target;target.impactAt=clock}
  e.fixed20=!!target.hard||target.kind===8;e.parked=!!target.parked;e.fx={pt:impact.pt,ped,sign:impact.sign,shake:impact.shake};e.tip=tip;e.why=why;
  run.hits.push(e);player.v=0;player.brake=true;impactSound();flash=.27;run.clean=0;run.notice=2.2
 
@@ -5698,7 +5732,7 @@ function resetRoad(start=false){clear21();for(let o of linger30)o.u.obj.removeFr
  saveFrame(true);run.cut++;run.clean=0;impact=null;hero.body.rotation.x=0;run.slow=0;run.wrong=0;run.tail=0;
  let sp=start?starts[opts.location]:findSpawn(player.x,player.z,player.a);
  let k=0;while(k<5&&traffic.some(o=>o.on&&hypot(o.x-sp.x,o.z-sp.z)<6)){let [x,z]=pos(sp.g,clamp(sp.t-8*sp.dir,0,sp.g.l),lane(sp.g,sp.dir));sp={...sp,x,z,t:sp.t-8*sp.dir};k++}
- Object.assign(player,{curb:null,x:sp.x,z:sp.z,a:sp.a,y:pitchAt(sp.g,sp.t),v:0,steer:0,brake:false,neutral21:false,lockR:false,quickR:false});camAngle=player.a;run.off=0;run.respawn=2;clearKeys();lastNear=near(player.x,player.z,player.a);for(let o of signals){o.prev=null;o.stop=0;o.waited=false}
+ Object.assign(player,{curb:null,x:sp.x,z:sp.z,a:sp.a,y:pitchAt(sp.g,sp.t),v:0,steer:0,brake:false,neutral21:false,park30:false,wheel30:0,lockR:false,quickR:false});camAngle=player.a;run.off=0;run.respawn=2;clearKeys();lastNear=near(player.x,player.z,player.a);for(let o of signals){o.prev=null;o.stop=0;o.waited=false}
  for(let v of traffic)if(hypot(v.x-player.x,v.z-player.z)<6){v.on=false;v.obj.visible=false}
 }
 function clearKeys(){releaseAll21();keys={};pad={};backOK=false;lastDown=0;ignoreDown=false;holdAuto=0;document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
@@ -5782,7 +5816,15 @@ function lesson(dt,prior){
  if(run.bus>.1){alerts.push([0,'busway']);if(run.bus>=1.2&&run.bus-dt<1.2)ruleFault('busway',5+soft28(4,km,40),6)}
  run.rail=km>4&&!bad&&onRail28(p)?(run.rail||0)+dt:0;
  if(run.rail>.1){alerts.push([0,'rail']);if(run.rail>=.8&&run.rail-dt<.8)ruleFault('rail',14+soft28(14,km,40),6)}
- let hit=null,close=false;
+ let hit=null,close=false,walker=abs(p.v)>.12&&strollHit30();
+ if(walker){
+  if(km<=BUMP_KMH){
+   // A touch at walking pace: the car stops and the person steps away.
+   [p.x,p.z,p.a]=prior;p.v=0;
+   let X=walker.x-p.x,Z=walker.z-p.z,l=hypot(X,Z)||1;walker.x+=X/l*.5;walker.z+=Z/l*.5;
+   ruleFault('touch31',12,4)
+  }else if(run.respawn<=0){collide({walker:walker.group,walkX:walker.x,walkZ:walker.z,a:atan2(walker.ux,-walker.uz),y:walker.y,stroll:walker,v:0});return}
+ }
  if(abs(p.y||0)<2.4)for(let u of nearRail19)if(overlap(u.x,u.z,u.a,7.56,2.55))hit=u;
  for(let o of liveWalks)if(abs((p.y||0)-o.y)<2.5&&o.crossing&&(overlap(o.walkX,o.walkZ,o.a,.5,.5)||mateSpots28(o).some(([X,Z])=>overlap(X,Z,o.a,.3,.3))))hit=o;
  for(let v of traffic.concat(buswayBuses,drill30?.ghosts||[]))if(v.on&&abs((p.y||0)-(v.y||0))<2.5){
@@ -5829,7 +5871,11 @@ function simulateDrive(dt){
  let fix21=!!park19||run.assist21;
  let manualTouch=touchMode21();
  if(manualTouch){
-  gas=max(gas,stick21.gas);brake=max(brake,stick21.brake);u=stick21.x||u;
+  gas=max(gas,stick21.gas);brake=max(brake,stick21.brake);release30(p,gas,dt);u=stick21.x||u;
+  if(p.park30){
+   if(gas&&clock>(p.hint30||0)){p.hint30=clock+3;notice(L('Машина в P. Переведите в D или R','הרכב ב-P. העבירו ל-D או R','The car is in P. Select D or R'))}
+   p.v=0;gas=0
+  }
   if(brake||p.neutral21)gas=0
  }else if(fix21){
   p.quickR=false;
@@ -5941,7 +5987,7 @@ const circ=(a,k=a,label=a)=>btn(a,icon(k),'circle',tr(label)),item=(a,k=a,label=
 const brandMark='<svg viewBox="0 0 48 40"><path fill="#ffb82f" d="M0 39 15 1h9L13 39zm35 0L25 1h9l14 38zM23 34l1-10h2l1 10zm1-15 .5-8h1l.5 8z"/></svg>';
 const brand28=()=>{try{localStorage.setItem('drl2.lang28',lang)}catch(e){}document.title=title28(lang);return '<div class="brand">'+brandMark+'<span dir="auto"><span class="word28">'+logo28(lang)+'</span><small class="tag28">'+esc(tag28(lang))+'</small></span></div>'};
 const credit='<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors · ODbL</a>';
-function notice(s,ms=2400){let el=$('#notify');clearTimeout(notifyID);el.textContent=s;el.style.display=s?'block':'none';if(s&&ms)notifyID=setTimeout(()=>notice(''),ms)}
+function notice(s,ms=2400){let el=$('#notify');clearTimeout(notifyID);el.textContent=s;el.dir='auto';el.style.display=s?'block':'none';if(s&&ms)notifyID=setTimeout(()=>notice(''),ms)}
 function panelUI(title,body,extra=''){return '<div class="dialog"><section class="sheet'+(extra==='art30'||body.includes('cards30')?' sheetart30':'')+'" dir="'+(rtl()?'rtl':'ltr')+'"><div class="head"><h2>'+tr(title)+'</h2>'+circ('back','cross')+'</div><div class="list '+extra+'">'+body+'</div></section></div>'+credit}
 function homeUI(){return launch22()}
 function select(el,scroll=true){
@@ -8856,7 +8902,7 @@ let skillFrom='home',testFrom='home',exam,placePage=0,placeKind=0,placeSearch=''
 function gearReverse(){return !player.neutral21&&!!(player.lockR||player.quickR||player.v<-.005)}
 function gearChange(){
  if(abs(player.v)>.075){notice(L('Сначала остановитесь','קודם צריך לעצור','Stop before shifting'));return}
- let next=!gearReverse();player.neutral21=false;player.v=0;player.lockR=next;player.quickR=false;backOK=false;
+ let next=!gearReverse();player.neutral21=player.park30=false;player.v=0;player.lockR=next;player.quickR=false;backOK=false;
  mirrorState='';if(state==='pause')resume();else updateHUD()
 }
 function reflectBehind(){
@@ -13344,6 +13390,7 @@ function sceneStep21(h,dt){
   }
  }
  let {g,a,x,z,w,c,actors,offset}=h,[id,,act,side,rate,kind,delay]=c,s=sin(a),co=cos(a),u=h.age+=dt,age=max(0,u-delay),speed=h.v;
+ if(h.hold30){h.hold30=false;u=h.age-=dt;age=max(0,u-delay)}
  let dx=x-player.x,dz=z-player.z,F=dx*s-dz*co,Q=dx*co+dz*s,rd=g.rd,front=specs[opts.vehicle][5]/2;
  h.F=F;h.Q=Q;h.minV=min(h.minV,abs(player.v));if(player.brake&&h.braked==null)h.braked=u;
  let right=edgeWidth(g,h.t,h.dir)+1.1-offset,left=-edgeWidth(g,h.t,-h.dir)-1.1-offset,span=right-left;
@@ -13356,7 +13403,9 @@ function sceneStep21(h,dt){
  function person(i,dir,r,age,d=0,kid=false){
   let m=dir<0?right:left;
   let v=spawn(i,5,d,m+dir*clamp(age*r,0,span),dir*pi/2,r),o=v.model??={g,t:h.t,dir:h.dir,cx:x+s*d,cz:z-co*d,c:co,s,a,walkLo:left,walkHi:right,walkSpeed:r,fullWidth:span,look:kid?0:(id+i)%3,walker:v.obj,y:h.y};
-  if(kid)v.obj.scale.setScalar(.72);poseWalker(o,dir*(1+max(age,0)),clock,true);v.x=o.walkX;v.z=o.walkZ;v.a=-v.obj.rotation.y
+  if(kid)v.obj.scale.setScalar(.72);
+  if(age>0&&o.walkX!=null&&!steer30(o,o.c,o.s,o.c*dir,o.s*dir,dt,.35))h.hold30=true;
+  poseWalker(o,dir*(1+max(age,0)),clock,true);v.x=o.walkX;v.z=o.walkZ;v.a=-v.obj.rotation.y
  }
  let finished=false;
  if(foot21.includes(act)){
@@ -13598,7 +13647,7 @@ function menuAction21(a){
  }
  if(a==='assist21'){
   if(abs(player.v)>1.1&&!run.assist21){notice(L('Сначала остановитесь','עצרו תחילה','Stop first'));return true}
-  player.neutral21=player.lockR=player.quickR=false;player.hand21=0;run.assist21=!run.assist21;resume();return true
+  player.neutral21=player.park30=player.lockR=player.quickR=false;player.hand21=0;run.assist21=!run.assist21;resume();return true
  }
  if(a==='sides21'){opts.sides21=opts.sides21===false;save();renderUI(a);return true}
  if(a==='when21'){whenFrom21=state;state='when21';dates21=opts.when21?new Date(opts.when21):new Date();if(!opts.when21)dates21.setMinutes(floor(dates21.getMinutes()/15)*15);renderUI();return true}
@@ -13804,12 +13853,50 @@ const isRemote21=()=>/DriveLocalTV|GoogleTV|Android.*\bTV\b|SmartTV/i.test(navig
 const autoTouch21=()=>!isRemote21()&&!!(navigator.maxTouchPoints||/DriveLocalMobile/.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches);
 const touchMode21=()=>opts.control21==='touch'||opts.control21!=='keys'&&autoTouch21();
 const ctrlTitle21=()=>L('Управление','שליטה','Controls');
-const stickHelp21=()=>L('Ведите кружок большим пальцем. Чем дальше вбок, тем сильнее поворот. Газ и тормоз справа: чем выше поднят шарик, тем сильнее нажатие. Для смены D или R остановитесь. N — накат.','גררו את העיגול לצדדים להיגוי הדרגתי. דוושות מימין: ככל שהכדור גבוה יותר, הלחיצה חזקה יותר. עצרו לפני שילוב D או R. מצב N לגלישה.','Drag the stick sideways to steer. Pedals are on the right: the higher the ball, the harder the press. Stop to select D or R. N coasts.');
-const modeNames21=()=>[L('Автовыбор','אוטומטי','Automatic'),L('Сенсорный джойстик','ג׳ויסטיק מגע','Touch joystick'),L('Пульт и клавиатура','שלט ומקלדת','Remote & keyboard')];
+const stickHelp21=()=>L('Крутите руль пальцем по кругу. Отпущенный руль сам возвращается, только когда машина едет. Педали: коснулись — мягко, ведите палец вверх — сильнее. P — стоянка, R — назад, N — накат, D — вперёд. P, R и D включаются на месте.','סובבו את ההגה באצבע בתנועה עגולה. הגה משוחרר חוזר לבד רק כשהרכב בתנועה. דוושות: נגיעה — לחיצה עדינה, החליקו מעלה — חזק יותר. P חניה, R לאחור, N סרק, D קדימה. P, R ו-D רק בעצירה.','Turn the wheel by moving your finger round it. A released wheel comes back only while the car is moving. Pedals: a touch is gentle, slide up to press harder. P park, R reverse, N coast, D drive. P, R and D need a stop.');
+const modeNames21=()=>[L('Автовыбор','אוטומטי','Automatic'),L('Сенсорный руль и педали','הגה ודוושות במגע','Touch wheel and pedals'),L('Пульт и клавиатура','שלט ומקלדת','Remote & keyboard')];
 function controlsUI21(){
  let names=modeNames21(),code=opts.control21||'auto';
  return panelUI(ctrlTitle21(),['auto','touch','keys'].map((k,i)=>btn('ctrl-'+k,names[i]+(i?'':' · '+names[autoTouch21()?1:2])+(k===code?' ✓':''),'wide '+(k===code?'active21':''))).join('')+
  '<div class="wide trainingText">'+(touchMode21()?stickHelp21():L('↑ Газ · ↓ Тормоз · ← → Руль · OK Пауза. При парковке сначала установите угол, затем удерживайте ↑ или ↓.','↑ גז · ↓ בלם · ← → הגה · OK השהיה. בחניה קבעו זווית ואז החזיקו ↑ או ↓.','↑ Gas · ↓ Brake · ← → Steer · OK Pause. Set steering first in parking, then hold ↑ or ↓.'))+'</div>'+btn('back',icon('back')+tr('back'),'wide'))
+}
+// A steering wheel as seen from the driver's seat; only the drawing turns.
+const WHEEL30='<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="w30r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a515e"/><stop offset=".45" stop-color="#171a21"/><stop offset="1" stop-color="#343a46"/></linearGradient><linearGradient id="w30s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b96a6"/><stop offset=".22" stop-color="#3b4453"/><stop offset="1" stop-color="#181d26"/></linearGradient><radialGradient id="w30h" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#47505f"/><stop offset="1" stop-color="#10141b"/></radialGradient></defs>'+
+'<path d="M24 86C52 91 63 84 74 79V119C62 111 50 111 24 116ZM176 86C148 91 137 84 126 79V119C138 111 150 111 176 116ZM85 122H115L109 178H91Z" fill="url(#w30s)" stroke="#07090c" stroke-width="2"/>'+
+'<circle cx="100" cy="100" r="85" fill="none" stroke="url(#w30r)" stroke-width="22"/><path d="M20.1 70.9A85 85 0 0 1 45.4 34.9M154.6 34.9A85 85 0 0 1 179.9 70.9" fill="none" stroke="#0b0d11" stroke-width="27" stroke-linecap="round"/>'+
+'<circle cx="100" cy="100" r="96" fill="none" stroke="#05070a" stroke-width="2"/><circle cx="100" cy="100" r="74" fill="none" stroke="#05070a" stroke-width="2"/><circle cx="100" cy="100" r="77.5" fill="none" stroke="#b9c3d1" stroke-opacity=".6" stroke-width="1.2" stroke-dasharray="2.5 4"/>'+
+'<path d="M14.5 68.9A91 91 0 0 1 185.5 68.9" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="3" stroke-linecap="round"/><path d="M91.1 15.5A85 85 0 0 1 108.9 15.5" fill="none" stroke="#ff4d42" stroke-width="22"/>'+
+'<path d="M69 82Q100 67 131 82L133 111Q129 134 100 136Q71 134 67 111Z" fill="url(#w30h)" stroke="#667284" stroke-width="1.6"/><circle cx="100" cy="102" r="13" fill="none" stroke="#c9d2de" stroke-width="2.6"/><circle cx="100" cy="102" r="3.6" fill="#c9d2de"/>'+
+'<g fill="#566173"><rect x="42" y="93" width="17" height="5" rx="2.5"/><rect x="42" y="103" width="17" height="5" rx="2.5"/><rect x="141" y="93" width="17" height="5" rx="2.5"/><rect x="141" y="103" width="17" height="5" rx="2.5"/></g></svg>';
+// The brake hangs from above, the accelerator stands on the floor.
+const rows30=(x,w,from,step,n)=>Array.from({length:n},(_,i)=>'<rect x="'+x+'" y="'+(from+step*i)+'" width="'+w+'" height="6" rx="3" fill="#0b0d10"/><rect x="'+x+'" y="'+(from+step*i-1.6)+'" width="'+w+'" height="1.8" rx=".9" fill="#7b8592"/>').join('');
+const PEDAL30={
+ brake:'<svg viewBox="0 0 100 96" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="p30b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b525c"/><stop offset="1" stop-color="#15181d"/></linearGradient></defs><path d="M42 0H58L60 30H40Z" fill="#8e98a6" stroke="#2a2f37"/><rect x="3" y="23" width="94" height="70" rx="15" fill="url(#p30b)" stroke="#c3ccd7" stroke-width="3.5"/>'+rows30(15,70,39,14,4)+'<rect x="24" y="27" width="52" height="4" rx="2" fill="#ff5b48"/></svg>',
+ gas:'<svg viewBox="0 0 70 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="p30g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b3038"/><stop offset=".5" stop-color="#4b525c"/><stop offset="1" stop-color="#20242b"/></linearGradient></defs><path d="M18 4H52Q59 4 60 12L66 128Q66 136 58 136H12Q4 136 4 128L10 12Q11 4 18 4Z" fill="url(#p30g)" stroke="#c3ccd7" stroke-width="3.5"/>'+rows30(17,36,26,17,6)+'<rect x="20" y="10" width="30" height="4" rx="2" fill="#22d3a8"/><rect x="6" y="137" width="58" height="12" rx="4" fill="#8e98a6" stroke="#2a2f37"/></svg>'
+};
+// The wheel keeps the angle it was given. Let go of it while the car rolls and it comes back by itself, as a real
+// one does: quicker with speed and under power, not at all while standing.
+const LOCK30=140;
+function turnWheel30(w){
+ let p=player;if(p)p.wheel30=w=clamp(w,-1,1);
+ stick21.x=Math.sign(w)*Math.pow(abs(w),1.3);wheelHUD30()
+}
+function wheelHUD30(){
+ let e=$('#stick21');if(!e)return;let a=Math.round((player?.wheel30||0)*LOCK30*10)/10,o=e.firstElementChild;
+ if(o&&o.a30!==a){o.a30=a;o.style.transform='rotate('+a+'deg)';e.setAttribute('aria-valuenow',round(a/LOCK30*100))}
+}
+function release30(p,gas,dt){
+ let w=p.wheel30||0,held=[...fingers21.values()].some(f=>f.k==='x');
+ if(w&&!held&&abs(p.v)>.3){
+  let rate=p.v>0?min(2.4,.15+p.v*.2)*(gas>0?1:.6):.2;
+  w=Math.sign(w)*max(0,abs(w)-rate*dt)
+ }
+ turnWheel30(w)
+}
+// P: beside the kerb the car is parked; in a travel lane it is still in everybody's way.
+function aside30(p,n){
+ if(!n||n.g.rd.fast)return false;
+ return (n.g.rd.one?abs(n.q):(opts.left?-1:1)*n.q)>n.g.rd.width-specs[opts.vehicle][4]/2-.45
 }
 const fingers21=new Map(),stick21={x:0,gas:0,brake:0};
 // "Remote & keyboard" chosen on a touch screen: the same keys, drawn on screen.
@@ -13821,24 +13908,25 @@ function remote26(){
 function pedals21(){
  if(remoteOnGlass())return remote26();
  if(!touchMode21())return '';
- return '<div id="hands21" dir="ltr"><div id="stick21" data-finger="x" role="slider" aria-label="'+esc(tr('steer'))+'" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div><div class="feet21"><div class="shift21">'+['D','N','R'].map(k=>'<button data-action="shift'+k+'" aria-pressed="false">'+k+'</button>').join('')+'</div>'+
- ['brake','gas'].map(k=>'<button class="pedal21 '+k+'21" data-finger="'+k+'"><b><bdi>'+esc(k==='gas'&&lang==='en'?'Gas':tr(k))+'</bdi></b></button>').join('')+'</div></div>'
+ return '<div id="hands21" dir="ltr"><div id="stick21" data-finger="x" role="slider" aria-label="'+esc(tr('steer'))+'" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">'+WHEEL30+'</div><div class="feet21"><div class="shift21">'+['P','R','N','D'].map(k=>'<button data-action="shift'+k+'" aria-pressed="false">'+k+'</button>').join('')+'</div>'+
+ ['brake','gas'].map(k=>'<button class="pedal21 '+k+'21" data-finger="'+k+'">'+PEDAL30[k]+'<em></em><b><bdi>'+esc(k==='gas'&&lang==='en'?'Gas':tr(k))+'</bdi></b></button>').join('')+'</div></div>'
 }
 function gearHUD21(){
  if(!$('#hands21'))return;
- let g=player.neutral21?'N':gearReverse()?'R':'D',e=$('#hands21');
+ wheelHUD30();let g=player.park30?'P':player.neutral21?'N':gearReverse()?'R':'D',e=$('#hands21');
  if(e.dataset.gear===g)return;e.dataset.gear=g;
  for(let b of e.querySelectorAll('.shift21 button'))b.setAttribute('aria-pressed',String(b.textContent===g))
 }
 function shift21(k){
  if(!player||state!=='play')return;
  if(k!=='N'&&abs(player.v)>.075){notice(L('Сначала остановитесь','קודם צריך לעצור','Stop before shifting'));return}
- if(k!=='N')player.v=0;player.neutral21=k==='N';player.lockR=k==='R';player.quickR=backOK=false;mirrorState='';gearHUD21();updateHUD()
+ if(k!=='N')player.v=0;player.park30=k==='P';player.neutral21=k==='N';player.lockR=k==='R';player.quickR=backOK=false;mirrorState='';gearHUD21();updateHUD();
+ if(k==='P')notice(aside30(player,lastNear)?L('P — машина стоит на месте','P — הרכב בחניה','P — parked'):L('P — но это полоса движения: здесь так не паркуются','P — אבל זה נתיב נסיעה: כאן לא חונים','P — but this is a traffic lane: not a parking place'))
 }
 function drop21(id){
  let s=fingers21.get(id);if(!s)return;
- fingers21.delete(id);stick21[s.k]=0;s.el.classList.remove('held');
- if(s.k==='x'){s.el.querySelector('b').style.transform='';s.el.setAttribute('aria-valuenow',0)}else s.el.style.removeProperty('--p')
+ fingers21.delete(id);s.el.classList.remove('held');
+ if(s.k!=='x'){stick21[s.k]=0;s.el.style.removeProperty('--p')}
 }
 function releaseAll21(){for(let id of fingers21.keys())drop21(id)}
 function finger21(e){
@@ -13847,11 +13935,10 @@ function finger21(e){
  if(s.k!=='x'){ // low touch in the circle = gentle (25%), ball all the way up = full
   let p=clamp((top+height*.75-e.clientY)/(height*.6),0,1);stick21[s.k]=.25+.75*p;s.el.style.setProperty('--p',p);return
  }
- let r=width*.5,x=e.clientX-left-r,y=e.clientY-top-r;
- let extent=max(r*.74,hypot(x,y));x/=extent;y/=extent;
- stick21.x=Math.sign(x)*max(0,abs(x)-.055)/.945;
- s.el.querySelector('b').style.transform='translate('+x*r*.62+'px,'+y*r*.62+'px)';
- s.el.setAttribute('aria-valuenow',round(stick21.x*100))
+ // The wheel follows the finger round its centre; near the hub an angle means nothing.
+ let x=e.clientX-left-width/2,y=e.clientY-top-height/2,a=atan2(x,-y),far=hypot(x,y)>width*.16;
+ if(far&&s.a!=null&&player)turnWheel30((player.wheel30||0)+delta(a,s.a)*180/pi/LOCK30);
+ s.a=far?a:null
 }
 document.addEventListener('pointerdown',e=>{
  let el=e.target.closest('[data-finger]');if(!el||state!=='play'||e.button!==0)return;
@@ -14007,7 +14094,7 @@ function adaptAction21(a){
  if(a==='back'||a==='close'){let was=state;state=panelsFrom21;renderUI(was);return true}
  if(a.startsWith('ctrl-')){
   opts.control21=a.slice(5);releaseAll21();
-  if(player){player.hand21=0;player.steer=0;if(!touchMode21()){if(player.neutral21&&player.v<0)player.lockR=true;player.neutral21=false}}
+  if(player){player.hand21=0;player.steer=0;turnWheel30(0);if(!touchMode21()){player.park30=false;if(player.neutral21&&player.v<0)player.lockR=true;player.neutral21=false}}
  }else if(a.startsWith('gfx-')){
   opts.gfx21=a.slice(4);
   if(opts.gfx21==='auto')profile21();
@@ -14184,10 +14271,10 @@ function launch22(){
  row(start+dest,'where22')+
  row(key('difficulty','wheel',levelLabel22()+' '+opts.skill+' / 6')+key('roadSix22',null,'6  ·  '+streetTitle22(),seen22.size+' / '+cases21.length+'   '+L('ситуаций','מצבים','hazards'),chosen(opts.skill===6))+key('when21','calendar21',opts.when21?opts.when21.slice(5).replace('T',' '):calendar21()),'level22')+
  row(vehicles.map((k,i)=>key('v'+i,k,tr(k),'',chosen(i===opts.vehicle))).join(''),'vehicle22')+
- row(key('model','car',opts.vehicle===0?badge():garageTitle(),'', 'model22')+key('controls21','stick22',touch?L('Джойстик','ג׳ויסטיק','Joystick'):ctrlTitle21()),'config22')+
+ row(key('model','car',opts.vehicle===0?badge():garageTitle(),'', 'model22')+key('controls21','stick22',touch?L('Руль','הגה','Wheel'):ctrlTitle21()),'config22')+
  row(key('park19','park21',parkingTitle19())+key('study','lesson',studyTitle())+key('course30','wheel',courseShort30(),courseBadge30(),chosen(learner30())),'config22 learn30')+
  row(key('time22',null,formatTime(DRIVE_SECONDS),'',chosen(!opts.mode))+key('free22',null,'∞','',chosen(opts.mode)+' inf22')+btn('start',tr('drive')+icon('arrow'),'primary start22'),'run22')+
- '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.10.0</small>'+credit
+ '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.11.0</small>'+credit
 }
 syms.stick22='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0';
 function dashKey22(dx,dy){
@@ -14198,7 +14285,7 @@ function dashKey22(dx,dy){
 }
 function refreshButton22(){
  let web=/^https?:$/.test(location.protocol)&&location.hostname!=='drivelocal.invalid'&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent);
- return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.10.0','wide'):'<small class="wide">'+esc(title28(lang))+' 2.10.0</small>'
+ return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.11.0','wide'):'<small class="wide">'+esc(title28(lang))+' 2.11.0</small>'
 }
 function tools22(a){
  if(pick25(a)||pick28(a)||profile28(a))return true;
@@ -15135,7 +15222,7 @@ function tail28At(o,dir){
 }
 // diagonal crossings are chosen anew each run, so they are excluded here rather than when the links are made
 function link28(o){let l=!o.path22&&o.next28?.[o.walkDir>0?1:0];return l&&!l[0].path22?l:null}
-function startWalk28(o){o.walkTime=0;o.tail28=link28(o)?null:tail28At(o,o.walkDir)}
+function startWalk28(o){o.walkTime=0;o.dodge30=o.dodgeTo30=0;o.tail28=link28(o)?null:tail28At(o,o.walkDir)}
 // The figure moves on to the next crossing when that half is safe; until then it waits on the island.
 function handOver28(o,[b,near]){
  if(b.walkTime>=0||b.path22||b.control&&!b.walkGreen||!readyToWalk(b)||b.walker.visible&&!hidden30(b.walkX,b.walkZ))return false;
@@ -15238,7 +15325,7 @@ function pick28(a){
 let wait28={t:0,next:0,fine:0,brought:false};
 function held28(dt){
  const w=wait28,p=player,off=()=>$('#honk28')?.classList.remove('on');
- if(state!=='play'||!run||run.done||run.over||trial||park19||impact||!opts.traffic||!lastNear){w.t=0;off();return}
+ if(state!=='play'||!run||run.done||run.over||trial||park19||impact||!opts.traffic||!lastNear||p.park30&&aside30(p,lastNear)){w.t=0;off();return}
  const n=lastNear,g=n.g,v=abs(p.v),kmh=displaySpeed(v*3.6),stopped=v<1.2,slow=stopped||kmh<roadLimit(g.rd)*.35;
  let ahead=12+(stopped?0:14),dirAlong=cos(p.a-g.a)>=0?1:-1,toNode=dirAlong>0?g.l-n.t:n.t,node=dirAlong>0?g.B:g.A,
  reason=alerts.some(a=>(a[1]==='red'||a[1]==='amber'||a[1]==='walker')&&a[0]<45||a[1]==='gap'||a[1]==='truck')||
@@ -15562,7 +15649,7 @@ function routeChip28(){
  if(!e){if(!show)return;box.insertAdjacentHTML('beforeend',btn('route28',icon('flag21')+'<span>'+L('Куда ехать','לאן נוסעים','Where to?')+'</span>','chip route28'));e=$('#route28')||box.querySelector('[data-action="route28"]');e.id='route28'}
  e.hidden=!show;if(!show)return;
  // The bottom middle is free: below the player's car, between the map and the speed dial.
- let low=innerHeight-22;for(let q of ['#mapbox','#dial','#limit','.pedals21','#stick21']){let o=box.querySelector(q),r=o&&!o.hidden&&o.getBoundingClientRect();if(!r||!r.width)continue;let w=e.offsetWidth/2,m=innerWidth/2;if(r.right>m-w-6&&r.left<m+w+6&&r.bottom>innerHeight*.6)low=min(low,r.top-8)}
+ let low=innerHeight-22;for(let q of ['#mapbox','#dial','#limit','.feet21','#stick21']){let o=box.querySelector(q),r=o&&!o.hidden&&o.getBoundingClientRect();if(!r||!r.width)continue;let w=e.offsetWidth/2,m=innerWidth/2;if(r.right>m-w-6&&r.left<m+w+6&&r.bottom>innerHeight*.6)low=min(low,r.top-8)}
  e.style.top=low-e.offsetHeight+'px'
 }
 function back28(){if(quick28){quick28=false;if(state==='pause')resume()}}
@@ -15647,7 +15734,21 @@ function stroller28(i){
  let seed=i*37+11,looks=walkStyles.length,group=new T.Group(),list=[{look:seed%looks,x:0,z:0,k:1},...company28(seed*13,false)];
  let mates=list.map(d=>{let m=person28(d.look,d.k);m.position.set(d.x,0,d.z);group.add(m);return m});
  group.visible=false;world.add(group);
- return {group,mates,on:false,x:0,z:0,y:0,ux:1,uz:0,speed:.95+(seed%7)*.09,phase:i,turns:0}
+ return {group,mates,on:false,held:0,round:0,x:0,z:0,y:0,ux:1,uz:0,speed:.95+(seed%7)*.09,phase:i,turns:0}
+}
+// The vehicle any of a walking company would step into after moving by (dx,dz).
+function partyCar30(u,dx,dz){
+ let a=atan2(-u.ux,-u.uz),c=cos(a),s=sin(a);
+ for(let m of u.mates){let v=vehicleAt30(u.x+dx+m.position.x*c+m.position.z*s,u.z+dz-m.position.x*s+m.position.z*c,u.y,.34);if(v)return v}
+}
+// Whoever of the people on the pavement the player's car is touching.
+function strollHit30(){
+ let p=player;
+ return strollers28.find(u=>{
+  if(!u.on||abs(u.x-p.x)>9||abs(u.z-p.z)>9||abs(u.y-(p.y||0))>2.4)return false;
+  let a=u.group.rotation.y,c=cos(a),s=sin(a);
+  return u.mates.some(m=>overlap(u.x+m.position.x*c+m.position.z*s,u.z-m.position.x*s+m.position.z*c,0,.45,.45))
+ })
 }
 function updateStrollers28(dt){
  let max=strollMax28(),p=player;
@@ -15666,9 +15767,17 @@ function updateStrollers28(dt){
    Object.assign(u,spot,{on:true,turns:0,still:false});u.group.visible=true
   }
   let step=u.still?0:u.speed*dt,X=u.x+u.ux*(step+.8),Z=u.z+u.uz*(step+.8);
+  let car=step&&d<110&&partyCar30(u,u.ux*(step+.7),u.uz*(step+.7));
+  if(car){
+   // A car in the way is walked round; with no room on either side they wait, then turn back.
+   if(!u.round)u.round=(u.x-car.x)*-u.uz+(u.z-car.z)*u.ux<0?-1:1;
+   let side=[u.round,-u.round].find(s=>clearWalk21(u.x-u.uz*s*step,u.z+u.ux*s*step,u.y)&&!partyCar30(u,-u.uz*s*step,u.ux*s*step));
+   if(side){u.x-=u.uz*side*step;u.z+=u.ux*side*step;u.round=side}
+   else if((u.held+=dt)>2){u.ux=-u.ux;u.uz=-u.uz;u.held=u.round=0}
+  }
   // At a kerb, a fence or a wall of tracks they turn back; boxed in, they stop and stand.
-  if(step&&!clearWalk21(X,Z,u.y)){u.ux=-u.ux;u.uz=-u.uz;if(++u.turns>3)u.still=true}
-  else{u.x+=u.ux*step;u.z+=u.uz*step}
+  else if(step&&!clearWalk21(X,Z,u.y)){u.ux=-u.ux;u.uz=-u.uz;if(++u.turns>3)u.still=true}
+  else{u.x+=u.ux*step;u.z+=u.uz*step;u.held=u.round=0}
   // A car driving onto the pavement makes them step aside.
   let along=dx*Math.sin(p.a)-dz*Math.cos(p.a),side=dx*Math.cos(p.a)+dz*Math.sin(p.a);
   if(Math.abs(along)<3.4&&Math.abs(side)<1.6&&Math.abs(p.v)>.5){let k=(side<0?-1:1)*3.5*dt;u.x+=Math.cos(p.a)*k;u.z+=Math.sin(p.a)*k}
