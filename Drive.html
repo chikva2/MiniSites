@@ -372,10 +372,18 @@ svg.caricon{width:100%;height:2.35em;stroke-width:2.1}
 @media(max-aspect-ratio:1/1){.quickGPS{min-height:3.1em}}
 :root{--yes:#70e6b7;--no:#ff947e}
 #impactFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#over25{position:fixed;inset:0;z-index:99999;background:#070a12}
-#over25 canvas{display:block;width:100%;height:100%}
-#over25 button{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-width:200px;min-height:52px;font:900 20px system-ui,sans-serif;color:#10131c;background:#ffd65c;border:0;border-radius:14px}
+#over25{position:fixed;inset:0;z-index:99999;pointer-events:none;font-family:system-ui,sans-serif}
+#over25 canvas{position:absolute;inset:0;width:100%;height:100%}
+#over25 .say25{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:9px 18px;border-radius:30px;background:#0b1220e0;color:#fff;font:900 clamp(17px,4vmin,28px) system-ui,sans-serif;white-space:nowrap}
+#over25 .card25{position:absolute;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));margin:auto;max-width:520px;padding:12px 18px;border-radius:18px;background:#0b1220ee;color:#fff;text-align:center;border:2px solid #ff5252}
+#over25 .card25 b{font:900 clamp(26px,8vmin,54px) system-ui,sans-serif;color:#ff5252;margin-inline-end:16px}
+#over25 .card25 strong{font:900 clamp(30px,9vmin,60px) system-ui,sans-serif}
+#over25 .card25 p{margin:4px 0 0;font:600 clamp(14px,3.6vmin,20px) system-ui,sans-serif;color:#d5dcea}
+#over25 [hidden]{display:none}
+@media(orientation:landscape){#over25 .card25{left:auto;right:12px;bottom:auto;top:12px;width:44vw}}
+#over25 button{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-width:200px;min-height:52px;font:900 20px system-ui,sans-serif;color:#10202c;background:#ffd65c;border:0;border-radius:16px;pointer-events:auto}
 #over25 button:focus{outline:4px solid #fff}
+body.crash26 #overlay{visibility:hidden}
 #fine25{position:fixed;left:50%;top:22%;z-index:9999;transform:translateX(-50%);padding:10px 18px;border-radius:14px;background:rgba(190,26,40,.92);color:#fff;font:900 clamp(17px,4vw,28px) system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;unicode-bidi:plaintext}
 #fine25.on{animation:fine25 2s ease-out}
 @keyframes fine25{0%{opacity:0;margin-top:30px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-24px}}
@@ -734,6 +742,15 @@ body.mobile #game.sideMap #mapbox{width:min(29vw,37vh);height:min(29vw,37vh);bot
 .rating>div{font-size:1.28em!important}
 @media(orientation:portrait){#grade21{top:13%;font-size:2.75vw}}
 #hands21{--joy:clamp(108px,min(20vw,30vh),206px);--pad:clamp(11px,3.3vh,30px);--foot:clamp(50px,min(8vw,16vh),103px);position:absolute;inset:0;pointer-events:none}
+#hands21 .steer26,#hands21 .drive26{position:absolute;bottom:max(var(--pad),env(safe-area-inset-bottom));display:flex;gap:calc(var(--foot)*.12);padding:calc(var(--foot)*.12);border-radius:calc(var(--foot)*.8);background:#0c1928cc;border:2px solid #d3e5f766;pointer-events:auto}
+#hands21 .steer26{left:max(2vw,env(safe-area-inset-left));align-items:center}
+#hands21 .drive26{right:max(2vw,env(safe-area-inset-right));flex-direction:column}
+#hands21.remote26 button{width:calc(var(--foot)*1.15);height:calc(var(--foot)*1.15);border-radius:50%;border:2px solid #c0dbe5a8;background:#1f3850;color:#fff;font:800 calc(var(--foot)*.4)/1.05 Arial;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#hands21.remote26 button small{display:block;font-size:.4em;opacity:.8}
+#hands21.remote26 button small:empty{display:none}
+@media(orientation:landscape){#hands21 .drive26{flex-direction:row-reverse}}
+#hands21.remote26 button.ok26{width:calc(var(--foot)*.86);height:calc(var(--foot)*.86);font-size:calc(var(--foot)*.28);background:#2f5270}
+#hands21.remote26 button.held{background:#087b6a;border-color:var(--sea)}
 #hands21 *{touch-action:none;-webkit-touch-callout:none}
 #stick21,.feet21{position:absolute;bottom:max(var(--pad),env(safe-area-inset-bottom));pointer-events:auto}
 #stick21{left:max(3.7vw,env(safe-area-inset-left));border-radius:50%;width:var(--joy);height:var(--joy);border:2px solid #d3e5f7a6;display:grid;place-items:center;background:radial-gradient(circle,#0c1928b0 42%,#2c455ba9 43%,#101e30c9 69%,#ffffff75);box-shadow:0 4px 18px #09182948}
@@ -1050,6 +1067,383 @@ function resize(){
  if(renderer){let renderScale=scale*(state==="garage"?max(.85,density):density);renderer.setSize(round(w*renderScale),round(h*renderScale),false);camera.aspect=w/h;camera.updateProjectionMatrix()}
  else if(cpu)resizeCPU();if($('#cockpit'))resizeHUD()
 }
+// ----- World district styles 2.4: houses, road paint and signals outside Israel -----
+// [key, ru, en, 4 wall colours, wall pattern, trim, window, accent, roof, roof colour, floors min-max, floor height, ground floor, details, balcony floors, land, pavement]
+// details: c chimneys, t water tank, a air conditioners, v vertical signs, k cornice, w awnings, d dormers, l lanterns, i iron balconies, s slab balconies, o flower boxes, f fire escapes
+const STYLE26=[
+['haussmann','Париж: Осман','Paris Haussmann','e8dcc0 ded0b2 f0e6cf d9cbb0','stone','f4efe2','french','3a4a44','mansard','6d7a86','5-6',3.2,'shop','ikcdw','h','8d9a83','cfc8bb'],
+['london_georgian','Лондон: георгианские террасы','London Georgian terrace','b59a6f a98660 c8b187 e9e2d0','brick','f4f2ea','sash','27343c','parapet','5a5f66','3-4',3.1,'door','ck','none','6f8f5a','b9b6ae'],
+['victorian_brick','Викторианский красный кирпич','Victorian red brick','9c4a3a a8553f 8e3f35 b5684a','brick','efe9da','sashbay','23433a','gable','4b5058','2-4',3.0,'door','c','none','6f8f5a','b5b2ac'],
+['amsterdam','Амстердам: дома у каналов','Amsterdam canal houses','6e3a2c 8a4a36 4d3530 a5603e','brick','f6f3ea','big','203529','step','8a4535','3-5',3.1,'door','c','none','7b9460','a98f80'],
+['hanseatic_gable','Ганзейский старый город','Hanseatic old town','c96f4a e2b45a 7d9a8c d99a8a','stucco','f7f1e3','shutter','7a3b2a','step','9a4a35','3-4',3.2,'shop','cw','none','7d9165','b7ab9a'],
+['berlin_altbau','Центральная Европа: альтбау','Central European Altbau','e6d9bd d8c3a5 cfd3c4 e3c7a8','stucco','faf6ea','tall','4f4033','hip','8a4b3a','4-6',3.4,'shop','ikcw','c','7f9168','bfbab0'],
+['alpine','Альпийский','Alpine chalet','f1ece0 e8dfc8 d9c19a f5f1e8','stucco','6b4226','shutter','6b4226','gable','5a3a2c','2-4',2.9,'door','oc','all','6d9a58','b8b0a2'],
+['halftimber','Фахверк','Half-timbered','efe6d2 e9ddc3 f3ead8 dfcfae','timber','4a2f20','square','6c2f22','gable','9b4632','2-4',2.9,'shop','co','none','74925c','aea398'],
+['soviet_panel','Советская панелька','Soviet panel blocks','c9ccc8 b9bfc2 d3cdbb bcc4bd','panel','eef0ee','square','7b8a94','flat','6a6d70','5-12',2.8,'door','as','c','7a8f62','b4b3ae'],
+['stalin','Сталинский ампир','Stalinist Empire','d9c08a e4cf9f cdb07a e8dcc2','stone','f5edd8','tall','5a4632','parapet','7a7f86','6-9',3.6,'arcade','kqc','h','7f9066','b7b2a8'],
+['russian_classic','Русский классицизм','Russian classicism','e7c566 a9c4a0 e6b0a0 b9cbdc','stucco','fbf8ee','tall','5b3f30','hip','6f7a74','3-4',3.6,'door','kq','none','7f9466','bbb5ab'],
+['nordic_wood','Скандинавское дерево','Nordic wood houses','9e3b2e d9a441 f2f0ea 4f6f7d','wood','fafaf6','square','2f3a40','gable','3c4247','2-3',2.9,'porch','c','none','5f8a55','a9a8a3'],
+['italian','Итальянский город','Italian city','d9a05b c9744a e6c488 b9643f','stucco','f1e6d0','shutter','3f5a45','hip','b4573a','3-5',3.3,'arcade','ikw','c','8c9466','bcaf9c'],
+['venetian','Венецианский','Venetian','b9553c c98a55 d8b079 a86a58','stucco','f2ead9','gothic','4d5a48','hip','a9563d','3-4',3.4,'door','co','c','6f8a72','b6a996'],
+['eixample','Испанский энсанче','Spanish Ensanche','d8b98a c99a6b e3cda6 b9855e','brick','f2ead8','french','586b60','flat','a55b45','5-7',3.1,'shop','ikaw','all','8f9569','c5bcae'],
+['andalusian','Андалусия: белые дома','Andalusian white','f7f5ef fbf8f0 f2ede0 f6efe2','stucco','2f5f8a','small','8a3d2a','hip','bd6a43','2-3',3.0,'door','io','c','b3a273','cbbfa8'],
+['portuguese_tile','Португальские азулежу','Portuguese azulejo','4f86b5 e7c34f 5f9a80 c96a5a','tile','f4f1e8','french','33473a','hip','b6593b','3-4',3.2,'shop','i','c','8b9764','b9b4a8'],
+['cycladic','Греческие Киклады','Cycladic islands','fbfbf8 f8f8f2 fdfcf7 f4f6f5','stucco','2467b0','small','2467b0','domes','2467b0','1-3',2.9,'door','o','none','b9a982','ded8cb'],
+['athens','Афинская поликатикия','Athens polykatoikia','eceae4 e2ddd0 f2efe8 d6d8d5','concrete','8a8f92','tall','3f6b86','flat','b3ada2','4-7',3.0,'shop','saw','all','9a9772','c2bcb0'],
+['ottoman','Османский (Стамбул)','Ottoman wooden','a4493a c9a15a 6f8a7a e5d3b0','wood','f3ecdc','tall','5a3326','hip','a3503a','2-4',3.1,'shop','cw','none','87905f','b3a48f'],
+['medina','Арабская медина','Arab medina','c17a54 d19a68 b86a4a d8ae7c','adobe','6d4326','small','2f6a6a','flat','b97f59','2-3',3.0,'door','l','none','c7a978','c9b08c'],
+['cairo_brick','Каирский кирпич','Cairo brick frame','b4654a c2805a a85a42 cfae8a','brick','d8d2c4','square','5c6a72','flat','9b948a','4-9',3.0,'shop','taw','c','b9a57c','bab0a0'],
+['gulf_villa','Виллы Залива','Gulf villas','e3cfa6 ecdfc2 d8bf94 f1e8d6','stucco','8a6a45','arch','6b4a2e','parapet','d9c49c','2-3',3.3,'door','ka','none','d0b47e','d3c3a4'],
+['glass_cbd','Стеклянный деловой центр','Glass business district','6f93ab 8aa9b5 56738c 9fb4bc','glass','d9e2e6','grid','2e3b46','flat','7c858c','14-32',3.6,'shop','','none','8c968a','c4c5c2'],
+['persian','Тегеранский камень','Persian stone','ddd2bb cdbb9c e6ddca c9a98a','stone','6b6f72','tall','5a4a3a','flat','a9a196','4-7',3.1,'garage','sa','c','a39a74','b7b0a2'],
+['india_dense','Индийская плотная застройка','Indian dense blocks','e08a9a 6fa8c9 e8c45a 9ac08a','concrete','f4f0e6','square','7a4a32','flat','a79d8e','3-6',3.1,'shop','taivw','c','a8966a','b3a58e'],
+['india_colonial','Колониальная Индия','Indian colonial','efe3c4 d9b08a e8d6a8 cfd9cf','stucco','fbf6e8','arch','2f5a48','parapet','9c5a44','3-4',3.8,'arcade','ikw','all','8f9462','b9ac94'],
+['jaipur','Розовый город','Pink city','c96f5a d27d62 bd624f d98c70','stucco','f7e3d2','arch','3f6a5a','parapet','b76552','2-4',3.1,'arcade','ko','c','bfa070','c4a48c'],
+['shophouse','Шопхаусы Юго-Восточной Азии','Southeast Asian shophouses','a8d5c2 f2c6c0 f4e2a3 b9cfe8','stucco','ffffff','shutter','2f6f6a','hip','b0553b','2-3',3.5,'arcade','kl','none','6f9a55','bcb3a2'],
+['vietnam_tube','Вьетнамские дома-трубы','Vietnamese tube houses','f0d46a 8fc7b0 e89a78 cfe0ea','stucco','f7f7f2','tall','3f6f57','hip','a84e36','3-6',3.1,'shop','iavw','all','6f9a55','b0aca2'],
+['hongkong','Гонконг: плотные башни','Hong Kong dense towers','d8cfc2 c4d0cc d9bfb4 bfc6d2','tile','e8e8e4','square','51616b','flat','8c8c88','12-28',2.9,'shop','av','none','7c8c70','a9a8a4'],
+['asia_towers','Азиатские жилые башни','Asian residential towers','e4d6c3 d9c2b4 cfd6da e9e3d6','tile','7c8a93','ribbon','8a6a5a','flat','9a948a','12-26',2.9,'shop','a','none','779061','c0bbb0'],
+['hutong','Китайские хутуны','Chinese hutong','8b8e8c 7e8280 989a96 858a8c','brick','8e2f24','lattice','8e2f24','eave','4e5656','1-2',3.2,'door','l','none','8a8f6a','a7a49c'],
+['japan_house','Японский жилой квартал','Japanese houses','e9e4d8 c9c3b6 f4f2ec a9b0b4','wood','5a5f63','small','6a5142','hip','49525c','2-3',2.8,'garage','a','none','86967a','a5a5a2'],
+['japan_street','Японская торговая улица','Japanese shopping street','e3e1da b9b6ae d5c9b8 9fa9b0','tile','d0d4d6','ribbon','c0392b','flat','8a8d90','5-9',3.0,'shop','vaw','none','86907a','aaa9a5'],
+['machiya','Матия (Киото)','Kyoto machiya','6a4b35 7a5a40 57402f 8b6c4c','wood','2f241c','lattice','2f241c','eave','43494f','1-2',3.0,'porch','l','none','7f9068','a39c90'],
+['korea_villa','Корейские кирпичные виллы','Korean brick villas','a5533f b8684a 9a4a3a c99a7a','brick','d9dde0','square','445560','flat','4f8a62','3-5',2.9,'garage','tav','none','7c8c68','a8a6a0'],
+['brownstone','Браунстоуны','Brownstones','7a4a38 8a5640 6a3f33 a57a60','stone','e9e2d4','sash','2a2420','parapet','55504c','3-5',3.3,'stoop','kc','none','6f8a5c','a9a6a0'],
+['ny_tenement','Нью-Йорк: кирпич и пожарные лестницы','New York tenements','9a4f3c b06a4e 7d4236 c7a582','brick','e8e2d4','sash','2f3a40','parapet','4c4f54','5-7',3.1,'shop','ftkaw','none','6e8060','a6a6a2'],
+['us_suburb','Американский пригород','American suburb','e8e4da b9c6cc d9c9a8 a9b7a0','wood','ffffff','square','6b3a30','gable','565b63','1-2',2.9,'porch','c','none','639a4f','bdbbb3'],
+['sf_victorian','Викторианские Сан-Франциско','San Francisco Victorian','a8c8d8 e8b7a0 c9d8a0 d9bfe0','wood','ffffff','sashbay','5a3550','gable','4d545e','2-4',3.2,'garage','k','none','76905f','b9b6ae'],
+['california','Калифорнийский штукатурный','California stucco','f1e6cf e9d3b0 f6f1e4 d9c3a4','stucco','7a5638','arch','2f5d62','hip','b65a3a','1-3',3.1,'garage','a','none','93a06a','c6c0b2'],
+['miami_deco','Ар-деко','Art Deco','f6c7c2 bfe3da f8e7b0 c8d8f0','stucco','ffffff','ribbon','e06c75','parapet','f4f1ea','2-6',3.0,'shop','kwa','none','a7b076','d8d0c2'],
+['nola','Новый Орлеан: чугунные галереи','New Orleans ironwork','c8684a e0b14a 6a9a8a d8b4c0','stucco','f6efe0','shutter','2f4a3a','hip','6a5a52','2-3',3.4,'shop','ilc','all','6a8a55','a7978a'],
+['chicago','Чикагский кирпич','Chicago brick','a96e4a 8c5540 b98a62 9a9a94','brick','e8e4da','sashbay','33413a','parapet','55514c','2-4',3.1,'stoop','kc','none','6f8a5c','b3b0a8'],
+['latam_colonial','Латинская колониальная','Latin colonial','e59a3c 3f8fb5 c94f5c e9d26a','stucco','f6f0e0','french','4a2f22','hip','b35a3c','1-3',3.6,'door','i','c','92985f','bfae96'],
+['favela','Барриос и фавелы','Barrios and favelas','c0603f 3f9a9a e0b040 b8785a','brick','e9e4d8','small','3f5f7a','flat','9a8f80','2-4',2.7,'door','ta','none','7f8a58','a89c8a'],
+['aus_terrace','Террасы с чугунным кружевом','Iron-lace terraces','d9c8a8 b9c4c0 c9907a e8e0d0','stucco','fdfbf4','sash','3a4a50','hip','8a9094','2-3',3.3,'porch','ic','all','77925a','b7b3a9'],
+['euro_modern','Современные апартаменты','Modern apartments','f1f0ec d9d6cf c8b49a aab4ba','concrete','3f474d','ribbon','8a6a48','flat','8f9396','4-9',3.1,'shop','s','c','7f9466','c3c1ba'],
+['australian_villa','Австралийский пригород','Australian suburb','b8745a d8c3a0 a8573f e6dccb','brick','f4f1e8','square','355a4a','hip','9a4f3c','1-2',3.0,'porch','c','none','7f9a52','bdb8ac']
+].map(r=>({key:r[0],ru:r[1],en:r[2],walls:r[3].split(' ').map(v=>parseInt(v,16)),mat:r[4],trim:parseInt(r[5],16),win:r[6],accent:parseInt(r[7],16),roof:r[8],roofColor:parseInt(r[9],16),floors:r[10].split('-').map(Number),fh:r[11],ground:r[12],has:r[13],alt:r[14],land:parseInt(r[15],16),walk:parseInt(r[16],16)}));
+const styleByKey26=Object.fromEntries(STYLE26.map(s=>[s.key,s]));
+
+// Country fallback when the map centre is far from every listed city.
+const COUNTRY26=Object.fromEntries(('haussmann:FR;london_georgian:GB IE;amsterdam:NL;berlin_altbau:DE AT CH CZ SK HU LU SI HR;eixample:ES;portuguese_tile:PT;italian:IT MT;athens:GR CY BA RS MK AL BG ME XK LB;hanseatic_gable:BE;stalin:BY;soviet_panel:RU UA KZ KG UZ TJ TM MN;nordic_wood:NO SE IS;berlin_altbau:DK FI PL EE LV LT RO MD;ottoman:TR GE AM AZ;medina:MA DZ TN LY SY YE AF;cairo_brick:EG IQ SD;gulf_villa:AE SA QA KW BH OM JO;persian:IR;india_dense:IN PK BD NG GH TZ UG;india_colonial:LK MM NP;shophouse:TH MY ID KH LA;vietnam_tube:VN;asia_towers:CN SG PH;hongkong:HK MO TW;japan_house:JP;korea_villa:KR KP;us_suburb:US CA;latam_colonial:MX GT HN SV NI CR PA CU DO PR CO EC PE BO PY VE BS BB JM SN ML AO MZ;haussmann:AR UY;euro_modern:BR CL RW ET CI CD CM;australian:AU NZ ZA BW NA ZW ZM KE').split(';').flatMap(p=>{let [k,list]=p.split(':');return list.split(' ').map(c=>[c,k==='australian'?'aus_terrace':k])}));
+
+// Road paint and signal hardware by country.
+const yellow26=new Set('US CA MX BR AR CO PE VE EC BO PY UY PA CR GT HN SV NI DO CU PR KR CN TW TH VN NO'.split(' ')),
+ doubleYellow26=new Set('US CA MX BR AR CO PE VE EC BO PY UY PA CR GT HN SV NI DO CU PR'.split(' '));
+function signalStyle26(cc,lat,lon,style){
+ const P=(h,p,m,o={})=>({h,p,m,...o});
+ if(cc==='US'||cc==='CA'){
+  let windy=cc==='US'&&(lat>25.8&&lat<36.5&&lon>-106.7&&lon<-93.5||lat>24.4&&lat<31&&lon>-87.6&&lon<-80);
+  return P(0xe0a812,0x8a9196,style?.key==='us_suburb'?'wire':'arm',{z:windy})
+ }
+ if(cc==='JP')return P(0xb9bfc2,0x8b9194,'arm',{z:true,rightRed:true});
+ if(cc==='KR')return P(0x2b3136,0x8b9194,'arm',{z:true});
+ if(cc==='TW')return P(0x2b3136,0x6b7276,'arm',{z:true});
+ if(cc==='CN')return P(0x1d2226,0x70787d,'arm',{z:true});
+ if(cc==='GB'||cc==='IE')return P(0x121417,0x121417,'post');
+ if(cc==='NL')return P(0x1a1d20,0x17191b,'post',{stripe:0xf0f0f0,border:0xf4f4f4});
+ if(cc==='HK'||cc==='MO'||cc==='MY')return P(0x1b1e22,0x1b1e22,'post',{stripe:0xeeeeee});
+ if(cc==='SG')return P(0x1b1e22,0x1b1e22,'arm',{stripe:0xeeeeee});
+ if(cc==='AU'||cc==='NZ'||cc==='ZA')return P(0x16191c,0x6f787d,'post',{border:0xf2f2f2});
+ if(cc==='IN'||cc==='PK'||cc==='BD')return P(0x1d2226,0xe8b018,'post',{stripe:0x22262a});
+ if(cc==='TH'||cc==='VN')return P(0x1d2226,0x60686d,'arm');
+ if(['RU','UA','BY','KZ','AE','SA','QA','KW','BH','OM','BR','AR','CL','CO','PE','MX','TR','EG','IR'].includes(cc))return P(0x2a2e31,0x8a8f93,'arm');
+ return P(0x2f3437,0x6a7377,'post')
+}
+
+// Cities and districts: city|cc|lat|lon|style|district~style@lat,lon;...
+const PLACES26="London|GB|51.509|-0.126|1|Westminster;Mayfair;Belgravia;Soho;Covent Garden;Marylebone;Bloomsbury;Fitzrovia;Kensington@51.501,-0.192;South Kensington;Chelsea@51.488,-0.169;Notting Hill;Paddington;Camden Town~2@51.541,-0.143;Islington@51.536,-0.103;Angel;King's Cross~2;Shoreditch~2;Hackney~2@51.55,-0.05;Whitechapel~2;City of London~23@51.513,-0.092;Canary Wharf~23@51.505,-0.024;Southwark~2;Brixton~2@51.466,-0.107;Clapham~2;Battersea~2@51.475,-0.155;Greenwich;Hampstead~2;Richmond@51.462,-0.306;Wimbledon~2;Fulham~2;Hammersmith~2@51.494,-0.229;Walthamstow~2@51.591,-0.021;Stratford~48\nManchester|GB|53.481|-2.237|2|Ancoats;Northern Quarter;Deansgate~23;Didsbury@53.417,-2.231;Chorlton;Salford Quays~48@53.472,-2.293\nLiverpool|GB|53.411|-2.978|2|Toxteth;Anfield;Albert Dock;Baltic Triangle;Wavertree\nBirmingham|GB|52.481|-1.9|2|Jewellery Quarter;Digbeth;Edgbaston;Moseley;Selly Oak\nLeeds|GB|53.796|-1.548|2|Headingley;Chapel Allerton@53.829,-1.538;Holbeck@53.784,-1.568;Roundhay\nBristol|GB|51.455|-2.597|1|Clifton;Redland;Bedminster;Stokes Croft\nBath|GB|51.375|-2.362|1|Walcot;Bathwick;Oldfield Park\nEdinburgh|GB|55.952|-3.196|1|New Town;Old Town~4;Leith~2;Stockbridge;Morningside~2;Marchmont\nGlasgow|GB|55.865|-4.258|2|West End;Merchant City;Finnieston;Dennistoun;Shawlands\nDublin|IE|53.333|-6.249|1|Temple Bar;Merrion Square;Ballsbridge;Rathmines~2@53.32,-6.263;Ranelagh~2;Phibsborough~2;Stoneybatter~2;Docklands~23@53.345,-6.237;Drumcondra~2@53.371,-6.253\nParis|FR|48.853|2.349|0|Montmartre;Le Marais;Saint-Germain-des-Prés;Latin Quarter;Belleville;Ménilmontant;La Défense~23@48.892,2.236;Bastille;Montparnasse;Passy;Auteuil;Pigalle;Opéra;Champs-Élysées;Batignolles;Canal Saint-Martin;Île Saint-Louis;Bercy~48;La Villette;Les Halles;Invalides;Saint-Ouen@48.907,2.333;Montreuil@48.864,2.443;Boulogne-Billancourt~48@48.835,2.241\nLyon|FR|45.748|4.847|0|Vieux Lyon~12@45.762,4.827;Croix-Rousse;Presqu'île;Part-Dieu~23@45.761,4.858;Confluence~48;Monplaisir\nMarseille|FR|43.297|5.381|12|Le Panier;La Joliette@43.305,5.367;Endoume;La Plaine;Bonneveine~48@43.25,5.383\nNice|FR|43.703|7.266|12|Vieux Nice;Cimiez;Libération;Le Port\nBordeaux|FR|44.84|-0.581|0|Chartrons;Saint-Michel;Saint-Pierre;Bastide\nStrasbourg|FR|48.584|7.746|7|Petite France@48.58,7.741;Grande Île;Neudorf;Krutenau\nToulouse|FR|43.604|1.444|12|Capitole;Saint-Cyprien;Carmes;Minimes\nNantes|FR|47.217|-1.553|0|Bouffay;Graslin;Île de Nantes~48;Chantenay\nLille|FR|50.633|3.059|3|Vieux-Lille;Wazemmes;Vauban;Euralille~23\nBerlin|DE|52.524|13.411|5|Mitte@52.52,13.405;Kreuzberg@52.5,13.403;Prenzlauer Berg@52.539,13.424;Friedrichshain@52.516,13.455;Neukölln@52.477,13.431;Charlottenburg@52.517,13.283;Schöneberg@52.467,13.35;Wedding@52.547,13.356;Moabit@52.526,13.339;Marzahn~8@52.545,13.57;Hellersdorf~8@52.533,13.609;Lichtenberg~8@52.514,13.5;Steglitz@52.456,13.332;Zehlendorf@52.433,13.25;Spandau@52.551,13.199;Pankow@52.569,13.402;Potsdamer Platz~23@52.509,13.376;Alexanderplatz~48@52.521,13.413\nHamburg|DE|53.551|9.993|5|Altona@53.55,9.933;St. Pauli@53.557,9.964;Eimsbüttel@53.574,9.957;Speicherstadt~3@53.543,9.993;HafenCity~48@53.541,10;Winterhude@53.6,10;Blankenese~6;Barmbek~3;Ottensen@53.55,9.917\nMunich|DE|48.137|11.575|5|Altstadt;Schwabing;Maxvorstadt;Haidhausen;Glockenbachviertel;Sendling;Neuhausen;Bogenhausen@48.152,11.616;Giesing~6;Pasing~6@48.141,11.456\nCologne|DE|50.933|6.95|5|Altstadt-Nord~4@50.939,6.958;Ehrenfeld;Nippes@50.965,6.953;Deutz~48@50.935,6.975;Lindenthal;Kalk@50.94,7.006\nFrankfurt|DE|50.116|8.684|5|Bankenviertel~23@50.112,8.672;Sachsenhausen~7;Bornheim;Westend;Nordend;Bockenheim\nStuttgart|DE|48.782|9.177|5|Mitte~48;Bad Cannstatt~7;Stuttgart-West;Degerloch\nDresden|DE|51.051|13.738|5|Innere Neustadt;Äußere Neustadt;Blasewitz;Gorbitz~8\nLeipzig|DE|51.34|12.371|5|Plagwitz;Südvorstadt;Connewitz;Grünau~8\nNuremberg|DE|49.454|11.078|7|Sebald;Lorenz;Gostenhof~5;Johannis\nVienna|AT|48.208|16.372|5|Innere Stadt~0@48.209,16.371;Leopoldstadt;Landstraße;Wieden;Mariahilf;Neubau;Josefstadt;Alsergrund;Favoriten@48.161,16.382;Ottakring@48.217,16.3;Döbling;Donaustadt~48@48.233,16.46\nSalzburg|AT|47.799|13.044|6|Altstadt~12;Nonntal;Lehen~48@47.871,13.017;Parsch\nInnsbruck|AT|47.263|11.395|6|Wilten@47.258,11.388;Pradl@47.265,11.415;Hötting@47.268,11.369\nZurich|CH|47.367|8.55|5|Niederdorf;Seefeld;Wiedikon;Aussersihl;Oerlikon~48;Enge;Fluntern\nGeneva|CH|46.204|6.143|0|Vieille Ville;Pâquis;Carouge~12@46.181,6.139;Eaux-Vives;Plainpalais\nBern|CH|46.948|7.447|5|Altstadt;Länggasse;Breitenrain;Kirchenfeld\nAmsterdam|NL|52.374|4.89|3|Centrum;Jordaan;De Pijp;Oud-West;Oud-Zuid;Oost;Noord~48;Zuidas~23@52.337,4.873;IJburg~48;Plantage;Westerpark\nRotterdam|NL|51.922|4.479|3|Kralingen;Delfshaven@51.905,4.453;Kop van Zuid~23@51.906,4.487;Centrum~48;Noord;Charlois\nThe Hague|NL|52.077|4.299|3|Zeeheldenkwartier;Scheveningen@52.105,4.276;Statenkwartier@52.093,4.276;Bezuidenhout\nUtrecht|NL|52.091|5.122|3|Wittevrouwen;Lombok;Binnenstad;Overvecht~8\nBrussels|BE|50.85|4.349|3|Ixelles~0;Saint-Gilles~0;Schaerbeek;Etterbeek;Molenbeek;Uccle;Marolles;European Quarter~23@50.843,4.383\nAntwerp|BE|51.22|4.4|4|Zurenborg;Het Eilandje~48;Borgerhout~3;Berchem~3\nBruges|BE|51.209|3.224|4|Sint-Anna;Sint-Gillis;Magdalena\nGhent|BE|51.054|3.725|4|Patershol;Dampoort~3;Ledeberg~3@51.039,3.745\nLuxembourg|LU|49.612|6.13|5|Ville Haute;Grund;Kirchberg~23@49.624,6.149;Limpertsberg\nMadrid|ES|40.416|-3.703|14|Salamanca@40.43,-3.68;Chamberí@40.434,-3.704;Malasaña;Chueca;Lavapiés;La Latina;Retiro@40.413,-3.683;Chamartín@40.462,-3.677;Tetuán;Carabanchel~46@40.391,-3.724;Vallecas~48;Cuatro Torres~23@40.476,-3.687;Arganzuela@40.4,-3.696;Moncloa\nBarcelona|ES|41.389|2.159|14|Eixample@41.389,2.162;Gràcia@41.402,2.156;Gothic Quarter~12@41.383,2.176;El Born~12;El Raval~12@41.38,2.169;Barceloneta~15;Poblenou~48;Sarrià@41.403,2.116;Sants@41.374,2.138;Les Corts~48@41.387,2.13;Sant Andreu@41.435,2.19;Horta@41.436,2.157;Diagonal Mar~23@41.41,2.217\nValencia|ES|39.47|-0.377|14|Ruzafa;El Carmen~12;Benimaclet;El Cabanyal~16@39.47,-0.327;Campanar~48\nSeville|ES|37.383|-5.973|15|Triana;Santa Cruz;Macarena;Nervión~48;Los Remedios~48;Alameda\nMálaga|ES|36.72|-4.42|15|Centro Histórico;El Palo;La Malagueta~48;Pedregalejo\nGranada|ES|37.188|-3.607|15|Albaicín;Sacromonte;Realejo\nCórdoba|ES|37.892|-4.773|15|Judería;San Basilio;Santa Marina\nBilbao|ES|43.263|-2.925|14|Casco Viejo;Abando;Deusto;Indautxu\nLisbon|PT|38.717|-9.133|16|Alfama;Baixa;Chiado;Bairro Alto;Belém;Graça;Mouraria;Campo de Ourique;Estrela;Príncipe Real;Parque das Nações~23@38.768,-9.095;Alcântara;Benfica~48@38.751,-9.203\nPorto|PT|41.15|-8.611|16|Ribeira;Miragaia;Cedofeita;Boavista~48;Foz do Douro@41.151,-8.671;Bonfim;Vila Nova de Gaia@41.124,-8.612\nRome|IT|41.892|12.511|12|Trastevere;Monti;Prati;Testaccio;Centro Storico;Esquilino;San Lorenzo;Parioli;EUR~48@41.831,12.47;Garbatella;Pigneto;Ostiense;Aventino;Tiburtino\nMilan|IT|45.464|9.19|12|Brera;Navigli;Porta Nuova~23@45.483,9.19;Isola;Porta Romana;Città Studi;CityLife~23@45.478,9.156;Lambrate;Sempione;Porta Venezia\nNaples|IT|40.852|14.268|12|Spaccanapoli;Vomero@40.843,14.231;Chiaia@40.833,14.227;Posillipo@40.813,14.2;Sanità;Quartieri Spagnoli\nFlorence|IT|43.779|11.246|12|Santa Croce;Santo Spirito;San Frediano;San Marco;Campo di Marte;Oltrarno\nVenice|IT|45.437|12.336|13|San Marco;Cannaregio;Castello;Dorsoduro;San Polo;Santa Croce;Giudecca@45.425,12.329;Mestre~12@45.49,12.243\nTurin|IT|45.07|7.687|12|Quadrilatero;San Salvario;Crocetta;Vanchiglia;Lingotto~48\nBologna|IT|44.494|11.339|12|Santo Stefano;Bolognina;Saragozza;San Donato\nVerona|IT|45.43|10.984|12|Città Antica;Veronetta;Borgo Trento\nGenoa|IT|44.405|8.944|12|Boccadasse;Castelletto;Sampierdarena;Molo\nPalermo|IT|38.132|13.336|12|Kalsa;Albergheria;Libertà;Mondello~15\nBari|IT|41.121|16.87|15|Bari Vecchia;Murat~12;Libertà~12\nAthens|GR|37.984|23.728|18|Plaka~12@37.972,23.728;Kolonaki;Exarchia;Koukaki;Pangrati;Kypseli;Glyfada@37.863,23.758;Marousi@38.05,23.8;Piraeus@37.942,23.646;Monastiraki~12;Psyrri~12;Neos Kosmos\nThessaloniki|GR|40.644|22.931|18|Ano Poli~19@40.644,22.953;Ladadika~12;Kalamaria@40.583,22.95;Toumba\nSantorini|GR|36.4|25.43|17|Fira@36.417,25.432;Oia@36.462,25.375;Imerovigli;Firostefani\nMykonos|GR|37.445|25.329|17|Chora;Little Venice;Ano Mera@37.449,25.391\nNicosia|CY|35.175|33.364|18|Laiki Geitonia~15;Engomi;Strovolos@35.149,33.334;Acropolis\nValletta|MT|35.9|14.515|12|Floriana@35.896,14.508;Senglea@35.888,14.517;Vittoriosa@35.892,14.518\nIstanbul|TR|41.014|28.95|19|Sultanahmet;Beyoğlu~12;Galata~12@41.026,28.974;Balat;Fener;Kadıköy~18;Moda~18;Üsküdar@41.023,29.014;Beşiktaş;Ortaköy;Kuzguncuk;Şişli~18@41.06,28.987;Nişantaşı~0;Levent~23@41.081,29.012;Maslak~23@41.111,29.02;Fatih;Eyüp;Arnavutköy@41.184,28.74;Bakırköy~18;Ataşehir~31@40.983,29.117\nAnkara|TR|39.92|32.854|18|Ulus~19;Hamamönü~19;Çankaya@39.918,32.863;Kızılay;Keçiören;Çayyolu~31\nIzmir|TR|38.413|27.138|18|Alsancak;Kemeraltı~19;Karşıyaka@38.458,27.114;Bornova@38.479,27.24\nAntalya|TR|36.908|30.696|18|Kaleiçi~19@36.884,30.705;Lara;Konyaaltı@36.866,30.63\nStockholm|SE|59.329|18.069|5|Gamla Stan~4@59.325,18.071;Södermalm@59.313,18.076;Östermalm@59.339,18.085;Vasastan@59.346,18.05;Kungsholmen@59.332,18.041;Norrmalm~48;Hammarby Sjöstad~48;Djurgården~11;Vällingby~8\nGothenburg|SE|57.707|11.967|5|Haga~11;Linné;Majorna~11@57.692,11.916;Hisingen~48;Örgryte~11\nMalmö|SE|55.606|13.001|5|Möllevången;Västra Hamnen~48;Gamla Väster;Limhamn~11\nOslo|NO|59.913|10.746|5|Grünerløkka;Frogner@60.025,11.103;Majorstuen;Gamle Oslo;Barcode~23@59.908,10.759;Sagene;St. Hanshaugen;Holmenkollen~11\nBergen|NO|60.393|5.324|11|Bryggen~4@60.397,5.323;Nordnes;Sandviken;Møhlenpris~5\nCopenhagen|DK|55.676|12.566|5|Nyhavn~4@55.68,12.591;Indre By;Vesterbro;Nørrebro;Østerbro;Frederiksberg@55.679,12.535;Christianshavn~3@55.674,12.595;Ørestad~48;Valby;Amager\nAarhus|DK|56.162|10.204|5|Latin Quarter;Frederiksbjerg;Trøjborg;Aarhus Ø~48\nHelsinki|FI|60.17|24.935|5|Kruununhaka~10;Kallio@60.184,24.95;Punavuori;Katajanokka;Töölö;Käpylä~11;Kalasatama~48;Itäkeskus~8\nReykjavik|IS|64.135|-21.895|11|Miðborg;Vesturbær;Hlíðar;Laugardalur~48\nWarsaw|PL|52.23|21.012|48|Śródmieście~23@52.232,21.006;Old Town~4@52.25,21.012;Praga-Północ~5@52.254,21.035;Mokotów@52.193,21.035;Żoliborz@52.269,20.986;Wola~23@52.24,20.989;Ursynów~8@52.151,21.05;Bemowo~8@52.255,20.908;Saska Kępa;Ochota~8@52.221,20.985\nKraków|PL|50.061|19.937|4|Stare Miasto;Kazimierz~5;Podgórze~5;Nowa Huta~9@50.072,20.037;Krowodrza~8\nGdańsk|PL|54.352|18.649|4|Śródmieście;Wrzeszcz~5;Oliwa;Przymorze~8;Zaspa~8\nWrocław|PL|51.1|17.033|4|Stare Miasto;Nadodrze~5;Ostrów Tumski;Popowice~8\nPoznań|PL|52.407|16.93|4|Jeżyce~5;Wilda~5;Rataje~8\nPrague|CZ|50.088|14.421|5|Staré Město~4@50.087,14.421;Malá Strana~4@50.087,14.404;Vinohrady;Žižkov;Karlín@50.093,14.447;Smíchov;Holešovice;Dejvice;Nové Město;Jižní Město~8@50.031,14.508;Pankrác~23;Vršovice\nBrno|CZ|49.195|16.608|5|Veveří;Zábrdovice;Královo Pole;Líšeň~8\nBratislava|SK|48.148|17.107|5|Staré Mesto;Petržalka~8;Ružinov~8;Nové Mesto\nBudapest|HU|47.498|19.04|5|Belváros;Terézváros~0;Erzsébetváros@47.502,19.072;Józsefváros@47.489,19.073;Ferencváros;Castle District~4@47.502,19.032;Újlipótváros;Óbuda~8;Újpest~8;Víziváros\nBucharest|RO|44.432|26.106|10|Lipscani~12;Cotroceni;Dorobanți~0;Floreasca~48;Drumul Taberei~8;Titan~8;Militari~8;Pipera~23\nCluj-Napoca|RO|46.767|23.6|5|Centru;Mănăștur~8;Gheorgheni~8;Andrei Mureșanu\nSofia|BG|42.698|23.324|18|Oborishte~10;Lozenets;Mladost~8;Lyulin~8;Studentski Grad~8;Boyana\nPlovdiv|BG|42.15|24.75|18|Old Town~19@42.15,24.752;Kapana~12;Trakiya~8\nBelgrade|RS|44.804|20.465|18|Stari Grad~10@44.818,20.462;Dorćol~5;Vračar~5@44.793,20.475;Skadarlija~12;New Belgrade~8@44.806,20.415;Zemun~12@44.846,20.401;Savamala\nZagreb|HR|45.814|15.978|5|Gornji Grad;Donji Grad;Trešnjevka~18;Novi Zagreb~8@45.783,15.983\nSplit|HR|43.509|16.439|12|Grad~13;Veli Varoš;Bačvice\nDubrovnik|HR|42.641|18.109|12|Old Town;Lapad;Ploče;Gruž\nLjubljana|SI|46.051|14.505|5|Center;Trnovo;Šiška~8;Bežigrad~48\nSarajevo|BA|43.849|18.356|18|Baščaršija~19@43.859,18.431;Marijin Dvor~10;Grbavica~8;Vratnik~19\nSkopje|MK|41.996|21.431|18|Old Bazaar~19;Debar Maalo;Karpoš~8;Aerodrom~8\nTirana|AL|41.328|19.819|18|Blloku;Pazari i Ri~12;Kombinat~8\nVilnius|LT|54.689|25.28|10|Old Town~4@54.681,25.287;Užupis~12;Žirmūnai~8;Lazdynai~8@54.668,25.207;Šnipiškės~23\nRiga|LV|56.946|24.106|5|Vecrīga~4@56.949,24.108;Ķīpsala~11;Maskavas forštate~11;Purvciems~8;Imanta~8\nTallinn|EE|59.437|24.754|5|Vanalinn~4@59.437,24.745;Kalamaja~11;Kadriorg~11;Lasnamäe~8;Mustamäe~8\nKyiv|UA|50.455|30.524|9|Khreshchatyk;Podil~10;Pechersk;Lypky~10;Obolon~8;Troieshchyna~8;Pozniaky~31;Vynohradar~8;Darnytsia~8;Solomianka~8\nLviv|UA|49.838|24.023|5|Rynok Square~4;Sykhiv~8;Lychakiv;Frankivskyi\nOdesa|UA|46.482|30.723|10|Prymorskyi;Moldavanka;Arkadia~31;Cheryomushky~8\nKharkiv|UA|49.981|36.253|9|Derzhprom;Saltivka~8;Nagorny~10;Osnova\nDnipro|UA|48.459|35.039|9|Tsentr;Pobeda~8;Topolia~8\nMinsk|BY|53.9|27.567|9|Trinity Suburb~10;Nemiga;Uruchcha~8;Malinovka~8;Serebryanka~8\nMoscow|RU|55.752|37.616|9|Arbat~10;Tverskoy;Kitay-gorod~10;Zamoskvorechye~10;Khamovniki;Presnya;Moscow City~23@55.749,37.539;Chertanovo~8;Mitino~8;Maryino~8;Butovo~8;Izmaylovo~8@55.787,37.802;Sokolniki;Sokol@55.8,37.517;Tagansky~10;Yakimanka~10;Strogino~8@55.818,37.412;Bibirevo~8@55.883,37.6;Lyublino~8@55.677,37.76;Perovo~8\nSaint Petersburg|RU|59.939|30.314|10|Nevsky Prospect;Petrogradsky;Vasilyevsky Island;Kolomna;Liteyny;Moskovsky~9;Avtovo~9@59.872,30.266;Kupchino~8@59.853,30.357;Grazhdanka~8@60.036,30.405;Veteranov~8;Primorsky~8;Lakhta~23@59.988,30.178\nKazan|RU|55.789|49.122|10|Kremlin;Staro-Tatarskaya Sloboda~11;Novo-Savinovsky~8;Azino~8\nNovosibirsk|RU|55.041|82.935|9|Tsentralny;Akademgorodok~8@54.852,83.106;Leninsky~8\nYekaterinburg|RU|56.852|60.612|9|Uralmash;Botanika~8;Yeltsin Center~23\nNizhny Novgorod|RU|56.327|44|10|Upper City;Sormovo~9;Meshchera~8\nSochi|RU|43.599|39.726|9|Adler~48@43.429,39.924;Khosta~10@43.515,39.868;Lazarevskoye~10\nVladivostok|RU|43.106|131.874|10|Svetlanskaya;Pervaya Rechka~8;Churkin~8\nTbilisi|GE|41.694|44.834|19|Old Tbilisi;Sololaki;Vera~10;Vake~9;Saburtalo~8;Gldani~8;Avlabari\nBatumi|GE|41.642|41.634|19|Old Boulevard~10;New Boulevard~31\nYerevan|AM|40.181|44.514|9|Kentron;Arabkir~8;Nor Nork~8;Kond~19\nBaku|AZ|40.378|49.892|0|Icherisheher~20@40.366,49.835;Sabail;Nasimi~9;Ahmadli~8;White City~23\nTashkent|UZ|41.265|69.216|8|Chilonzor;Yunusabad;Old City~20@41.329,69.234;Mirzo Ulugbek\nSamarkand|UZ|39.654|66.96|20|Old City;Registan;Siab\nBukhara|UZ|39.775|64.422|20|Old Town;Lyabi Hauz\nAlmaty|KZ|43.257|76.929|8|Medeu~9;Samal~31;Bostandyk;Auezov\nAstana|KZ|51.16|71.47|23|Esil;Saryarka~8;Almaty District~8\nBishkek|KG|42.87|74.59|8|Asanbay;Dzhal\nUlaanbaatar|MN|47.918|106.917|8|Sukhbaatar;Bayanzurkh;Zaisan~31\nDubai|AE|25.077|55.309|23|Downtown Dubai;Dubai Marina@25.08,55.14;Jumeirah~22@25.205,55.242;Deira~21@25.271,55.311;Bur Dubai~20@25.263,55.297;Al Fahidi~20@25.264,55.3;Business Bay;DIFC;Arabian Ranches~22@25.053,55.268;Al Barsha~22;Mirdif~22;Palm Jumeirah~22@25.112,55.139;Karama~24;Jumeirah Village Circle~48\nAbu Dhabi|AE|24.451|54.397|23|Al Zahiyah;Al Reem Island;Al Bateen~22;Khalifa City~22;Saadiyat~48;Mussafah~21\nSharjah|AE|25.337|55.412|24|Al Majaz~23;Al Nahda;Heart of Sharjah~20\nDoha|QA|25.285|51.531|22|West Bay~23@25.322,51.53;Msheireb~20;Souq Waqif~20@25.287,51.533;Lusail~23;The Pearl~13@25.371,51.551;Al Waab\nRiyadh|SA|24.688|46.722|22|Olaya~23;Al Malaz;Diriyah~20@24.734,46.575;KAFD~23@24.763,46.643;Al Batha~21\nJeddah|SA|21.49|39.186|22|Al Balad~20@21.484,39.187;Al Hamra;Al Rawdah;Corniche~23\nMecca|SA|21.427|39.826|23|Aziziyah~24;Al Shisha~24\nKuwait City|KW|29.37|47.978|22|Sharq~23;Salmiya~24;Hawally~24;Jabriya\nManama|BH|26.228|50.586|22|Seef~23;Adliya;Juffair~23;Muharraq~20\nMuscat|OM|23.584|58.408|22|Muttrah~20;Qurum;Ruwi~24;Al Khuwair\nAmman|JO|31.955|35.945|22|Downtown~21;Jabal Amman~12;Jabal al-Weibdeh~12;Abdoun;Sweifieh;Al Abdali~23;Shmeisani~24\nBeirut|LB|33.893|35.502|18|Gemmayzeh~12;Mar Mikhaël~12;Hamra;Achrafieh;Downtown~0;Verdun;Bourj Hammoud~21\nDamascus|SY|33.51|36.291|20|Old City;Mezzeh~24;Abu Rummaneh~18\nBaghdad|IQ|33.341|44.401|21|Karrada;Mansour~22;Kadhimiya~20;Adhamiyah\nErbil|IQ|36.183|44.012|22|Citadel~20;Ankawa;Dream City\nTehran|IR|35.694|51.422|24|Tajrish@35.804,51.426;Vanak;Elahiyeh;Jordan;Bazaar~20;Ekbatan~8;Saadat Abad;Pasdaran;Valiasr\nIsfahan|IR|32.652|51.675|20|Jolfa~12;Naqsh-e Jahan;Chaharbagh~24\nShiraz|IR|29.61|52.531|20|Zand;Eram~24\nCairo|EG|30.063|31.25|21|Zamalek~0@30.061,31.219;Garden City~0;Downtown~0@30.048,31.243;Heliopolis~12@30.091,31.323;Maadi~22;Nasr City~24;Islamic Cairo~20@30.047,31.262;Shubra;Imbaba;New Cairo~22@30.03,31.47;Dokki;Mohandessin\nAlexandria|EG|31.202|29.916|21|Al Manshiyah~12;Stanley~48;Smouha~24;Anfoushi\nGiza|EG|30.01|31.21|21|Haram;Faisal;Sheikh Zayed~22\nLuxor|EG|25.699|32.642|21|East Bank;Karnak\nMarrakech|MA|31.63|-7.992|20|Medina@31.631,-7.989;Gueliz~48@31.635,-8.012;Hivernage;Kasbah\nCasablanca|MA|33.588|-7.611|15|Anfa~48;Maarif~48;Habous~20;Old Medina~20;Sidi Maarouf~23\nFez|MA|34.038|-5|20|Fes el-Bali;Fes Jdid;Ville Nouvelle~15\nRabat|MA|34.013|-6.833|15|Kasbah of the Udayas~20;Agdal~48;Hassan;Hay Riad~48\nTangier|MA|35.767|-5.8|15|Medina~20;Malabata~48;Marshan\nTunis|TN|36.819|10.166|20|Medina;Lac~48;Sidi Bou Said~17@36.87,10.347;La Marsa~15\nAlgiers|DZ|36.732|3.087|0|Casbah~20@36.785,3.06;Hydra~15;Bab El Oued;Sidi M'Hamed\nTripoli|LY|32.887|13.187|20|Old City;Gargaresh~24\nLagos|NG|6.454|3.395|25|Victoria Island~23;Ikoyi~22@6.453,3.436;Lekki~22;Ikeja@6.597,3.342;Surulere@6.502,3.358;Yaba;Lagos Island~45\nAbuja|NG|9.058|7.495|22|Maitama;Wuse~48;Garki;Asokoro\nAccra|GH|5.556|-0.197|25|Osu;Cantonments~22;Airport City~23;Jamestown~45\nDakar|SN|14.694|-17.444|45|Plateau;Médina~20;Almadies~22\nAbidjan|CI|5.354|-4.002|48|Plateau~23;Cocody~22;Yopougon~25\nNairobi|KE|-1.283|36.817|48|Upper Hill~23;Westlands;Karen~49;Kilimani;Kibera~46;Eastleigh~25;Lavington\nMombasa|KE|-4.055|39.664|45|Old Town~20;Nyali~22\nAddis Ababa|ET|9.025|38.747|48|Bole;Piassa~45;Kazanchis~23;Merkato~46\nDar es Salaam|TZ|-6.823|39.27|25|Kariakoo;Masaki~22;Upanga\nKampala|UG|0.316|32.582|25|Kololo~22;Nakasero~48\nKigali|RW|-1.95|30.059|48|Nyarugenge;Kimihurura~22\nKinshasa|CD|-4.328|15.314|46|Gombe~48;Lingwala\nLuanda|AO|-8.837|13.234|45|Ingombota;Talatona~48\nMaputo|MZ|-25.966|32.583|45|Polana;Baixa;Sommerschield\nAntananarivo|MG|-18.914|47.536|2|Haute Ville;Analakely~45\nCape Town|ZA|-33.926|18.423|49|Bo-Kaap~45@-33.92,18.415;Sea Point~48;Camps Bay~48;City Bowl~23;Woodstock~47;Observatory~47;Constantia@-34.031,18.418;Khayelitsha~46;Green Point;Gardens~47\nJohannesburg|ZA|-26.202|28.044|49|Sandton~23@-26.107,28.057;Soweto~46@-26.268,27.858;Melville;Braamfontein~48;Maboneng~44;Rosebank~48;Parktown\nDurban|ZA|-29.858|31.029|49|Berea@-29.852,30.993;Umhlanga~48;Point~42\nPretoria|ZA|-25.745|28.188|49|Hatfield;Sunnyside~48;Arcadia\nPort Louis|MU|-20.162|57.499|26|Caudan;Chinatown~28\nTokyo|JP|35.69|139.692|33|Shinjuku~34@35.69,139.7;Shibuya~34@35.659,139.701;Ginza~34@35.672,139.765;Akihabara~34@35.699,139.773;Ikebukuro~34@35.73,139.711;Roppongi~23@35.663,139.732;Marunouchi~23@35.681,139.764;Nishi-Shinjuku~23@35.69,139.692;Ueno~34;Asakusa~34;Harajuku~34;Ebisu~34;Daikanyama~48;Nakameguro;Shimokitazawa;Kichijoji;Setagaya;Meguro;Nakano;Koenji;Yanaka~35@35.727,139.767;Kagurazaka~35;Odaiba~48@35.627,139.775;Toyosu~31;Azabu;Akasaka~34;Shinagawa~23;Kamata;Kinshicho~34;Jiyugaoka\nOsaka|JP|34.694|135.502|33|Namba~34;Dotonbori~34@34.669,135.501;Umeda~23;Shinsaibashi~34;Shinsekai~34;Tennoji~34;Nakazakicho~35;Sumiyoshi\nKyoto|JP|35.011|135.768|35|Gion@35.004,135.775;Higashiyama;Pontocho;Arashiyama@35.015,135.678;Nishijin;Fushimi;Kawaramachi~34\nYokohama|JP|35.433|139.65|33|Minato Mirai~23@35.457,139.632;Motomachi~34;Chinatown~32;Yamate~41\nNagoya|JP|35.181|136.906|33|Sakae~34;Meieki~23;Osu~34\nSapporo|JP|43.067|141.35|33|Susukino~34;Odori~34;Maruyama\nFukuoka|JP|33.6|130.417|33|Tenjin~34;Hakata~34;Momochi~31\nKobe|JP|34.691|135.183|33|Sannomiya~34;Kitano~40@34.701,135.19;Harborland~48\nHiroshima|JP|34.4|132.45|33|Hondori~34;Ujina\nNara|JP|34.685|135.805|35|Naramachi;Sanjo~34\nNaha|JP|26.217|127.683|33|Kokusai-dori~34;Shuri\nSeoul|KR|37.566|126.978|36|Gangnam~23@37.498,127.028;Jongno;Myeong-dong~34@37.563,126.986;Hongdae~34;Itaewon;Bukchon~35@37.583,126.983;Insadong~35;Yeouido~23@37.522,126.924;Jamsil~31@37.513,127.1;Nowon~31;Mok-dong~31;Seongsu~2;Mapo;Sinchon;Seocho~31;Songpa~31;Dongdaemun~34;Yongsan~23\nBusan|KR|35.102|129.03|36|Haeundae~31@35.163,129.163;Seomyeon~34;Nampo~34;Gamcheon~46@35.097,129.011;Centum City~23\nIncheon|KR|37.456|126.705|36|Songdo~31@37.385,126.64;Chinatown~32;Bupyeong@37.505,126.722\nDaegu|KR|35.87|128.591|36|Dongseong-ro~34;Suseong~31\nBeijing|CN|39.907|116.397|31|Dongcheng~32@39.928,116.416;Xicheng~32;Nanluoguxiang~32@39.937,116.403;Qianmen~32;CBD Guomao~23@39.909,116.461;Sanlitun~48@39.933,116.455;Zhongguancun~23;Wangjing;Tongzhou@39.904,116.662;Haidian@39.991,116.289;Chaoyang;Fengtai@39.848,116.272\nShanghai|CN|31.222|121.458|31|The Bund~0@31.24,121.49;Lujiazui~23@31.24,121.5;French Concession~47@31.21,121.455;Xintiandi~28;Tianzifang~28;Jing'an~23;Xujiahui;Hongkou@31.25,121.489;Old City~32;Pudong;Yangpu@31.262,121.519;Gubei\nGuangzhou|CN|23.117|113.25|31|Liwan~28;Shamian~12@23.108,113.241;Tianhe~23;Yuexiu;Zhujiang New Town~23@23.12,113.327;Haizhu\nShenzhen|CN|22.546|114.068|31|Futian~23;Nanshan~23;Luohu~30;Shekou~48;Baoan;Longgang\nChengdu|CN|30.667|104.067|31|Kuanzhai Alley~32;Jinli~32;Chunxi Road~34;Wuhou;Jinjiang\nChongqing|CN|29.563|106.553|31|Jiefangbei~23;Ciqikou~32;Hongya Cave~35;Jiangbei\nXi'an|CN|34.258|108.929|31|Muslim Quarter~32;Beilin@34.228,108.916;Qujiang;Yanta@34.206,108.952\nHangzhou|CN|30.294|120.161|31|West Lake~32;Qiantang~23;Gongshu\nSuzhou|CN|31.304|120.595|32|Pingjiang Road;Shantang;Industrial Park~31\nNanjing|CN|32.062|118.778|31|Fuzimiao~32;Xinjiekou~23;Gulou\nWuhan|CN|30.583|114.267|31|Hankou~28;Wuchang;Optics Valley~23\nTianjin|CN|39.142|117.177|31|Five Avenues~1@39.11,117.199;Italian Town~12;Binhai~23\nHarbin|CN|45.75|126.65|31|Daoli~10;Nangang~10\nQingdao|CN|36.065|120.38|31|Badaguan~6;Old Town~5;Laoshan\nXiamen|CN|24.48|118.082|31|Gulangyu~12@24.447,118.064;Zhongshan Road~28\nLijiang|CN|26.877|100.234|32|Dayan;Shuhe\nHong Kong|HK|22.278|114.175|30|Central~23@22.282,114.158;Admiralty~23;Wan Chai@22.281,114.173;Causeway Bay;Mong Kok;Tsim Sha Tsui;Sham Shui Po@22.33,114.159;Yau Ma Tei;Sheung Wan~28;Kennedy Town;Sai Ying Pun;North Point;Quarry Bay~23;Kowloon City;Sha Tin~31@22.383,114.183;Tung Chung~31@22.288,113.942;Stanley~12;Tsuen Wan@22.371,114.113\nMacau|MO|22.201|113.546|30|Senado Square~16@22.193,113.54;Taipa Village~16;Cotai~23;Coloane~16\nTaipei|TW|25.048|121.532|30|Ximending~34;Da'an~36;Xinyi~23;Zhongshan~34;Dadaocheng~28@25.056,121.51;Wanhua~28;Shilin;Beitou~33;Neihu~31;Songshan\nKaohsiung|TW|22.616|120.313|30|Yancheng~28;Zuoying;Lingya~31\nTainan|TW|22.991|120.213|28|Anping;West Central;East District~30\nSingapore|SG|1.29|103.85|31|Chinatown~28@1.283,103.844;Little India~28@1.307,103.852;Kampong Glam~28@1.302,103.859;Katong~28@1.305,103.905;Joo Chiat~28;Tiong Bahru~42@1.285,103.828;Emerald Hill~28;Orchard~23@1.304,103.832;Marina Bay~23@1.281,103.854;Raffles Place~23;Holland Village~28;Tampines;Jurong East;Toa Payoh;Ang Mo Kio;Bedok;Woodlands@1.438,103.789;Punggol;Sentosa~22;Bukit Timah~49\nKuala Lumpur|MY|3.141|101.687|31|KLCC~23@3.157,101.712;Bukit Bintang~23;Petaling Street~28;Bangsar~28;Brickfields~28;Mont Kiara;Kampung Baru~49;Cheras~28\nGeorge Town|MY|5.411|100.335|28|Little India;Armenian Street;Gurney Drive~31;Tanjung Bungah~31\nMalacca|MY|2.196|102.24|28|Jonker Street;Kampung Morten~49\nBangkok|TH|13.754|100.501|28|Sukhumvit~23;Silom~23;Sathorn~23;Khao San;Rattanakosin;Yaowarat;Thonglor~48;Ari~33;Chatuchak@13.829,100.56;Thonburi;Ratchada~31;Siam~23\nChiang Mai|TH|18.79|98.985|28|Old City;Nimman~48;Wat Ket\nPhuket|TH|7.891|98.398|28|Old Town;Patong~30@7.896,98.297;Kata~22\nPattaya|TH|12.933|100.883|28|Jomtien~31;Naklua\nHanoi|VN|21.024|105.841|29|Old Quarter;French Quarter~0@21.023,105.853;Ba Dinh;Tay Ho@21.069,105.811;Dong Da;Cau Giay~31@21.032,105.801;My Dinh~31\nHo Chi Minh City|VN|10.823|106.63|29|District 1~23@10.776,106.7;District 3;Cholon~28@10.75,106.655;Phu My Hung~31@10.729,106.708;Thao Dien~22;Binh Thanh;Phu Nhuan;Tan Binh\nDa Nang|VN|16.068|108.221|29|Hai Chau;My Khe~42;Son Tra@16.061,108.233\nHoi An|VN|15.877|108.335|28|Ancient Town;Cam Pho\nPhnom Penh|KH|11.562|104.916|28|Daun Penh;BKK1~48;Toul Tom Poung;Koh Pich~0\nSiem Reap|KH|13.362|103.861|28|Old Market;Wat Bo\nVientiane|LA|17.967|102.6|28|Chanthabouly\nYangon|MM|16.805|96.156|26|Downtown;Bahan~49;Chinatown~28\nManila|PH|14.604|120.982|31|Intramuros~45@14.59,120.975;Binondo~28;Makati~23@14.555,121.025;Bonifacio Global City~23@14.551,121.047;Ermita;Malate;Tondo;Quezon City@14.649,121.051;Ortigas~23\nCebu City|PH|10.317|123.891|46|Colon;IT Park~23;Lahug~48\nJakarta|ID|-6.215|106.845|28|Menteng~41@-6.196,106.833;Kota Tua~3@-6.135,106.813;Sudirman~23;Kuningan~23;Kemang~22;Glodok;Tanah Abang;Kelapa Gading~31\nSurabaya|ID|-7.249|112.751|28|Kota Lama~3;Darmo~41\nBandung|ID|-6.922|107.607|41|Braga~42;Dago;Asia Afrika~42\nYogyakarta|ID|-7.801|110.365|28|Malioboro;Kraton~41\nDenpasar|ID|-8.65|115.217|41|Ubud@-8.507,115.263;Seminyak;Canggu;Sanur;Kuta@-8.723,115.172\nDelhi|IN|28.652|77.231|25|Connaught Place~1@28.632,77.219;Chandni Chowk~27@28.656,77.23;Paharganj;Karol Bagh@28.651,77.191;Lajpat Nagar;Hauz Khas;Saket;Vasant Kunj~48;Dwarka~31;Rohini@28.743,77.068;Civil Lines~26;Chanakyapuri~22;Greater Kailash;Nizamuddin\nGurgaon|IN|28.46|77.026|23|Cyber City;DLF Phase 1~22;Sector 29~25\nNoida|IN|28.58|77.33|31|Sector 18~23;Sector 62\nMumbai|IN|19.073|72.883|25|Fort~26@18.933,72.835;Colaba~26@18.915,72.826;Marine Drive~42@18.944,72.823;Malabar Hill~48;Bandra;Juhu;Andheri;Dadar;Lower Parel~23;BKC~23;Powai~31@19.116,72.905;Dharavi~46;Byculla~26;Matunga;Worli~23\nBengaluru|IN|12.972|77.594|25|Indiranagar;Koramangala;Malleswaram;Jayanagar;Whitefield~23;MG Road~23;Basavanagudi;Shivajinagar~26;HSR Layout;Electronic City~23\nChennai|IN|13.088|80.278|25|Mylapore;T. Nagar;George Town~26@13.093,80.28;Adyar;Anna Nagar;Besant Nagar\nKolkata|IN|22.563|88.363|26|Park Street;BBD Bagh;Shyambazar;Ballygunge;Salt Lake~48;New Town~31;Kumartuli~25\nHyderabad|IN|17.384|78.456|25|Charminar~27@17.362,78.475;Banjara Hills~22;HITEC City~23;Secunderabad~26@17.504,78.543;Jubilee Hills~22\nPune|IN|18.52|73.855|25|Koregaon Park~22;Shaniwar Peth;Camp~26;Hinjewadi~23;Kothrud\nAhmedabad|IN|23.026|72.587|25|Old City~27;SG Highway~23;Navrangpura\nJaipur|IN|26.92|75.788|27|Pink City;C-Scheme~25;Malviya Nagar~25\nJodhpur|IN|26.268|73.006|27|Old City;Ratanada~25\nUdaipur|IN|24.586|73.713|27|Lal Ghat;Fatehpura~25\nAgra|IN|27.183|78.017|25|Tajganj~27;Sadar Bazaar\nVaranasi|IN|25.317|83.01|27|Godowlia;Assi Ghat\nKochi|IN|9.966|76.243|26|Fort Kochi~16;Ernakulam~25;Mattancherry~28\nPanaji|IN|15.496|73.826|16|Fontainhas;Altinho;Miramar~48\nLucknow|IN|26.839|80.923|27|Hazratganj~26;Gomti Nagar~48\nChandigarh|IN|30.736|76.788|48|Sector 17;Sector 35\nColombo|LK|6.935|79.849|26|Fort;Pettah~25;Cinnamon Gardens~22;Galle Face~23\nGalle|LK|6.033|80.217|16|Galle Fort\nKathmandu|NP|27.702|85.321|27|Thamel~25;Patan@27.677,85.314;Boudha~25;Bhaktapur@27.673,85.43\nDhaka|BD|23.71|90.407|25|Old Dhaka~27;Gulshan~48;Banani~48;Dhanmondi;Motijheel~23\nChittagong|BD|22.338|91.832|25|Agrabad;Nasirabad\nKarachi|PK|24.861|67.01|25|Saddar~26;Clifton~22;Defence~22;Gulshan-e-Iqbal;Lyari~46\nLahore|PK|31.558|74.351|25|Walled City~27@31.582,74.315;Gulberg~22;Mall Road~26;DHA~22\nIslamabad|PK|33.721|73.043|22|Blue Area~23;F-7;G-9~24\nKabul|AF|34.528|69.172|20|Shahr-e Naw~24;Old City\nThimphu|BT|27.466|89.642|35|Norzin Lam\nMalé|MV|4.175|73.509|29|Henveiru;Hulhumalé~31@4.212,73.54\nNew York|US|40.714|-74.006|38|Midtown~23@40.755,-73.984;Financial District~23@40.708,-74.009;Hudson Yards~23@40.754,-74.001;Harlem~37@40.812,-73.946;Upper West Side~37@40.787,-73.975;Upper East Side~37@40.774,-73.957;Greenwich Village~37@40.734,-74.003;West Village~37@40.736,-74.006;East Village@40.729,-73.987;Lower East Side;SoHo;Tribeca;Chinatown@40.716,-73.996;Chelsea@40.601,-74.195;Hell's Kitchen@40.765,-73.991;Gramercy~37;Washington Heights@40.85,-73.935;Inwood@40.622,-73.747;Park Slope~37@40.671,-73.981;Brooklyn Heights~37@40.696,-73.995;Bedford-Stuyvesant~37@40.687,-73.941;Williamsburg@40.714,-73.953;Greenpoint@40.724,-73.951;Bushwick@40.694,-73.919;DUMBO;Crown Heights~37;Fort Greene~37;Red Hook;Bay Ridge~39;Coney Island~8@40.578,-73.994;Flatbush~39@40.652,-73.959;Astoria@40.772,-73.93;Long Island City~23@40.744,-73.949;Flushing~44;Forest Hills~39@40.716,-73.85;Jamaica~39@40.691,-73.806;Bronx Fordham;Riverdale~39@40.901,-73.906;St. George~39;Sunset Park~37@40.645,-74.012\nLos Angeles|US|34.052|-118.244|41|Downtown~23@34.047,-118.253;Hollywood@34.101,-118.329;West Hollywood@34.09,-118.362;Beverly Hills@34.073,-118.4;Santa Monica@34.019,-118.491;Venice Beach;Silver Lake@34.087,-118.27;Echo Park@34.078,-118.261;Los Feliz;Koreatown~44@34.058,-118.301;Westwood@34.056,-118.431;Century City~23@34.058,-118.417;Pasadena~39@34.148,-118.145;Glendale@34.143,-118.255;Burbank~39@34.181,-118.309;Culver City@34.021,-118.396;Highland Park;Boyle Heights~45@34.034,-118.205;Brentwood;Pacific Palisades;Malibu;Long Beach;Van Nuys~39@34.187,-118.449;Sherman Oaks~39@34.151,-118.449;Chinatown~32;Little Tokyo~34\nSan Francisco|US|37.775|-122.419|40|Financial District~23@37.794,-122.4;SoMa~23@37.779,-122.405;Pacific Heights;Alamo Square;Haight-Ashbury;Castro;Mission District@37.76,-122.419;Noe Valley@37.75,-122.434;North Beach;Chinatown~28@37.8,-122.27;Nob Hill~44;Russian Hill;Marina District~41;Sunset District~41@37.753,-122.494;Richmond District;Potrero Hill;Bernal Heights;Tenderloin~38;Presidio~39\nChicago|US|41.85|-87.65|44|Loop~23@41.883,-87.629;River North~23;Streeterville~23;Gold Coast~37;Lincoln Park~37@41.922,-87.648;Lakeview;Wicker Park;Logan Square@41.923,-87.699;Pilsen;Hyde Park@41.794,-87.594;Bronzeville~37;Andersonville;Uptown@41.966,-87.653;Rogers Park@42.009,-87.667;Old Town~37;West Loop~38;Beverly~39;Portage Park@41.958,-87.765\nBoston|US|42.358|-71.06|37|Beacon Hill~1@42.359,-71.068;Back Bay;South End;North End~38@42.365,-71.055;Financial District~23;Seaport~23;Charlestown;South Boston~38@42.333,-71.049;Dorchester~40;Jamaica Plain~40@42.31,-71.12;Cambridge~39@42.375,-71.106;Somerville~40@42.388,-71.1;Allston~38;Roxbury\nWashington|US|38.895|-77.036|37|Georgetown~1@38.91,-77.063;Capitol Hill;Dupont Circle;Adams Morgan@38.922,-77.042;Shaw@38.912,-77.021;Columbia Heights;Foggy Bottom~48;Downtown~23;Navy Yard~48;Anacostia~39\nPhiladelphia|US|39.952|-75.164|37|Center City~23@39.951,-75.159;Old City~1;Society Hill~1;Fishtown~38;Northern Liberties~38;University City;Germantown~39;South Philadelphia\nBaltimore|US|39.29|-76.612|37|Fells Point~1;Federal Hill;Mount Vernon;Canton\nHoboken|US|40.744|-74.032|37|Washington Street;Jersey City Heights\nMiami|US|25.774|-80.194|41|South Beach~42@25.781,-80.132;Miami Beach~42@25.791,-80.13;Brickell~23@25.761,-80.193;Downtown Miami~23;Little Havana;Wynwood;Coconut Grove@25.713,-80.257;Coral Gables@25.721,-80.268;Design District~48;Edgewater~23;Little Haiti\nOrlando|US|28.538|-81.379|39|Downtown~23;Winter Park~41@28.6,-81.339;Celebration\nTampa|US|27.948|-82.458|39|Ybor City~45;Hyde Park;Channelside~23\nNew Orleans|US|29.955|-90.075|43|French Quarter@29.958,-90.065;Garden District~40;Marigny;Bywater;Tremé;Central Business District~23;Uptown~40;Algiers Point;Mid-City\nAtlanta|US|33.749|-84.388|39|Midtown~23;Downtown~23;Buckhead~23;Inman Park~40;Virginia-Highland;Old Fourth Ward~44\nCharlotte|US|35.227|-80.843|39|Uptown~23;NoDa;Dilworth\nNashville|US|36.166|-86.784|39|Broadway~38;The Gulch~23;East Nashville;Germantown~44\nSavannah|US|32.084|-81.1|1|Historic District;Starland~40\nCharleston|US|32.777|-79.931|45|South of Broad;French Quarter~1\nDetroit|US|42.331|-83.046|44|Downtown~23;Corktown~37;Midtown;Indian Village~39\nCleveland|US|41.499|-81.695|44|Downtown~23;Ohio City~37;Tremont~40\nPittsburgh|US|40.441|-79.996|37|Downtown~23;Lawrenceville;Shadyside~39;South Side\nColumbus|US|39.961|-82.999|39|Short North~44;German Village~37\nCincinnati|US|39.127|-84.514|37|Over-the-Rhine~38;Mount Adams~40\nIndianapolis|US|39.768|-86.158|39|Downtown~23;Fountain Square~44\nMilwaukee|US|43.039|-87.906|44|Third Ward~38;Bay View~39\nMinneapolis|US|44.98|-93.264|39|Downtown~23;North Loop~38;Uptown~44\nSt. Louis|US|38.627|-90.198|37|Soulard;Central West End;The Hill~39\nKansas City|US|39.1|-94.579|39|Power and Light~23;Westport~44\nDenver|US|39.739|-104.985|39|LoDo~38;Downtown~23;Capitol Hill~44;Highlands;Cherry Creek~48@39.635,-104.883\nSalt Lake City|US|40.761|-111.891|39|Downtown~23;Sugar House;The Avenues~40\nDallas|US|32.783|-96.807|39|Downtown~23;Uptown~48;Deep Ellum~38;Bishop Arts~44\nHouston|US|29.763|-95.363|39|Downtown~23;Montrose;The Heights~40;Midtown~48;River Oaks~41\nAustin|US|30.267|-97.743|39|Downtown~23;South Congress~41;East Austin;Hyde Park~40\nSan Antonio|US|29.424|-98.494|41|River Walk~45;King William~40;Downtown~23\nPhoenix|US|33.448|-112.074|41|Downtown~23;Arcadia;Scottsdale@33.509,-111.899;Tempe@33.415,-111.909\nSanta Fe|US|35.687|-105.938|20|Plaza@35.687,-105.938;Canyon Road;Railyard\nTucson|US|32.222|-110.926|41|Barrio Viejo~45;Sam Hughes\nAlbuquerque|US|35.084|-106.651|41|Old Town~20;Nob Hill\nLas Vegas|US|36.175|-115.137|41|The Strip~23@36.114,-115.173;Downtown~23;Summerlin~39;Henderson~39@36.04,-114.982\nSan Diego|US|32.716|-117.165|41|Gaslamp Quarter~38;Downtown~23;La Jolla@32.847,-117.274;North Park;Hillcrest;Little Italy~48;Old Town~45\nSan Jose|US|37.339|-121.895|41|Downtown~23;Willow Glen~39;Santana Row~48\nSacramento|US|38.582|-121.494|40|Midtown;Downtown~23;Land Park~41\nSeattle|US|47.606|-122.332|39|Downtown~23;Capitol Hill~44;Ballard;Fremont;Queen Anne~40;South Lake Union~23;Pioneer Square~38;Belltown~23\nPortland|US|45.523|-122.676|39|Pearl District~38;Downtown~23;Alberta Arts~40;Hawthorne\nHonolulu|US|21.307|-157.858|41|Waikiki~31@21.281,-157.829;Kakaako~23;Manoa~39;Chinatown~28\nAnchorage|US|61.218|-149.9|39|Downtown;Spenard\nToronto|CA|43.7|-79.416|37|Financial District~23@43.648,-79.381;Entertainment District~23;Yorkville~48;The Annex~2;Cabbagetown~2;Kensington Market~2;Chinatown;Liberty Village~38;Leslieville~2;The Beaches~39;Distillery District~2;North York~31@43.767,-79.416;Scarborough~39@43.772,-79.257;Etobicoke~39@43.654,-79.567\nMontreal|CA|45.509|-73.588|37|Vieux-Montréal~0@45.507,-73.554;Plateau Mont-Royal@45.522,-73.581;Mile End;Downtown~23;Outremont;Westmount~2@45.483,-73.599;Verdun;Rosemont;Griffintown~48;Hochelaga\nVancouver|CA|49.25|-123.119|39|Downtown~23@49.283,-123.121;Yaletown~23;West End~31@49.283,-123.133;Gastown~38@49.283,-123.107;Kitsilano;Mount Pleasant;Chinatown~28;Richmond~31@49.17,-123.137;Burnaby~31@49.266,-122.953;Shaughnessy\nQuebec City|CA|46.812|-71.215|0|Old Quebec~5@46.813,-71.208;Saint-Roch~37;Montcalm~2\nOttawa|CA|45.411|-75.698|2|ByWard Market;Centretown;Glebe;Downtown~23\nCalgary|CA|51.05|-114.085|39|Beltline~23;Kensington;Inglewood~2\nEdmonton|CA|53.55|-113.469|39|Downtown~23;Old Strathcona~2\nHalifax|CA|44.646|-63.573|11|North End;South End~40\nSt. John's|CA|47.565|-52.709|11|Jellybean Row;Quidi Vidi\nWinnipeg|CA|49.884|-97.147|39|Exchange District~38;Osborne Village~44\nMexico City|MX|19.428|-99.128|45|Centro Histórico;Roma Norte~0@19.417,-99.162;Condesa~42@19.412,-99.173;Polanco~48@19.433,-99.195;Coyoacán@19.349,-99.162;San Ángel;Santa Fe~23@19.366,-99.261;Reforma~23;Juárez~0;Narvarte~48;Del Valle~48;Iztapalapa~46@19.355,-99.062;Tepito~46;Xochimilco@19.255,-99.104;Lomas de Chapultepec~22;Santa María la Ribera\nGuadalajara|MX|20.667|-103.392|45|Centro;Chapultepec~48;Tlaquepaque@20.641,-103.293;Zapopan@20.724,-103.385;Providencia~48\nMonterrey|MX|25.675|-100.318|41|Barrio Antiguo~45;San Pedro Garza García~23@25.66,-100.407;Cumbres\nPuebla|MX|19.038|-98.203|16|Centro;Analco~45;Angelópolis~23\nOaxaca|MX|17.065|-96.724|45|Jalatlaco;Xochimilco;Reforma\nMérida|MX|20.975|-89.617|45|Centro;Santiago;Paseo de Montejo~0\nGuanajuato|MX|21.019|-101.259|45|Centro;San Javier\nSan Miguel de Allende|MX|20.915|-100.744|45|Centro;San Antonio\nCancún|MX|21.174|-86.847|41|Hotel Zone~31;Centro~45\nTijuana|MX|32.503|-117.004|46|Zona Río~23;Centro~45\nHavana|CU|23.133|-82.383|45|Habana Vieja;Vedado~42;Centro Habana@23.138,-82.364;Miramar~41\nTrinidad|CU|21.802|-79.985|45|Plaza Mayor\nSan Juan|PR|18.466|-66.106|45|Old San Juan;Condado~42;Santurce~42;Hato Rey~23\nSanto Domingo|DO|18.472|-69.892|45|Zona Colonial;Piantini~23;Gazcue~42\nKingston|JM|17.997|-76.794|41|New Kingston~23@18.007,-76.783;Downtown~45\nNassau|BS|25.058|-77.343|45|Downtown\nBridgetown|BB|13.107|-59.62|45|Bridgetown Centre\nGuatemala City|GT|14.641|-90.513|45|Zona 1;Zona 10~23;Cayalá~15\nAntigua Guatemala|GT|14.561|-90.734|45|Centro;San Pedro\nSan Salvador|SV|13.689|-89.187|45|Centro Histórico;Escalón~41\nTegucigalpa|HN|14.082|-87.207|45|Comayagüela~46;Palmira~41\nManagua|NI|12.133|-86.25|45|Altamira~41\nSan José|CR|9.933|-84.083|45|Barrio Amón~2;Escazú~41@9.919,-84.14;Sabana~48\nPanama City|PA|9.334|-79.892|23|Casco Viejo~45@8.952,-79.535;Punta Pacífica;El Cangrejo~48\nBogotá|CO|4.61|-74.082|2|La Candelaria~45@4.597,-74.073;Chapinero;Usaquén~45;Zona Rosa~48;Teusaquillo;Suba~48;Ciudad Bolívar~46;Kennedy~46\nMedellín|CO|6.252|-75.564|2|El Poblado~48;Laureles~41;Comuna 13~46@6.256,-75.618;La Candelaria~45;Envigado@6.176,-75.592\nCartagena|CO|10.4|-75.514|45|Walled City;Getsemaní;Bocagrande~31;Manga\nCali|CO|3.437|-76.522|45|San Antonio;Granada~41;Aguablanca~46\nCaracas|VE|10.488|-66.879|46|Altamira~48;Chacao~48@10.496,-66.854;El Hatillo~45@10.424,-66.826;Petare@10.477,-66.808\nQuito|EC|-0.23|-78.525|45|Centro Histórico;La Mariscal~41;La Floresta~41;Iñaquito~48;Guápulo\nGuayaquil|EC|-2.196|-79.886|45|Las Peñas;Urdesa~41;Puerto Santa Ana~23\nCuenca|EC|-2.901|-79.005|45|El Centro;San Sebastián\nLima|PE|-12.043|-77.028|45|Centro Histórico;Miraflores~48@-12.121,-77.03;Barranco;San Isidro~23@-12.097,-77.036;Surco~41;La Molina~22@-12.083,-76.95;Villa El Salvador~46;Pueblo Libre\nCusco|PE|-13.523|-71.967|45|San Blas;Centro\nArequipa|PE|-16.399|-71.535|45|Yanahuara;Cercado\nLa Paz|BO|-16.5|-68.15|46|Sopocachi~48;Calle Jaén~45;Zona Sur~41;El Alto\nSanta Cruz de la Sierra|BO|-17.786|-63.181|45|Equipetrol~48\nSucre|BO|-19.033|-65.263|45|Centro\nSantiago|CL|-33.457|-70.648|48|Providencia@-33.431,-70.605;Las Condes~23@-33.415,-70.584;Bellavista~45;Lastarria~0;Barrio Yungay~45;Ñuñoa;Vitacura~22;Maipú~41;Centro~0\nValparaíso|CL|-33.036|-71.63|45|Cerro Alegre~40;Cerro Concepción~40;Barrio Puerto;Viña del Mar~48@-33.025,-71.552\nBuenos Aires|AR|-34.613|-58.377|0|Recoleta@-34.588,-58.393;San Telmo~45@-34.621,-58.372;La Boca~46@-34.635,-58.363;Palermo~45@-34.58,-58.424;Puerto Madero~23@-34.611,-58.362;Retiro@-34.583,-58.383;Belgrano~48@-34.563,-58.458;Caballito~48;Villa Crespo~45;Almagro;Microcentro;Nuñez~48;Colegiales@-34.574,-58.449;Barracas~2@-34.65,-58.383\nCórdoba AR|AR|-31.413|-64.181|45|Nueva Córdoba~48;Güemes\nRosario|AR|-32.947|-60.639|0|Pichincha~45;Fisherton~41\nMendoza|AR|-32.891|-68.827|45|Centro;Chacras de Coria~41\nBariloche|AR|-41.133|-71.31|6|Centro Cívico;Llao Llao\nUshuaia|AR|-54.811|-68.316|11|Centro\nMontevideo|UY|-34.903|-56.188|0|Ciudad Vieja~45;Pocitos~48;Punta Carretas~48;Cordón;Carrasco~41\nColonia del Sacramento|UY|-34.463|-57.84|45|Barrio Histórico\nPunta del Este|UY|-34.962|-54.95|48|Peninsula;La Barra~41\nAsunción|PY|-25.286|-57.647|45|Centro;Villa Morra~48\nSão Paulo|BR|-23.547|-46.636|48|Avenida Paulista~23@-23.561,-46.656;Jardins;Vila Madalena~45@-23.546,-46.691;Pinheiros;Itaim Bibi~23;Liberdade~34@-23.558,-46.635;Bixiga~45;Centro~0@-23.546,-46.638;Higienópolis~42;Moema;Paraisópolis~46@-23.615,-46.724;Vila Mariana;Mooca~2;Tatuapé~31;Morumbi~22\nRio de Janeiro|BR|-22.906|-43.182|48|Copacabana~42@-22.97,-43.186;Ipanema;Leblon;Santa Teresa~45@-22.921,-43.187;Lapa~45;Centro~0;Botafogo;Flamengo~0;Urca~42;Barra da Tijuca~31@-23,-43.366;Rocinha~46@-22.988,-43.248;Tijuca;Santa Marta~46;Vidigal~46\nSalvador|BR|-12.971|-38.511|45|Pelourinho@-12.971,-38.509;Barra~48;Rio Vermelho;Pituba~31\nBrasília|BR|-15.78|-47.93|48|Asa Sul;Asa Norte;Lago Sul~22\nBelo Horizonte|BR|-19.921|-43.938|48|Savassi;Santa Tereza~45;Lourdes\nRecife|BR|-8.054|-34.881|45|Recife Antigo~16;Boa Viagem~31;Olinda~16@-8.009,-34.855\nSão Luís|BR|-2.53|-44.303|16|Centro Histórico\nPorto Alegre|BR|-30.033|-51.23|48|Moinhos de Vento;Cidade Baixa~45\nCuritiba|BR|-25.428|-49.273|48|Batel;Santa Felicidade~6;Centro\nGramado|BR|-29.379|-50.875|6|Centro;Planalto\nFortaleza|BR|-3.717|-38.543|45|Meireles~31;Aldeota~48\nManaus|BR|-3.102|-60.025|45|Centro;Ponta Negra~31\nFlorianópolis|BR|-27.597|-48.549|45|Lagoa da Conceição;Centro~48;Santo Antônio de Lisboa\nOuro Preto|BR|-20.385|-43.503|45|Centro;Antônio Dias\nSydney|AU|-33.868|151.207|49|The Rocks~2@-33.86,151.209;CBD~23@-33.869,151.209;Barangaroo~23;Paddington~47@-33.884,151.231;Surry Hills~47@-33.885,151.212;Newtown~47@-33.898,151.179;Glebe~47@-33.879,151.184;Balmain~47@-33.855,151.183;Darlinghurst~47@-33.879,151.219;Redfern~47@-33.893,151.204;Potts Point~42@-33.867,151.226;Bondi~42@-33.891,151.277;Manly@-33.798,151.288;Mosman@-33.839,151.24;Chatswood~31@-33.8,151.183;Parramatta~23@-33.818,151.003;Marrickville@-33.907,151.155;Pyrmont~48@-33.87,151.194;Haymarket~28@-33.879,151.205;Coogee~42@-33.92,151.255\nMelbourne|AU|-37.814|144.963|49|CBD~23@-37.814,144.963;Fitzroy~47@-37.798,144.978;Carlton~47@-37.8,144.967;Collingwood~2@-37.803,144.989;Richmond~47@-37.818,145.002;South Yarra~47@-37.838,144.991;Prahran@-37.851,144.993;St Kilda~42;Docklands~23@-37.817,144.946;Southbank~23@-37.823,144.964;Brunswick~47@-37.767,144.967;Albert Park~47@-37.841,144.952;Northcote@-37.767,145;Toorak@-37.842,145.014;Box Hill~31@-37.819,145.125;Williamstown@-37.863,144.899\nBrisbane|AU|-27.468|153.028|49|CBD~23;Fortitude Valley~2@-27.457,153.032;New Farm@-27.468,153.048;South Bank~48;Paddington@-27.459,152.995;West End@-27.479,153.01\nPerth|AU|-31.952|115.861|49|CBD~23;Northbridge~2@-31.948,115.859;Fremantle~2@-32.056,115.746;Subiaco@-31.948,115.827;Cottesloe@-31.994,115.758\nAdelaide|AU|-34.929|138.599|49|CBD~23;North Adelaide~47@-34.907,138.591;Glenelg~42@-34.981,138.515;Norwood@-34.927,138.628\nHobart|AU|-42.879|147.329|49|Battery Point~1@-42.89,147.333;Salamanca~1;Sandy Bay@-42.894,147.324\nCanberra|AU|-35.283|149.128|49|Civic~48;Braddon~48@-35.271,149.136;Kingston@-35.315,149.147\nGold Coast|AU|-28|153.43|31|Surfers Paradise@-28.003,153.43;Burleigh Heads~41@-28.1,153.45;Broadbeach@-28.028,153.433\nDarwin|AU|-12.461|130.842|49|CBD~48\nAuckland|NZ|-36.849|174.763|49|CBD~23@-36.848,174.765;Ponsonby;Parnell;Devonport;Mount Eden;Newmarket~48;Britomart~2;Takapuna~48\nWellington|NZ|-41.287|174.776|49|Te Aro~2;Lambton~23;Thorndon;Mount Victoria;Oriental Bay~42\nChristchurch|NZ|-43.533|172.633|49|Central~48;Merivale;Sumner\nDunedin|NZ|-45.874|170.504|2|North East Valley;St Clair~49\nNapier|NZ|-39.493|176.912|42|Marine Parade;Ahuriri\nQueenstown|NZ|-45.03|168.663|6|Frankton;Arrowtown~49@-44.938,168.81\nSuva|FJ|-18.142|178.441|49|Toorak\nNouméa|NC|-22.274|166.449|49|Centre Ville\nPapeete|PF|-17.537|-149.566|49|Centre";
+let places26=null;
+function placeList26(){
+ if(places26)return places26;
+ return places26=PLACES26.split('\n').map(line=>{
+  let [name,cc,lat,lon,style,list]=line.split('|'),base=STYLE26[+style];
+  return {name,cc,lat:+lat,lon:+lon,style:base,districts:list.split(';').map(d=>{
+   let [head,at]=d.split('@'),[n,st]=head.split('~'),p=at?.split(',').map(Number);
+   return {name:n,style:st?STYLE26[+st]:base,lat:p?.[0],lon:p?.[1]}
+  })}
+ })
+}
+const plain26=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9а-яё]+/g,' ').trim();
+// The district named in the search, else the nearest listed district, else the city, else the country.
+function findStyle26(lat,lon,cc,label){
+ const km=(a,b)=>hypot((lat-a)*111.2,(lon-b)*111.2*cos(lat*pi/180));
+ let near=placeList26().map(c=>({c,d:km(c.lat,c.lon)+(c.cc===cc?0:14)})).filter(o=>o.d<38).sort((u,v)=>u.d-v.d),words=' '+plain26(label)+' ',best=null,bestKm=1.7;
+ const found=(c,d)=>({style:d.style,district:d.name,city:c.name});
+ for(let {c} of near){
+  let named=c.districts.find(d=>{let n=plain26(d.name);return n.length>3&&n!==plain26(c.name)&&words.includes(' '+n+' ')});
+  if(named)return found(c,named);
+  for(let d of c.districts)if(d.lat!==undefined){let q=km(d.lat,d.lon);if(q<bestKm){best=found(c,d);bestKm=q}}
+ }
+ if(best)return best;
+ if(near.length){let c=near[0].c;return {style:c.style,district:'',city:c.name}}
+ let key=COUNTRY26[cc]||(abs(lat)>52?'berlin_altbau':abs(lat)<30?'latam_colonial':'euro_modern');
+ return {style:styleByKey26[key],district:'',city:''}
+}
+let world26=null;
+function chooseWorld26(){
+ let cc=activeCountry();
+ if(map===BAT||cc==='IL'){world26=null;return}
+ let lat=map.lat,lon=map.lon,found=findStyle26(lat,lon,cc,map.label);
+ world26={...found,cc,signal:signalStyle26(cc,lat,lon,found.style),yellow:yellow26.has(cc),double:doubleYellow26.has(cc),kerb:cc==='GB'||cc==='IE'||cc==='HK'}
+}
+const styleName26=()=>world26?(lang==='ru'?world26.style.ru:world26.style.en):'';
+
+// ----- Facade atlas: 4x4 tiles. Rows: plain floor, balcony floor, ground floor (one column per wall colour); roof and signs. -----
+const signWords26={
+ en:'CAFE PHARMACY BAKERY MARKET BOOKS DELI',fr:'BOULANGERIE PHARMACIE CAFÉ TABAC LIBRAIRIE FLEURS',de:'BÄCKEREI APOTHEKE CAFÉ KIOSK BUCHLADEN BLUMEN',
+ nl:'BAKKERIJ APOTHEEK CAFÉ KAAS BOEKEN BLOEMEN',it:'PANIFICIO FARMACIA BAR GELATERIA TABACCHI FIORI',es:'PANADERÍA FARMACIA CAFÉ MERCADO LIBRERÍA FLORES',
+ pt:'PADARIA FARMÁCIA CAFÉ MERCADO LIVRARIA FLORES',ru:'АПТЕКА ПРОДУКТЫ КАФЕ ПЕКАРНЯ ЦВЕТЫ КНИГИ',uk:'АПТЕКА ПРОДУКТИ КАВА ПЕКАРНЯ КВІТИ КНИГИ',
+ pl:'APTEKA PIEKARNIA KAWIARNIA SKLEP KWIATY KSIĄŻKI',cs:'LÉKÁRNA PEKÁRNA KAVÁRNA POTRAVINY KVĚTINY KNIHY',el:'ΦΑΡΜΑΚΕΙΟ ΦΟΥΡΝΟΣ ΚΑΦΕ ΜΑΡΚΕΤ ΒΙΒΛΙΑ ΑΝΘΗ',
+ tr:'ECZANE FIRIN KAFE MARKET KİTAP ÇİÇEK',sv:'APOTEK BAGERI KAFÉ KIOSK BÖCKER BLOMMOR',fi:'APTEEKKI LEIPOMO KAHVILA KIOSKI KIRJAT KUKAT',
+ ja:'薬局 ラーメン 喫茶店 コンビニ 書店 寿司',zh:'药店 面馆 超市 茶馆 书店 水果',zt:'藥房 茶餐廳 超市 麵家 書店 涼茶',ko:'약국 편의점 카페 분식 서점 꽃집',
+ th:'ร้านยา กาแฟ ก๋วยเตี๋ยว มินิมาร์ท หนังสือ ดอกไม้',vi:'THUỐC PHỞ CÀ-PHÊ TẠP-HÓA SÁCH BÁNH-MÌ',ar:'صيدلية مخبز مقهى بقالة مكتبة زهور',fa:'داروخانه نانوایی کافه سوپر کتاب گل',hi:'दवाखाना CHAI किराना MEDICAL MOBILE मिठाई'
+};
+const signLang26=Object.fromEntries(('fr:FR CI SN CD CM MG NC PF;de:DE AT CH LU;nl:NL BE;it:IT;es:ES MX AR CO PE CL EC BO PY UY VE CU DO PR GT SV HN NI CR PA;pt:PT BR AO MZ;ru:RU BY KZ KG UZ TJ MN;uk:UA;pl:PL;cs:CZ SK;el:GR CY;tr:TR AZ;sv:SE NO DK IS;fi:FI;ja:JP;zh:CN;zt:HK MO TW;ko:KR;th:TH;vi:VN;ar:AE SA QA KW BH OM JO LB SY IQ EG LY MA DZ TN SD YE;fa:IR AF;hi:IN NP').split(';').flatMap(p=>{let [k,list]=p.split(':');return list.split(' ').map(c=>[c,k])}));
+const css26=(c,f=1)=>'#'+shade(c,f).toString(16).padStart(6,'0');
+function paintAtlas26(c,S,style,cc){
+ const words=signWords26[signLang26[cc]||'en'].split(' '),glass=['#314659','#3d5a6e','#2a3947','#4a6b7f'];
+ let seed=7+style.key.length*31;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ function wall(col){
+  R(css26(col),0,0,256,256);
+  if(style.mat==='brick'){for(let y=0;y<256;y+=13){R(css26(col,1.22),0,y,256,1.6);for(let x=(y/13%2)*15-30;x<256;x+=30){R(css26(col,1.2),x,y,1.6,13);if(r()<.3)R(css26(col,.8+r()*.35),x+2,y+2,27,10)}}}
+  else if(style.mat==='stone'){for(let y=0;y<256;y+=36){R(css26(col,.84),0,y,256,1.8);for(let x=(y/36%2)*40;x<256;x+=80)R(css26(col,.86),x,y,1.5,36)}}
+  else if(style.mat==='wood'){for(let y=0;y<256;y+=17){R(css26(col,.76),0,y,256,2.2);R(css26(col,1.08),0,y+2,256,2)}}
+  else if(style.mat==='panel'){R(css26(col,.66),0,0,256,3.5);R(css26(col,.66),0,0,3.5,256);for(let i=0;i<300;i++)R(css26(col,.9+r()*.18),r()*256,r()*256,3,3)}
+  else if(style.mat==='tile'){for(let x=0;x<256;x+=21)for(let y=0;y<256;y+=21){R('#f3efe4',x,y,21,1.2);R('#f3efe4',x,y,1.2,21);if(style.key==='portuguese_tile'){c.fillStyle='#f6f2e6';c.beginPath();c.arc(x+10.5,y+10.5,4.2,0,TAU);c.fill()}}}
+  else if(style.mat==='adobe'||style.mat==='stucco'){for(let i=0;i<520;i++)R(css26(col,.9+r()*.17),r()*256,r()*256,2+r()*7,2+r()*4)}
+  else{for(let i=0;i<220;i++)R(css26(col,.93+r()*.11),r()*256,r()*256,5,3);R(css26(col,.8),0,250,256,6)}
+ }
+ function pane(x,y,w,h,arch){
+  c.fillStyle=css26(style.trim);c.beginPath();
+  if(arch==='round'){c.moveTo(x-6,y+h+6);c.lineTo(x-6,y+w/2);c.arc(x+w/2,y+w/2,w/2+6,pi,0);c.lineTo(x+w+6,y+h+6)}
+  else if(arch==='point'){c.moveTo(x-6,y+h+6);c.lineTo(x-6,y+w*.55);c.quadraticCurveTo(x,y,x+w/2,y-18);c.quadraticCurveTo(x+w,y,x+w+6,y+w*.55);c.lineTo(x+w+6,y+h+6)}
+  else c.rect(x-6,y-6,w+12,h+12);
+  c.fill();
+  c.save();c.beginPath();
+  if(arch==='round'){c.moveTo(x,y+h);c.lineTo(x,y+w/2);c.arc(x+w/2,y+w/2,w/2,pi,0);c.lineTo(x+w,y+h)}
+  else if(arch==='point'){c.moveTo(x,y+h);c.lineTo(x,y+w*.55);c.quadraticCurveTo(x+4,y+4,x+w/2,y-10);c.quadraticCurveTo(x+w-4,y+4,x+w,y+w*.55);c.lineTo(x+w,y+h)}
+  else c.rect(x,y,w,h);
+  c.clip();R(glass[floor(r()*4)],x,y-24,w,h+30);R('#ffffff26',x,y,w*.42,h*.55);
+  if(r()<.3)R('#e9ddc0c0',x,y,w,h*(.2+r()*.35));
+  c.restore()
+ }
+ function shutters(x,y,w,h){for(let X of [x-30,x+w+8]){R(css26(style.accent),X,y-3,22,h+6);for(let Y=y+4;Y<y+h;Y+=11)R(css26(style.accent,1.35),X+3,Y,16,2.5)}}
+ function rail(y,x=14,w=228){R('#1c2024',x,y,w,5);R('#1c2024',x,y+44,w,4);for(let X=x+3;X<x+w;X+=13)R('#1c2024',X,y,3,46)}
+ function windows(col,balcony,top){
+  let w=style.win;
+  if(w==='french'){pane(78,40,100,190);R(css26(style.trim),125,40,6,190);if(balcony)rail(184,40,176);else rail(196,70,116)}
+  else if(w==='sash'){for(let x of [34,150]){pane(x,54,70,150);R(css26(style.trim),x,126,70,7);R(css26(style.trim),x+33,54,4,150);R(css26(style.trim,.92),x-10,36,90,13);R(css26(style.trim,.85),x-10,210,90,9)}}
+  else if(w==='sashbay'){R(css26(col,1.12),38,24,180,218);for(let [x,q] of [[46,38],[94,68],[172,38]]){pane(x,56,q,140);R(css26(style.trim),x,122,q,6)}R(css26(style.trim),38,24,180,13);R(css26(style.trim),38,222,180,13)}
+  else if(w==='big'){pane(46,36,164,178);R(css26(style.trim),125,36,8,178);R(css26(style.trim),46,88,164,8);R(css26(style.trim,.9),38,220,180,11)}
+  else if(w==='tall'){pane(68,34,120,185);R(css26(style.trim),125,34,6,185);R(css26(style.trim),68,88,120,6);R(css26(style.trim),56,14,144,11);R(css26(style.trim,.85),56,224,144,10);if(balcony)rail(184,28,200)}
+  else if(w==='shutter'){pane(88,52,80,150);R(css26(style.trim),125,52,6,150);shutters(88,52,80,150);if(balcony)rail(178,30,196);if(style.has.includes('o')){R('#6b4226',80,210,96,14);for(let X=82;X<172;X+=11){R(r()<.5?'#d8434f':'#e8657a',X,200+r()*6,9,9);R('#4f8a3a',X+3,207,8,6)}}}
+  else if(w==='arch'){pane(72,44,112,170,'round');R(css26(style.trim),125,60,6,154);R(css26(style.accent),60,222,136,9);if(balcony)rail(184,34,188)}
+  else if(w==='gothic'){for(let x of [44,148]){pane(x,66,64,148,'point');R(css26(style.trim),x+29,62,5,152)}if(balcony)rail(186,22,212)}
+  else if(w==='small'){pane(96,82,64,84);R(css26(style.trim),126,82,4,84);if(style.key!=='medina')shutters(96,82,64,84);else{for(let X=104;X<158;X+=17)R('#3a2a1e',X,82,4,84);R('#3a2a1e',96,122,64,4)}if(balcony)rail(188,56,144);R(css26(style.accent),86,172,84,8)}
+  else if(w==='square'){pane(58,62,140,132);R(css26(style.trim),125,62,6,132);R(css26(style.trim,.8),48,200,160,10);if(balcony){R(css26(col,.8),24,156,208,76);R(css26(col,1.15),24,156,208,10)}}
+  else if(w==='ribbon'){R(css26(style.trim),0,58,256,130);for(let x=4;x<252;x+=62)pane(x+6,66,50,114);R(css26(style.accent),0,194,256,balcony?44:12)}
+  else if(w==='grid'){R(css26(col,.92),0,0,256,256);for(let x=0;x<2;x++)for(let y=0;y<2;y++){let g=c.createLinearGradient(x*128,y*128,x*128+128,y*128+128);g.addColorStop(0,css26(col,1.28));g.addColorStop(1,css26(col,.68));R(g,x*128+4,y*128+4,120,120)}R('#ffffff1c',0,40,256,30);for(let x=0;x<=256;x+=128)R(css26(style.trim),x-3,0,6,256);R(css26(style.trim,.75),0,226,256,30)}
+  else if(w==='lattice'){R(css26(style.accent),38,56,180,150);R('#d9c79a',48,66,160,130);for(let x=48;x<=208;x+=20)R(css26(style.accent),x,66,5,130);for(let y=66;y<=196;y+=26)R(css26(style.accent),48,y,160,4)}
+  if(style.mat==='timber'){const L=(a,b,d,e)=>{c.strokeStyle=css26(style.trim);c.lineWidth=12;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()};R(css26(style.trim),0,0,256,14);R(css26(style.trim),0,0,10,256);L(8,250,48,14);L(248,250,208,14)}
+  if(style.has.includes('k')&&top){R(css26(style.trim,.95),0,0,256,14);for(let x=8;x<256;x+=24)R(css26(style.trim,.82),x,14,10,9)}
+ }
+ function door(x,w,h){R(css26(style.trim),x-9,247-h-9,w+18,h+9);R(css26(style.accent),x,247-h,w,h);for(let i=0;i<2;i++)for(let j=0;j<3;j++)R(css26(style.accent,1.3),x+9+i*(w/2-4),247-h+12+j*(h-22)/3,w/2-14,(h-22)/3-10);R('#d8b45a',x+w-15,247-h/2,6,6)}
+ function shopSign(word,back){
+  R(back,10,26,236,54);c.fillStyle='#fffaf0';c.textAlign='center';c.textBaseline='middle';
+  let size=38;c.font='bold '+size+'px sans-serif';while(c.measureText(word).width>220&&size>14)c.font='bold '+(size-=2)+'px sans-serif';
+  c.fillText(word,128,54);c.textBaseline='alphabetic'
+ }
+ const signColors=['#8c2f2a','#1f5a48','#28486f','#8a5a1e','#5c3060','#2f3a40'];
+ function ground(col,i){
+  wall(style.ground==='shop'||style.ground==='arcade'?shade(col,.9):col);
+  if(style.ground==='shop'||style.ground==='arcade'){
+   if(style.ground==='arcade'){c.fillStyle='#232a30';c.beginPath();c.moveTo(24,256);c.lineTo(24,150);c.arc(128,150,104,pi,0);c.lineTo(232,256);c.fill();R('#40586a',44,128,110,116);R(css26(style.accent),166,134,52,114);R(css26(style.trim),16,146,16,110);R(css26(style.trim),224,146,16,110);R(css26(style.trim),0,18,256,8)}
+   else{R('#20272e',12,88,232,160);R('#4b6b80',20,96,148,144);R('#ffffff30',20,96,60,144);for(let j=0;j<9;j++)R(signColors[(j+i)%6],28+j*15,200+r()*12,11,30);door(182,48,140)}
+   shopSign(words[i%6],signColors[(i*2+1)%6])
+  }else if(style.ground==='garage'){R(css26(style.trim),20,86,140,166);R(css26(style.accent,1.1),28,94,124,154);for(let y=112;y<248;y+=26)R(css26(style.accent,.75),28,y,124,4);door(188,48,150)}
+  else if(style.ground==='porch'){door(98,60,170);pane(18,108,52,84);pane(186,108,52,84)}
+  else{door(96,64,184);pane(22,96,44,96);pane(190,96,44,96)}
+  R(css26(col,.62),0,247,256,9)
+ }
+ const tile=(t,paint)=>{c.save();c.translate(t%4*256,floor(t/4)*256);c.beginPath();c.rect(0,0,256,256);c.clip();paint();c.restore()};
+ c.save();c.scale(S/1024,S/1024);
+ for(let i=0;i<4;i++){
+  let col=style.walls[i];
+  tile(i,()=>{wall(col);windows(col,false,false)});
+  tile(4+i,()=>{wall(col);windows(col,true,true)});
+  tile(8+i,()=>ground(col,i))
+ }
+ // Roof tiles or slates, tinted here so sloped roofs read as such.
+ tile(12,()=>{R(css26(style.roofColor),0,0,256,256);for(let y=0;y<256;y+=22){R(css26(style.roofColor,.7),0,y,256,4);for(let x=(y/22%2)*14;x<256;x+=28)R(css26(style.roofColor,.82),x,y,3,22)}});
+ // Two tiles of hanging vertical signs: each half is one sign.
+ for(let k=0;k<2;k++)tile(13+k,()=>{
+  for(let half=0;half<2;half++){
+   let word=words[(k*2+half+2)%6],x=half*128,n=Array.from(word).length;
+   R(signColors[(k*2+half)%6],x,0,128,256);R('#fff6',x+6,6,116,244);R(signColors[(k*2+half)%6],x+11,11,106,234);
+   c.fillStyle='#fffdf5';c.textAlign='center';c.textBaseline='middle';
+   if(/[\u3040-\u9fff\uac00-\ud7af]/.test(word)){let h=min(70,220/n);c.font='bold '+h*.9+'px sans-serif';Array.from(word).forEach((ch,i)=>c.fillText(ch,x+64,128+(i-(n-1)/2)*h))}
+   else{c.save();c.translate(x+64,128);c.rotate(pi/2);let size=52;c.font='bold '+size+'px sans-serif';while(c.measureText(word).width>220&&size>14)c.font='bold '+(size-=2)+'px sans-serif';c.fillText(word,0,0);c.restore()}
+   c.textBaseline='alphabetic'
+  }
+ });
+ c.restore()
+}
+const atlas26=new Map();
+function facadeSheet26(style){
+ let key=style.key+':'+world26.cc+':'+(opts.light?1:0),a=atlas26.get(key);
+ if(!a){
+  if(atlas26.size>=5){let [old,o]=atlas26.entries().next().value;o.map.dispose();o.material?.dispose();atlas26.delete(old)}
+  const size=opts.light?512:1024,tex=texture(size,size,(c,w)=>paintAtlas26(c,w,style,world26.cc));
+  a={map:tex,image:tex.image,material:renderer?new T.MeshBasicMaterial({vertexColors:true,map:tex,side:T.DoubleSide}):null,flat:new Map()};atlas26.set(key,a)
+ }
+ return a
+}
+
+// Levels come from the map; towers in any low-rise district become glass offices.
+const towerKeys26=new Set(['glass_cbd','soviet_panel','stalin','hongkong','asia_towers']);
+function plan26b(rec){
+ // Invented footprints (offline or infill) carry invented heights: let the district style set them.
+ let F=facadeData(rec),levels=rec.extra19||map.approx19?0:rec[0]||(rec.form?.h>2.5?clamp(round(rec.form.h/3.2),1,42):0),style=world26.style;
+ if(levels>=12&&!towerKeys26.has(style.key))style=styleByKey26.glass_cbd;
+ let [lo,hi]=style.floors,n=levels?clamp(levels,1,42):lo+F.num%(hi-lo+1);
+ if(!levels&&style.key==='glass_cbd'&&hypot(...[0,1].map(i=>rec[2][0][i]-rec[2][1][i]))<9)n=min(n,5);
+ let shop=style.ground==='shop'||style.ground==='arcade'||/retail|commercial/.test(rec[3]||''),G=style.ground==='stoop'?style.fh+1.2:shop?style.fh+.55:style.fh;
+ return {F,style,n,G,h:G+(n-1)*style.fh,c:(F.num>>3)%4,shop}
+}
+const balcony26=(style,k,i,n)=>style.alt==='all'?true:style.alt==='h'?k===1||k===n-2&&n>3:style.alt==='c'?i%3===1:false;
+
+function house26(data,wall,rec,rich){
+ let {F,style,n,G,h,c}=plan26b(rec),{b}=data,P=rec[2],N=P.length,{sign,idx,X,Z,num}=F,has=k=>style.has.includes(k);
+ let sheets=data.sheets26||(data.sheets26=new Map()),sheet=facadeSheet26(style),m=sheets.get(sheet);if(!m)sheets.set(sheet,m=buf());
+ const bayWidth={glass_cbd:3.4,asia_towers:3.4,soviet_panel:3.1,amsterdam:1.9,vietnam_tube:2.1,japan_house:3,us_suburb:3.2}[style.key]||2.6;
+ const trim=style.trim,wallColor=style.walls[c];
+ for(let j=0;j<N;j++){
+  let A=P[j],B=P[(j+1)%N];if(hypot(B[0]-A[0],B[1]-A[1])<.25)continue;
+  let S=sign>0?makeAxis(0,B,A):makeAxis(0,A,B),{w,a,p}=S,front=j===idx,f=clamp(.9+.1*sin(a)+.07*cos(a),.73,1),white=shade(0xffffff,f);
+  let bays=max(1,round(w/(rich||front?bayWidth:bayWidth*2))),bw=w/bays,door=bays>>1;
+  const slab=(col,x,y,d,W,H,D)=>box(b,col,...p(x,y,d),W,H,D,a,true),
+   sheetQuad=(t,x,x2,y,y2,d,l=0,r=1)=>localPanel(m,t,p(x,y,d),p(x2,y,d),p(x2,y2,d),p(x,y2,d),white,l,r,0,1);
+  for(let i=0;i<bays;i++){
+   // Ground floor: shops along the street, one front door elsewhere.
+   let shopBay=style.ground==='shop'||style.ground==='arcade'||style.ground==='garage'&&front;
+   if(shopBay||i===door&&front)sheetQuad(8+(shopBay&&style.ground!=='garage'?(c+i+(num>>6))%4:c),i*bw,(i+1)*bw,0,G,0);
+   else sheetQuad(c,i*bw,(i+1)*bw,0,G,0);
+   for(let k=1;k<n;k++){
+    let y=G+(k-1)*style.fh,balcony=balcony26(style,k-1,i,n-1)||k===n-1&&has('k')&&style.alt==='none';
+    sheetQuad((balcony?4:0)+c,i*bw,(i+1)*bw,y,y+style.fh,0);
+    if(!rich||!(front||j===(idx+1)%N)||k>7)continue;
+    let x=(i+.5)*bw,real=balcony26(style,k-1,i,n-1);
+    if(real&&has('i')){
+     slab(0xcfc8ba,x,y-.05,.32,bw*.9,.1,.64);slab(0x202428,x,y+.95,.61,bw*.9,.06,.05);
+     for(let q=0;q<=5;q++)slab(0x202428,x+(q/5-.5)*bw*.88,y+.05,.61,.035,.92,.035);
+     if(style.key==='nola'||style.key==='aus_terrace')slab(0x202428,x-bw*.45,y-style.fh,.61,.07,style.fh,.07)
+    }
+    if(real&&has('s')){slab(0xd8d5ce,x,y-.08,.48,bw*.98,.14,.96);slab(shade(wallColor,.86),x,y+.06,.93,bw*.98,.9,.08)}
+    if(has('o')&&style.alt==='all'){slab(0x7a4a2c,x,y+.05,.34,bw*.98,.95,.1);slab(0xd8434f,x,y+1,.36,bw*.8,.16,.18)}
+    if(has('a')&&(num+i*3+k*5)%4===0)slab(0xd9dad6,x+bw*.28,y+.18,.2,.7,.5,.4)
+   }
+  }
+  if(has('k')&&style.roof!=='eave')slab(shade(trim,.93),w/2,h-.2,.16,w+.3,.26,.36);
+  let plate=front&&w>4&&data.numbers&&housePlate(rec,X,Z);
+  if(plate){
+   let l=clamp(w*.13,.67,2.05),r=l+.76,d=.2,t=data.numbers,u=(plate%20*51+1)/1024,v=1-(floor((plate-1)/20)*51+1)/1024,u2=u+49/1024,v2=v-49/1024;
+   slab(0x113957,l+.38,1.91,d-.04,.79,.79,.1);quad(t,0xffffff,p(l,1.93,d+.02),p(r,1.93,d+.02),p(r,2.69,d+.02),p(l,2.69,d+.02));
+   t.uv.push(u,v2,u2,v2,u2,v,u,v2,u2,v,u,v)
+  }
+  if(!rich||!front)continue;
+  if(has('f')&&n>2){
+   let x=w*.5,W=min(w*.55,4.2);
+   for(let k=1;k<n;k++){
+    let y=G+(k-1)*style.fh;
+    slab(0x23282c,x,y,.55,W,.08,1.1);slab(0x23282c,x,y+.95,1.08,W,.06,.05);
+    for(let q of [-.5,-.25,0,.25,.5])slab(0x23282c,x+W*q,y,1.08,.04,.98,.04);
+    if(k<n-1)rod(b,0x23282c,p(x-W*.38,y+.06,.8),p(x+W*.38,y+style.fh,.8),.05,.05,4)
+   }
+  }
+  if(has('w'))for(let i=0;i<bays;i++){
+   if((num+i)%3===2)continue;
+   let x=i*bw+.12,x2=(i+1)*bw-.12,y=G-.62,col=[0xa8362f,0x2e6a55,0x2f5a8a,0xe0a33a,0x6a3a6a][(num+i)%5];
+   quad(b,col,p(x,y,.04),p(x2,y,.04),p(x2,y-.5,1.15),p(x,y-.5,1.15));quad(b,shade(col,.8),p(x,y-.5,1.15),p(x2,y-.5,1.15),p(x2,y-.72,1.15),p(x,y-.72,1.15))
+  }
+  if(has('v')&&w>3)for(let q=0,count=min(3,1+floor(w/6));q<count;q++){
+   let x=w*(q+.5)/count+bw*.3,y=G+.15+((num+q)%3)*.4,H=min(3.2,max(1.8,h-y-.3)),t=13+(num+q)%2,l=(num>>2)%2*.5;
+   slab(0x30343a,x,y,.56,.12,H,1);
+   for(let side of [-.07,.07])localPanel(m,t,p(x+side,y,.08),p(x+side,y,1.04),p(x+side,y+H,1.04),p(x+side,y+H,.08),0xffffff,l,l+.5,0,1)
+  }
+  if(style.ground==='stoop'){for(let s=0;s<6;s++)slab(shade(wallColor,1.18),(door+.5)*bw,0,.3+s*.28,1.5,1.2-s*.2,.3)}
+  if(style.ground==='porch'&&w>4){let W=min(w,7);slab(shade(style.roofColor,1.05),w/2,G-.34,.8,W,.14,1.6);for(let q of [-.47,.47])slab(trim,w/2+W*q,0,1.48,.12,G-.3,.12)}
+  if(has('l'))for(let q of [-1,1])if((num+q)%2===0||style.key==='shophouse'){let x=(door+.5)*bw+q*bw*.45;slab(0x3a2a20,x,G-.55,.3,.05,.3,.05);globe(b,0xd8332c,...p(x,G-.8,.34),.22,.27,.22,8,4)}
+  if(style.roof==='step'){
+   let y=h,W=w;for(let s=0;s<4&&W>.7;s++){slab(wallColor,w/2,y,-.14,W*.78,.62,.3);slab(trim,w/2,y+.62,-.12,W*.78+.14,.1,.36);y+=.72;W*=.66}
+  }
+ }
+ roof26(b,m,P,style,h,wallColor,X,Z,num,rich,idx,sign)
+}
+// Roofs work on any footprint: ridge roofs map every eave corner to the nearer end of one ridge.
+function roof26(b,m,P,style,h,wallColor,X,Z,num,rich,idx,sign){
+ const N=P.length,col=style.roofColor,has=k=>style.has.includes(k),
+  faces=T.ShapeUtils.triangulateShape(P.map(q=>new T.Vector2(...q)),[]),
+  cap=(c,y,pts=P)=>{for(let f of faces)tri(b,c,...f.map(i=>[pts[i][0],y,pts[i][1]]))};
+ let axis=[1,0],long=0,size=0;
+ for(let i=0;i<N;i++){let [x,z]=P[i],[u,v]=P[(i+1)%N],l=hypot(u-x,v-z);if(l>long){long=l;axis=[(u-x)/l,(v-z)/l]}size=max(size,hypot(x-X,z-Z))}
+ let along=P.map(([x,z])=>(x-X)*axis[0]+(z-Z)*axis[1]),across=P.map(([x,z])=>(z-Z)*axis[0]-(x-X)*axis[1]),
+  half=max(...along.map(abs)),depth=max(...across.map(abs));
+ let kind=style.roof;
+ // A pitched roof over a large block looks like a tent, so big footprints stay flat.
+ if(size>17&&['gable','hip','eave','step'].includes(kind))kind='parapet';
+ const slope=(a,c,d,e)=>localPanel(m,12,a,c,d,e,0xffffff,0,1,0,1);
+ if(kind==='gable'||kind==='hip'||kind==='eave'||kind==='step'){
+  let rise=clamp(depth*(kind==='eave'?.55:.75),1,3.6),reach=kind==='gable'||kind==='step'?half:max(0,half-depth),over=kind==='eave'?.85:.3;
+  let ridge=t=>[X+axis[0]*t,h+rise,Z+axis[1]*t],end=along.map(v=>v<0?-reach:reach),lift=kind==='eave'?.4:0;
+  let out=P.map(([x,z])=>{let d=hypot(x-X,z-Z)||1;return [x+(x-X)/d*over,h+lift,z+(z-Z)/d*over]});
+  cap(shade(col,.6),h);
+  for(let i=0;i<N;i++){
+   let j=(i+1)%N,A=out[i],B=out[j],ra=ridge(end[i]),rb=ridge(end[j]);
+   if(end[i]===end[j]&&(kind==='gable'||kind==='step')){tri(b,shade(wallColor,.93),[P[i][0],h,P[i][1]],[P[j][0],h,P[j][1]],ra);continue}
+   if(kind==='eave'){let M=[(A[0]+B[0])/2,h,(A[2]+B[2])/2],R=ridge((end[i]+end[j])/2);slope(A,M,R,ra);slope(M,B,rb,R)}
+   else if(end[i]===end[j])tri(b,shade(col,.8+.2*(i%2)),A,B,ra);
+   else slope(A,B,rb,ra)
+  }
+  if(kind==='eave')rod(b,shade(col,.7),ridge(-reach-.3),ridge(reach+.3),.16,.16,6)
+ }else if(kind==='mansard'){
+  let inset=min(.3,1.3/max(2,size)),top=P.map(([x,z])=>[x+(X-x)*inset,z+(Z-z)*inset]);
+  for(let i=0;i<N;i++){let j=(i+1)%N;slope([P[i][0],h,P[i][1]],[P[j][0],h,P[j][1]],[top[j][0],h+2.3,top[j][1]],[top[i][0],h+2.3,top[i][1]])}
+  cap(shade(col,1.12),h+2.3,top);
+  if(rich&&N>idx){
+   let A=P[idx],B=P[(idx+1)%N],S=sign>0?makeAxis(0,B,A):makeAxis(0,A,B);
+   for(let x=1.4;x<S.w-1;x+=2.6){box(b,style.walls[0],...S.p(x,h+.35,-.34),.9,1.25,.5,S.a,true);box(b,0x33495a,...S.p(x,h+.52,-.07),.56,.86,.06,S.a,true);box(b,shade(col,.85),...S.p(x,h+1.6,-.3),1.1,.14,.66,S.a,true)}
+  }
+ }else{
+  cap(kind==='domes'?0xf3f2ec:col,h);
+  if(kind==='parapet'||kind==='domes'||rich)for(let i=0;i<N;i++){
+   let [x,z]=P[i],[u,v]=P[(i+1)%N],l=hypot(u-x,v-z);if(l<.5)continue;
+   box(b,kind==='parapet'?shade(wallColor,1.04):shade(wallColor,.9),(x+u)/2,h,(z+v)/2,l,kind==='parapet'?.7:.35,.24,atan2(v-z,u-x))
+  }
+  if(kind==='domes'&&num%3===0){let r=min(2.6,size*.45);globe(b,0x2a72bd,X,h,Z,r,r*.9,r,12,7)}
+ }
+ if(!rich)return;
+ let at=(k,f=.45)=>[X+(P[k%N][0]-X)*f,Z+(P[k%N][1]-Z)*f];
+ if(has('c')&&kind!=='eave')for(let k=0;k<1+num%2;k++){let [x,z]=at(num+k*2);box(b,shade(style.walls[0],.8),x,h,z,.7,kind==='flat'||kind==='parapet'?1.3:2.9,.5,atan2(axis[1],axis[0]));box(b,0xa8603f,x,h+(kind==='flat'||kind==='parapet'?1.3:2.9),z,.3,.35,.3)}
+ if(has('t')&&(num%3===0||style.key==='cairo_brick')){
+  let [x,z]=at(num+1,.35),col2=style.key==='ny_tenement'?0x7a5a40:0x2c3036;
+  for(let dx of [-.6,.6])for(let dz of [-.6,.6])box(b,0x3a3f44,x+dx,h,z+dz,.12,1.2,.12);
+  rod(b,col2,[x,h+1.2,z],[x,h+3,z],1,1,10);disc(b,shade(col2,1.2),x,h+3,z,1,1,10)
+ }
+ if(style.key==='cairo_brick')for(let k=0;k<N;k++){let [x,z]=at(k,.92);box(b,0x9b948a,x,h,z,.34,1.5,.34)}
+}
+// The software renderer paints the same atlas tiles on each wall.
+function flatStyle26(rec,front){
+ let {style,n,c}=plan26b(rec),sheet=facadeSheet26(style),floors=min(n,21),bays=front?5:3,key=c+':'+floors+':'+bays,img=sheet.flat.get(key);
+ if(!img){
+  img=document.createElement('canvas');img.width=bays*48;img.height=floors*48;
+  let g=img.getContext('2d'),s=sheet.image.width/4,draw=(t,i,row)=>g.drawImage(sheet.image,t%4*s,floor(t/4)*s,s,s,i*48,img.height-(row+1)*48,48,48);
+  for(let i=0;i<bays;i++){draw(8+(style.ground==='shop'||style.ground==='arcade'?(c+i)%4:c),i,0);for(let k=1;k<floors;k++)draw((balcony26(style,k-1,i,floors-1)?4:0)+c,i,k)}
+  sheet.flat.set(key,img)
+ }
+ return img
+}
 let groundMat,wallMat,signMat;
 function materials(){
  let noise=texture(256,256,(c,w,h)=>{let img=c.createImageData(w,h);for(let i=0;i<img.data.length;i+=4){let k=207+rand()*48;img.data.set([k,k,k,255],i)}c.putImageData(img,0,0)});noise.wrapS=noise.wrapT=T.RepeatWrapping;
@@ -1159,7 +1553,7 @@ function makeRoad(b,road,pan,g,walk){
  let {rd,l,a,s,c,A,B}=g,w=rd.width,[x,z]=pos(g,l/2),extend=rd.type===3?1.4:.33;
  if(rd.local&&shikmaRoad(b,road,pan,g,walk)){return}
  function stripe(color,y,t,q,width,length){striped20(b,g,t,q,length,color,width,y)}
- flat(walk,0xe0d8c9,x,-.012,z,w*2+4.2,l+.5,a);
+ flat(walk,world26?.style.walk??0xe0d8c9,x,-.012,z,w*2+4.2,l+.5,a);
  let i=road.p.length;if(g.taper21&&rd.one)pave21(road,g);else flat(road,0x535e6d,x,0,z,w*2,l+.19,a);
  if(!g.taper21&&(A.all.length!==2||l>2||rd.type===3))disc(road,0x535e6d,A.x,0,A.z,w,w,12);
  if(!g.taper21&&B.all.length!==2)disc(road,0x535e6d,B.x,0,B.z,w,w,12);
@@ -1171,9 +1565,10 @@ function makeRoad(b,road,pan,g,walk){
  if(rd.one)lines21(g,gapA,l-gapB,(c,P)=>quad(b,c,...P));else for(let j=1;j<rd.lanes;j++){
  if(rd.bus?.some(b=>b.j+(b.j<rd.lanes/2?1:0)===j))continue;
  let q=-w+j*2*w/rd.lanes,solidLine=!rd.one&&rd.lanes>2&&j*2===rd.lanes;
+ if(world26?.yellow&&!rd.one&&j*2===rd.lanes&&(solidLine||rd.type>0)){for(let d of world26.double?[-.11,.11]:[0])stripe(0xf2bd2c,.035,mid,q+d,.12,len);continue}
  if(solidLine){stripe(0xf6f3e9,.035,mid,q,.15,len);continue}
  let step=rd.fast?10:6,L=rd.fast?4.8:2.85;
- for(let i=gapA;i<l-gapB-.3;i+=step)stripe(0xf2eee7,.035,i+min(L,l-gapB-i)/2,q,.14,min(L,l-gapB-i))
+ for(let i=gapA;i<l-gapB-.3;i+=step)stripe(world26?.yellow&&!rd.one&&j*2===rd.lanes?0xf2bd2c:0xf2eee7,.035,i+min(L,l-gapB-i)/2,q,.14,min(L,l-gapB-i))
  }
  if(!express20(g)&&l>34&&(rd.one||!rd.one&&rd.type>0)){
  for(let dir of (rd.one?[1]:[1,-1])){let q=lane(g,dir),t=mid-6*dir,[X,Z]=pos(g,t,q);if(!paintOK20(g,t,q,5))continue;stripe(0xe8e8df,.036,t,q,.18,2.45);let p=(n,j)=>{let [u,v]=pos(g,t+n*dir,q+j);return[u,.037,v]};tri(b,0xe8e8df,p(2.36,0),p(.75,-.53),p(.75,.53))}
@@ -1221,24 +1616,24 @@ function fillChunk(ch){
  let data={b,signs:pan,retail:buf(),art:buf(),glass:buf(),cloth:buf(),labels:buf(),leaves:buf(),numbers:buf()};
  for(let h of ch.houses){
  if(h.facility21)continue;
- if(garages20.has(h))underHouse20(garages20.get(h),b);if(h.industry)industrial(data,h);else if(ch.rich||h.known19||map===BAT&&[...lots,...districtLots].some(l=>BAT.B[l.id]===h))buildLot(data,h,wall,walk);else compactHouse(data,wall,h)
+ if(garages20.has(h)&&!world26)underHouse20(garages20.get(h),b);if(h.industry)industrial(data,h);else if(world26&&!h.known19)house26(data,wall,h,ch.rich);else if(ch.rich||h.known19||map===BAT&&[...lots,...districtLots].some(l=>BAT.B[l.id]===h))buildLot(data,h,wall,walk);else compactHouse(data,wall,h)
  }
  decorateCell(ch,data,wall,walk);surveyProps21(ch,data);
  if(ch.staticB)for(let [from,to] of [[ch.staticB,b],[ch.staticP,pan]]){
  for(let name of ['p','c','uv'])for(let n of from[name])to[name].push(name==='c'?n/255:n)
  }
- let group=new T.Group();details21(ch,b,group);streetLight20(b,ch,group);dividerMesh(ch,data);buildBoards(ch,group,b,pan);extraStreet(ch,group,data);if(walk.p.length)group.add(floorMesh(walk,-6));for(let [g,m] of [[b,solid],[road,groundMat],[wall,wallMat],[pan,signMat],[data.retail,retailMat],[data.art,blockMat],[data.glass,paneMat],[data.cloth,netMat],[data.labels,labelMaterial],[data.leaves,leafMaterial],[data.numbers,houseNumberMaterial]])if(g.p.length)group.add(mesh(g,m));
+ let group=new T.Group();details21(ch,b,group);streetLight20(b,ch,group);dividerMesh(ch,data);buildBoards(ch,group,b,pan);extraStreet(ch,group,data);if(walk.p.length)group.add(floorMesh(walk,-6));for(let [g,m] of [[b,solid],[road,groundMat],[wall,wallMat],[pan,signMat],[data.retail,retailMat],[data.art,blockMat],[data.glass,paneMat],[data.cloth,netMat],[data.labels,labelMaterial],[data.leaves,leafMaterial],[data.numbers,houseNumberMaterial],...Array.from(data.sheets26||[],([sheet,g])=>[g,sheet.material])])if(g.p.length)group.add(mesh(g,m));
  world.add(group);ch.group=group;seed=old
 }
 function updateChunks(x,z){tileView(x,z)}
 function buildScene(deferCars=false){
  if(world){visibleChunks.clear();scene.remove(world);world.traverse(o=>{if(o.userData.trafficShell||o.userData.pedRig)return;if(o.geometry)o.geometry.dispose();if(o.userData.board){o.material.map.dispose();o.material.dispose()}if(o.material?.transparent)o.material.dispose()})}
- world=new T.Group();scene.add(world);homes={};seed=398;roadData();protectDistrict();let savedPoint=get('chosenRoad',null);
+ world=new T.Group();scene.add(world);homes={};seed=398;roadData();protectDistrict();chooseWorld26();let savedPoint=get('chosenRoad',null);
  if(savedPoint?.at===map.lat+','+map.lon&&!pinpoint)pinpoint=[savedPoint.x,savedPoint.z];
  starts=region();if(map!==BAT&&pinpoint&&savedPoint?.at===map.lat+','+map.lon){let sp=gpsSpot(...pinpoint);if(sp)starts.push({...sp,gps:false,picked:true})}
  if(!starts[opts.location])opts.location=0;
  if(savedPoint?.at===map.lat+','+map.lon&&pinpoint&&starts[starts.length-1]?.gps&&savedPoint.x===pinpoint[0]&&savedPoint.z===pinpoint[1]&&!map.exact){let s=starts[starts.length-1];s.gps=false;s.picked=true}
- let b=buf(),pan=buf(),ground=buf();flat(ground,0x9fb473,0,-.095,0,80000,80000);world.add(floorMesh(ground,-10));coast(b);
+ let b=buf(),pan=buf(),ground=buf();flat(ground,world26?world26.style.land:0x9fb473,0,-.095,0,80000,80000);world.add(floorMesh(ground,-10));coast(b);
  for(let g of segments){
  let [x,z]=pos(g,g.l/2);
  if(g.l>135){let N=ceil(g.l/96);for(let j=0;j<N;j++){
@@ -2937,7 +3332,7 @@ function sculpt(b,color,rings,n=12){
  for(let i of [0,rings.length-1]){let [y,x,z,a=0,c=0]=rings[i];for(let j=0;j<n;j++)tri(b,shade(color,i?1:.68),[a,y,c],v(i,j),v(i,j+1))}
 }
 function buildPerson(style){
- let [coat,jean,skin,hair,shoe,bag]=walkStyles[style],long=style===0||style===2||style===5||style===11||style===12,pack=style===10||style===0||style===1||style===3,
+ let [coat,jean,skin,hair,shoe,bag]=Array.isArray(style)?style:walkStyles[style],long=style===0||style===2||style===5||style===11||style===12,pack=style===10||style===0||style===1||style===3,
  hat=style===10||style===1||style===6,short=style===10||style===11||style===3||style===6,sole=0xe3e3d9,ink=0x202635,zip=0xf0e9d7;
  let root=new T.Group(),hips=new T.Group();root.add(hips);
  const make=(p,b,x,y,z)=>{let v=mesh(b);v.position.set(x,y,z);p.add(v);return v};
@@ -3335,7 +3730,7 @@ function drawCPU(show,screen=cpu){
  }
  function line(x,y,X,Y,weight,color){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.stroke()}
  function dot(x,y,r,fill){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=fill;ctx.fill()}
- let sky=ctx.createLinearGradient(0,0,0,max(uy,10));sky.addColorStop(0,'#51a5df');sky.addColorStop(1,'#e0ecee');ctx.fillStyle=sky;ctx.fillRect(0,0,w,max(uy,0));ctx.fillStyle='#95ae73';ctx.fillRect(0,uy,w,h-uy);
+ let sky=ctx.createLinearGradient(0,0,0,max(uy,10));sky.addColorStop(0,'#51a5df');sky.addColorStop(1,'#e0ecee');ctx.fillStyle=sky;ctx.fillRect(0,0,w,max(uy,0));ctx.fillStyle=world26?css26(world26.style.land):'#95ae73';ctx.fillRect(0,uy,w,h-uy);
  let queue=[],ground=[],paint=[];
  function add(pos,cb){if(pos[2]>.7&&pos[2]<186&&pos[0]>-w*.9&&pos[0]<w*1.9)queue.push([pos[2],cb])}
  for(let ch of localChunks(cx,cz,232))for(let q of ch.props21||[]){
@@ -3355,7 +3750,7 @@ function drawCPU(show,screen=cpu){
  let a,b;
  for(let j=0;j<=12;j++){
  let t=j/12,U=mix(nx,mx,t),V=mix(nz,mz,t),L=hypot(U,V),f=r=>proj(x-r*U/L,pitchAt(g,nd===g.A?0:l),z-r*V/L),u=f(R),v=f(R-.25);
- if(a){ground.push(['#535e6d',proj(nd.x,nd===g.A?g.h0:g.h1,nd.z),a,u]);paint.push([j%6>2?'#d16856':'#fff',a,u,v,b])}
+ if(a){ground.push(['#535e6d',proj(nd.x,nd===g.A?g.h0:g.h1,nd.z),a,u]);paint.push([!world26&&j%6>2?'#d16856':'#fff',a,u,v,b])}
  a=u;b=v
  }}}
  if(g.rd.local){
@@ -3378,7 +3773,7 @@ function drawCPU(show,screen=cpu){
  }
  continue
  }
- poly(...band('#d5d1c5',-.1,l+.1,-R-1.33,R+1.33));ground.push(band('#525e6d',-1.02,l+1.02,-R,R));
+ poly(...band(world26?css26(world26.style.walk):'#d5d1c5',-.1,l+.1,-R-1.33,R+1.33));ground.push(band('#525e6d',-1.02,l+1.02,-R,R));
  for(let [, ,d,t,T,w,blue] of g.bays||[]){
  ground.push(band('#57606a',t,T,d*R,d*(R+w)));
  for(let j=t;j<T;j+=1.3)if(!entry20(g,j+.65,d*(R+w),.32,.44))paint.push(band(!blue?'#b8b5ab':floor((j-t)/1.3)%2?'#2e74b2':'#fff',j,min(j+1.3,T),d*(R+w),d*(R+w+.2)))
@@ -3395,10 +3790,10 @@ function drawCPU(show,screen=cpu){
  if(g.rd.one)lines21(g,left,right,(c,P)=>paint.push(["#f8f7ee",...P.map(([x,y,z])=>proj(x,pitchAt(g,(x-g.A.x)*g.s-(z-g.A.z)*g.c)+y,z))]));else for(let j=1;j<g.rd.lanes;j++){
  if(g.rd.bus?.some(b=>b.j+(b.j<g.rd.lanes/2?1:0)===j))continue;
  let q=-R+2*j*R/g.rd.lanes;
- for(let t=left;t<right;t+=6)if(paintOK20(g,t+1.3,q,2.6))paint.push(band('#f4f3ed',t,min(right,t+2.61),q-.07,q+.07))}
+ for(let t=left;t<right;t+=6)if(paintOK20(g,t+1.3,q,2.6))paint.push(band(world26?.yellow&&!g.rd.one&&j*2===g.rd.lanes?'#f2bd2c':'#f4f3ed',t,min(right,t+2.61),q-.07,q+.07))}
  for(let d of [-1,1]){
  let plan=g.edgesCPU20||(g.edgesCPU20={}),bands=plan[d]||(plan[d]=edgeRuns20(g,d,left,right));
- for(let [u,v1] of bands)paint.push(band(d>0&&express20(g)?'#f3c544':'#fcf3dd',u,v1,d*(R-.26),d*(R-.14)));
+ if(!world26||express20(g))for(let [u,v1] of bands)paint.push(band(d>0&&express20(g)?'#f3c544':'#fcf3dd',u,v1,d*(R-.26),d*(R-.14)));
  if(g.rd.fast&&d===(opts.left?-1:1))for(let t=2;t<right;t+=5.35)if(slip20(g,t,d))paint.push(band('#fff',t-1,t+1,d*(R-.39),d*(R-.03)));
  }
  }
@@ -3468,6 +3863,19 @@ function drawCPU(show,screen=cpu){
  for(let b of buildings){
  if(abs(b.x-cx)>175||abs(b.z-cz)>175)continue;
  let P=b.H[2],data=facadeData(b.H),floors=min(data.n,21),ty=data.k,under=ty<8||ty===10?2.6:3.3,e=floors*3.1+under;
+ if(world26&&!b.H.industry&&!b.H.facility21){
+  let {style,h,c}=plan26b(b.H),wallColor=css26(style.walls[c]);
+  for(let i=0;i<P.length;i++){
+   let [x,z]=P[i],[X,Z]=P[(i+1)%P.length],o=proj((x+X)/2,0,(z+Z)/2);
+   if(((z-Z)*(cx-x)+(X-x)*(cz-z))*data.sign>0)continue;
+   add(o,()=>{
+    let f=(t,y)=>proj(mix(x,X,t),y,mix(z,Z,t)),rect=(co,top)=>poly(co,f(0,0),f(1,0),f(1,top),f(0,top));
+    rect(wallColor,h);if(o[2]<140&&hypot(X-x,Z-z)>2)paintElevation(ctx,f,data.sign,0,1,h,flatStyle26(b.H,i===data.idx),i!==data.idx);
+    if(abs(x-X)<abs(z-Z))rect('#14284226',h)
+   })
+  }
+  continue
+ }
  let col=['#d5c1a5','#eadcc4','#e5d4c0','#f3d5b5','#e2d1b2','#f8f6ef','#e0e3df','#f7f7f6','#354e65','#ebd8c0','#fbfaf7'][ty];
  if(data.decor22)col='#'+data.tint22.toString(16).padStart(6,'0');
  let lot=map===BAT?lots.find(l=>b.H===BAT.B[l.id]):null;
@@ -3660,8 +4068,8 @@ function drawCPU(show,screen=cpu){
  for(let o of around(signGrid,cx,cz,197)){
  let side=opts.left?-1:1,u=o.head?proj(o.head[0],o.y,o.head[1]):proj(o.x+o.c*(o.w+.58)*side,o.y,o.z+o.s*(o.w+.58)*side);if(cos(a-o.a)<.08&&!o.walker)continue;
  if(o.kind==='cross')for(let q=-o.w+.21;q<o.w;q+=.9){let f=(x,z)=>proj(o.x+o.c*x+o.s*z,0,o.z+o.s*x-o.c*z);poly('#fff',f(q,1.4),f(q+.4,1.4),f(q+.4,-1.4),f(q,-1.4))}
- if(!o.control&&cos(a-o.a)>.08)add(u,()=>{let [x,y,F,k]=u,H=o.headY||2.52;line(x,y,x,y-H*k,k*.095,'#38414a');
- if(o.kind==='light'){ctx.fillStyle='#1d2a38';ctx.fillRect(x-.36*k,y-(H+.86)*k,.72*k,1.72*k);for(let j=0;j<3;j++)if((o.mask25??1<<o.phase)>>j&1)dot(x,y-(H+.54-j*.54)*k,.24*k,['red','orange','#03ef9a'][j])}
+ if(!o.control&&cos(a-o.a)>.08)add(u,()=>{let [x,y,F,k]=u,H=o.headY||2.52,sig=o.kind==='light'&&world26?.signal;line(x,y,x,y-H*k,k*.095,sig?css26(sig.p):'#38414a');
+ if(o.kind==='light'){let z=sig&&sig.z,W=z?1.72:.72,T=z?.72:1.72;ctx.fillStyle=sig?css26(sig.h):'#1d2a38';ctx.fillRect(x-W/2*k,y-(H+T/2)*k,W*k,T*k);for(let j=0;j<3;j++)if((o.mask25??1<<o.phase)>>j&1)dot(x+(z?(j-1)*.54*(sig.rightRed?-1:1)*k:0),y-(H+(z?0:.54-j*.54))*k,.24*k,['red','orange','#03ef9a'][j])}
  else ctx.drawImage(iconCanvas(o.kind==='stop'?302:o.kind==='cross'?306:o.roundway?303:301,activeCountry()),x-k*.52,y-(H+.52)*k,k*1.04,k*1.04)});
  if(o.control&&o.walker)for(let q of [o.walkLo,o.walkHi]){let f=proj(o.cx+q*o.c,o.y,o.cz+q*o.s);add(f,()=>{let [x,y,,k]=f;line(x,y,x,y-k*2.55,.08*k,'#444951');ctx.drawImage(walkMat18(o.walkGreen).map.image,x-.25*k,y-2.72*k,.5*k,.89*k)})}
  if(o.walker&&o.walker.visible){
@@ -3730,6 +4138,7 @@ function drawCPU(show,screen=cpu){
  k*=v.kind===5&&v.obj.scale.x<.8?.69:1;
  line(x-k*.12,y-.08*k,x,y-k,.14*k,'#273649');line(x+.14*k,y-.05*k,x,y-k,.14*k,'#273649');line(x,y-k*.9,x,y-k*1.43,k*.42,'#ff7d36');dot(x,y-1.67*k,.18*k,v.kind===5?'#e7af7e':'#fff');return}ctx.fillStyle=v.kind===7?'#298762':v.kind===8?'#e03242':v.kind===6?'#'+(v.bus22||busStyles22[0]).col.toString(16).padStart(6,'0'):v.kind?'#e4e8eb':['#487091','#efefec','#913722'][v.g.id%3];ctx.fillRect(x-b*k,y-l*k,b*k*2,l*k);if(v.open22)ctx.fillRect(x-(b+sin(v.open22))*k,y-1.1*k,k*sin(v.open22),k*.88);
  ctx.fillStyle='#203241';ctx.fillRect(x-.78*k,y-(l-.1)*k,k*1.56,k*.51);if(v.kind===6&&k>6){ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold '+k*.21+'px Arial';ctx.fillText(activeCountry()==='IL'?(v.bus22||busStyles22[0]).label:localWord22(6),x,y-k*(l-.48),k*1.51)}for(let d of [-1,1])dot(x+d*.71*k,y-k*.39,.133*k,v.flashDir===d||v.flashDir===2?'#ffb619':v.braking?'#ff392c':'#98282b')})}
+ if(crash26&&!rear)rescueCPU26(proj,poly,add);
  queue.sort((x,y)=>y[0]-x[0]);for(let v of queue)v[1]();
  if(!rear&&(show||opts.cam!==1)&&!look){
  let geo=hero.body.geometry.attributes,pts=geo.position.array,cols=geo.color.array,S=sin(p.a),C=cos(p.a),list=[];
@@ -4102,6 +4511,7 @@ function roadEvent(e){if(e.title21)return e.title21;
  if(e.key==='railstop')return L('Остановка на путях','עצירה על המסילה','Stopped on tracks');
  if(e.key==='stilt')return L('Парковка под домом','חניה מתחת לבניין','Parked under the building');
  if(e.fixed20)return e.why;
+ if(e.key==='bump')return L('Лёгкое касание стоящей машины','נגיעה קלה ברכב חונה','Light touch on a parked car');
  if(e.key==='park')return L('Парковка в кармане','חניה במפרץ','Parked in the bay');
  if(e.parked)return L('Задели припаркованную машину','פגיעה ברכב חונה','Parked vehicle contact');
  if(e.key==='hit')return e.good===null?L('Контакт без штрафа','מגע ללא קנס','No-fault contact'):e.fx?.ped?L('Наезд на переходе','פגיעה במעבר','Crosswalk collision'):tr('hit');
@@ -4172,76 +4582,177 @@ const sound25=(()=>{let ac;
  };
  return (kind,at=0)=>{if(!opts.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume?.();kinds[kind](at)}catch(e){}}
 })();
-function punishment25(scenes,reason,vehicle){
- document.getElementById('over25')?.remove();
+// The crash plays out where it happened: police (and an ambulance when someone may be hurt)
+// drive up the street, then the driver pictures what comes next in a thought bubble.
+let crash26=null;
+const uniform26={police:[0x2b4b8a,0x1a2337,0xd39a74,0x2a2023,0x14171c,0x1a2337,1.03,1.4],medic:[0xf1f4f7,0x1d3050,0xb77a58,0x1d1a1c,0x1a1c21,0xd8272f,1,1.4]};
+function rescueMesh26(amb){
+ let il=activeCountry()==='IL',o=new T.Group(),b=buf(),lamp=[buf(),buf()],W,top,z;
+ if(amb){
+  W=2.14;top=2.56;z=-.85;
+  box(b,0x20262f,0,.3,0,W-.2,.2,5);box(b,0xf6f8fa,0,.44,.62,W,2.1,3.35);box(b,0xf6f8fa,0,.44,-1.86,W-.08,1.42,1.6);box(b,0x2a4054,0,1.3,-2.64,W-.2,.5,.08);
+  for(let d of [-1,1]){
+   box(b,0x2a4054,d*(W/2-.03),1.32,-1.86,.06,.48,.92);box(b,0xd8272f,d*(W/2+.004),1.02,.62,.03,.24,3.36);
+   box(b,0xfdefbf,d*.72,.72,-2.68,.34,.14,.05);box(b,0xb92937,d*.86,.8,2.31,.18,.3,.05);for(let at of [-1.72,1.5])wheel(b,d*(W/2-.08),.37,at,.37,.24)
+  }
+  o.add(mesh(b),shadow(3.1,6.4))
+ }else{
+  let car=carModel(0,0xf4f6fa,false,0,0),D=streetCar20(0,0);W=D.W;top=D.H+.02;z=.15;o.add(car);
+  for(let d of [-1,1]){box(b,0x1f4fae,d*(W/2+.012),D.waist*.56,.05,.02,.2,D.L*.6);box(b,0xf2c230,d*(W/2+.014),D.waist*.52,.05,.02,.05,D.L*.6)}
+  o.add(mesh(b))
+ }
+ for(let d of [-1,1])signPlane(o,d*(W/2+.045),amb?1.86:.84,amb?.62:.1,-pi*d/2,amb?2.6:1.5,amb?.72:.34,(c,w,h)=>{
+  c.fillStyle=amb?'#f6f8fa':'#1f4fae';c.fillRect(0,0,w,h);c.fillStyle=amb?'#c4161c':'#fff';c.textAlign='center';c.textBaseline='middle';c.direction=il?'rtl':'ltr';
+  c.font='900 '+round(h*.66)+'px Arial';c.fillText(il?(amb?'מד״א':'משטרה'):amb?'AMBULANCE':'POLICE',il&&amb?w*.62:w*.5,h*.54,w*(il&&amb?.55:.94));
+  if(il&&amb){c.strokeStyle='#c4161c';c.lineWidth=h*.07;for(let k of [0,pi]){c.beginPath();for(let i=0;i<=3;i++){let a=k-pi/2+i*TAU/3,x=w*.17+h*.34*cos(a),y=h*.5+h*.34*sin(a);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+ },512,amb?142:116);
+ box(b=buf(),0x222833,0,top-.02,z,1.06,.05,.3);o.add(mesh(b));
+ box(lamp[0],0x2f7bff,-.28,top+.03,z,.42,.14,.24);box(lamp[1],amb?0xff3b4a:0x2f9bff,.28,top+.03,z,.42,.14,.24);
+ o.userData.lamps=lamp.map(q=>{let m=mesh(q);o.add(m);return m});
+ return o
+}
+function rescuer26(kind){
+ let m=buildPerson(uniform26[kind]),hip=m.children[0],head=hip.children[0].children[0],b=buf();
+ if(kind==='police'){box(b,0x16233f,0,.188,-.01,.23,.07,.24);box(b,0x10192c,0,.188,-.135,.18,.018,.07)}else{box(b,0xf1f4f7,0,.195,-.01,.22,.05,.23);box(b,0xd8272f,0,.206,-.127,.06,.032,.012)}
+ head.add(mesh(b));m.userData.legs=[hip.children[1],hip.children[2]];m.scale.setScalar(uniform26[kind][6]*1.12);m.visible=false;return m
+}
+// Where everybody drives and walks: along the street, on the lane beside the crash.
+function plan26(hit,amb){
+ let p=hit.p,g=near(p.x,p.z,p.a,p.y||0).g,X=p.x-g.A.x,Z=p.z-g.A.z,t=g.s*X-g.c*Z,d=g.c*X+g.s*Z,R=g.rd.width,
+ q=clamp(d>0?d-2.7:d+2.7,-max(0,R-1.1),max(0,R-1.1)),ahead=cos(p.a-g.a)>=0?1:-1,room=k=>k>0?g.l-t:t,
+ dir=room(ahead)>=10||room(ahead)>=room(-ahead)?ahead:-ahead,a=dir>0?g.a+pi:g.a,y=p.y||0;
+ const at=(k,side)=>pos(g,t+dir*k,side);
+ let right=[cos(p.a),sin(p.a)],front=[sin(p.a),-cos(p.a)],side=opts.left?1:-1;
+ const beside=(k,f)=>[p.x+right[0]*k+front[0]*f,p.z+right[1]*k+front[1]*f];
+ const walkFrom=(car,to,off)=>{let u=[to[0]-car[0],to[1]-car[1]],l=hypot(...u)||1;return[car[0]+u[0]/l*off,car[1]+u[1]/l*off]};
+ let cars=[{amb:false,from:at(36,q),to:at(7.6,q),t0:0,dur:2.3,a,y}],people=[];
+ let door=beside(side*1.65,.2);people.push({kind:'police',from:walkFrom(cars[0].to,door,1.7),to:door,face:beside(0,.2),t0:2.4,dur:1.7,y});
+ if(amb){
+  cars.push({amb:true,from:at(48,q),to:at(14.6,q),t0:.9,dur:2.5,a,y});
+  let ped=hit.person,spot=ped?[ped.walkX-front[0]*.7+right[0]*.5,ped.walkZ-front[1]*.7+right[1]*.5]:beside(-side*1.7,-.3);
+  people.push({kind:'medic',from:walkFrom(cars[1].to,spot,3.1),to:spot,face:ped?[ped.walkX,ped.walkZ]:beside(0,-.3),t0:3.6,dur:1.8,y})
+ }
+ return {cars,people,dir,q,t,g,swing:(d-q)*dir*ahead<0?1:-1}
+}
+function scene26(hit,{amb,court,jail,reason}){
+ closeScene26();
+ let k=plan26(hit,amb);k.T=0;k.hit=hit;k.hidden=[];crash26=k;
+ // Passing cars that stand in the way of the police leave the picture.
+ for(let v of traffic.concat(actors21())){
+  if(v===hit.target||!v.on||!v.obj?.visible)continue;
+  let X=v.x-k.g.A.x,Z=v.z-k.g.A.z,f=(k.g.s*X-k.g.c*Z-k.t)*k.dir,s=abs(k.g.c*X+k.g.s*Z-k.q);
+  if(f>2.5&&f<52&&s<1.9+(v.half||1)){v.obj.visible=false;k.hidden.push(v.obj)}
+ }
+ if(renderer){
+  for(let c of k.cars){c.obj=rescueMesh26(c.amb);c.obj.rotation.y=-c.a;scene.add(c.obj)}
+  for(let h of k.people){h.obj=rescuer26(h.kind);scene.add(h.obj)}
+ }
  let box=document.createElement('div');box.id='over25';box.dir=lang==='he'||lang==='ar'?'rtl':'ltr';
- box.innerHTML='<canvas></canvas><button type="button">'+L('Дальше','המשך','Continue')+'</button>';
- document.body.appendChild(box);
- let cv=box.querySelector('canvas'),c=cv.getContext('2d'),btn25=box.querySelector('button'),T=2.5,all=scenes.concat('end'),begun=performance.now(),played=-1;
- const close=()=>{box.remove();removeEventListener('keydown',key,true);$('#ui button.primary')?.focus()};
- const key=e=>{if(['Enter',' ','Escape','Backspace','GoBack','BrowserBack'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();close()}};
- addEventListener('keydown',key,true);btn25.onclick=close;btn25.focus();
+ box.innerHTML='<canvas></canvas><div class="say25"></div><div class="card25" hidden><b>GAME OVER</b><strong>0</strong><p>'+esc(reason)+'</p></div><button type="button">'+L('Дальше','המשך','Continue')+'</button>';
+ document.body.appendChild(box);document.body.classList.add('crash26');document.getElementById('fine25')?.classList.remove('on');
+ let cv=box.querySelector('canvas'),c=cv.getContext('2d'),say=box.querySelector('.say25'),card=box.querySelector('.card25'),btn25=box.querySelector('button'),
+ begun=performance.now(),played=new Set(),thinkAt=amb?5.3:4.3,part=2.9,endAt=court?thinkAt+part*(jail?2:1):(amb?5.6:4.4);
+ const key=e=>{if(['Enter',' ','Escape','Backspace','GoBack','BrowserBack'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&performance.now()-begun>700)close()}};
+ const close=()=>{closeScene26();$('#ui button.primary')?.focus()};
+ k.key=key;addEventListener('keydown',key,true);btn25.onclick=close;btn25.focus();
+ const once=(id,sound)=>{if(!played.has(id)){played.add(id);sound25(sound)}};
  const R=(x,y,w,h,f,r=0)=>{c.fillStyle=f;c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()};
  const O=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
  const S=(pts,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
  const txt=(s,x,y,size,col,max=720)=>{c.fillStyle=col;c.font='900 '+size+'px system-ui,sans-serif';c.textAlign='center';c.direction=box.dir;c.fillText(s,x,y,max)};
- const wheel=(x,y)=>{O(x,y,25,'#111722');O(x,y,11,'#aeb8c6')};
- function mine(x,y,t){ // the player's own wreck
-  if(vehicle===0){R(x-95,y-52,190,46,'#c8323a',14);R(x-52,y-90,95,44,'#c8323a',18);R(x-40,y-82,70,28,'#9ed2ee',8);S([[x+95,y-50],[x+76,y-36],[x+92,y-28],[x+72,y-14]],'#47151a',6);wheel(x-58,y);wheel(x+55,y+4)}
-  else{c.save();c.translate(x,y);c.rotate(1.15);wheel(-48,0);wheel(48,0);S([[-48,0],[-10,-38],[30,-34],[48,0]],'#c8323a',10);S([[30,-34],[40,-66],[56,-68]],'#c8323a',8);c.restore()}
-  for(let i=0;i<4;i++){let k=(t*.55+i/4)%1;c.globalAlpha=.55*(1-k);O(x+70+18*sin(i*3+t),y-66-90*k,9+22*k,'#9aa3b2')}c.globalAlpha=1
- }
- function service(x,y,t,amb){
-  R(x-105,y-62,210,56,'#f4f6fa',amb?6:16);if(amb)R(x-105,y-112,150,56,'#f4f6fa',8);else R(x-55,y-102,100,44,'#f4f6fa',18);
-  R(x-105,y-42,210,14,amb?'#d8272f':'#1f4fae');R(amb?x+52:x-42,amb?y-92:y-94,amb?40:74,26,'#9ed2ee',6);
-  txt(amb?'מד״א':'משטרה',x,y-11,18,amb?'#d8272f':'#1f4fae',70);
-  let on=floor(t*7)%2,top=amb?y-128:y-116;R(x-34,top,32,13,on?'#2f7bff':'#1a2a55',4);R(x+2,top,32,13,on?'#4a1a22':'#ff3b4a',4);
-  c.globalAlpha=.22;O(on?x-18:x+18,top+6,56,on?'#2f7bff':'#ff3b4a');c.globalAlpha=1;wheel(x-62,y);wheel(x+62,y)
- }
- function person(x,y,shirt,sad,cap){
+ function man(x,y,shirt){
   S([[x-10,y],[x-6,y-44]],'#222b3c',13);S([[x+10,y],[x+6,y-44]],'#222b3c',13);R(x-22,y-100,44,60,shirt,12);O(x,y-122,22,'#e3ac84');
-  O(x-8,y-126,3,'#222');O(x+8,y-126,3,'#222');c.strokeStyle='#222';c.lineWidth=3;c.beginPath();c.arc(x,sad?y-106:y-118,8,sad?pi*1.2:pi*.2,sad?pi*1.8:pi*.8);c.stroke();
-  if(cap){R(x-23,y-147,46,13,cap,5);R(x-12,y-153,24,9,cap,4)}
+  O(x-8,y-126,3,'#222');O(x+8,y-126,3,'#222');c.strokeStyle='#222';c.lineWidth=3;c.beginPath();c.arc(x,y-106,8,pi*1.2,pi*1.8);c.stroke()
  }
- function draw(name,t){
-  if(name==='police'||name==='ambulance'){
-   let g=c.createLinearGradient(0,0,0,450);g.addColorStop(0,'#14213f');g.addColorStop(1,'#31476b');R(0,0,800,450,g);R(0,340,800,110,'#3a3f4a');for(let x=20;x<800;x+=110)R(x,392,56,8,'#e8eaf0',3);
-   mine(210,350,t);let x=800+130-min(1,t/.9)*360;service(x,352,t,name==='ambulance');
-   if(t>.9){if(name==='police'){person(395,372,'#2b4a86',false,'#1b2b4d');R(415,292,26,34,'#fff',3);S([[414,286],[428,300]],'#2b4a86',9)}else{person(392,372,'#e9f0f4',false);R(330,338,110,12,'#e06a2b',6);wheel(345,364);wheel(425,364)}}
-   txt(name==='police'?L('Полиция на месте','המשטרה במקום','Police at the scene'):L('Приехала скорая','האמבולנס הגיע','Ambulance arrived'),400,70,34,'#fff')
-  }else if(name==='court'){
+ function cartoon(name,t){ // drawn on an 800 × 450 sheet
+  if(name==='court'){
    R(0,0,800,450,'#5a3d2b');for(let x=0;x<800;x+=100)R(x+8,0,84,250,'#6b4a35',6);
-   person(400,292,'#161a22',false);R(250,250,300,140,'#8a5a38',10);R(236,238,328,24,'#a36f47',6);txt('בית משפט',400,335,32,'#f3dcc4');
-   let hit=abs(sin(min(t,1.6)*8.3));c.save();c.translate(505,236);c.rotate(-1.1*hit);S([[0,0],[-58,-8]],'#d8b183',10);R(-78,-30,30,44,'#c89a68',6);c.restore();
-   person(130,420,'#c8323a',true);txt(L('Суд','בית המשפט','Court'),400,60,38,'#fff');txt(L('Виновен!','אשם!','Guilty!'),640,190,44,'#ffd65c',260)
+   man(400,292,'#161a22');R(250,250,300,140,'#8a5a38',10);R(236,238,328,24,'#a36f47',6);txt(lang==='he'?'בית משפט':L('СУД','','COURT'),400,335,40,'#f3dcc4',260);
+   let swing=abs(sin(min(t,1.8)*8.3));c.save();c.translate(505,236);c.rotate(-1.1*swing);S([[0,0],[-58,-8]],'#d8b183',10);R(-78,-30,30,44,'#c89a68',6);c.restore();
+   man(130,430,'#c8323a');txt(L('Виновен!','אשם!','Guilty!'),640,140,64,'#ffd65c',290)
   }else{
-   R(0,0,800,450,'#1d2436');R(0,380,800,70,'#2c3446');person(170,400,'#c8323a',true);
-   for(let [x,y,r] of [[260,250,12],[292,222,19]])O(x,y,r,'#eef2f8');
-   for(let [x,y,r] of [[400,140,82],[500,120,98],[600,150,80],[455,200,86],[560,205,80]])O(x,y,r,'#eef2f8');
-   person(500,262,'#f08a24',true);for(let x=392;x<=620;x+=38)R(x,58+min(0,-190+t*420),12,226,'#394152',5);
-   if(name==='jail')txt(L('Решётка…','מאחורי סורגים…','Behind bars…'),400,428,34,'#fff')
-   else{R(0,0,800,450,'rgba(8,10,18,.88)');txt('GAME OVER',400,150,86,'#ff5252');txt('0',400,278,130,'#fff');txt(reason,400,335,24,'#c9d1e0',740)}
+   R(0,0,800,450,'#3b4254');for(let y=0;y<380;y+=52)for(let x=-((y/52)%2)*55;x<800;x+=110)R(x+3,y+3,104,46,'#454d61',4);R(0,380,800,70,'#2c3446');
+   man(400,404,'#f08a24');for(let x=120;x<=690;x+=57)R(x,min(0,-420+t*900),14,450,'#161b27',6);R(100,110,610,16,'#161b27',6);
+   txt(L('Тюрьма','כלא','Jail'),400,70,54,'#fff')
   }
  }
+ function bubble(t){
+  let w=box.clientWidth,h=box.clientHeight,wide=w>h,cw=wide?min(w*.43,h*1.02,620):min(w*.94,620),ch=cw*.64,
+  cx=wide?cw/2+10:w/2,cy=wide?ch/2+12:max(ch/2+64,h*.25),pop=clamp((t-thinkAt)/.35),
+  car=[w*.5,h*.62];
+  if(renderer){let v=hero.position.clone();v.y+=1.7;v.project(camera);car=[(v.x+1)*w/2,(1-v.y)*h/2]}
+  const puff=(x,y,r)=>{O(x,y,r+3,'#1b2233');O(x,y,r,'#f6f8fc')};
+  let ex=clamp(car[0],cx-cw*.3,cx+cw*.3),ey=cy+ch*.44;
+  for(let i=0;i<3;i++){let u=(i+.6)/3.4;if(pop*3>i)puff(mix(car[0],ex,u),mix(car[1],ey,u),5+i*5)}
+  if(pop<=0)return;
+  c.save();c.translate(cx,cy);c.scale(.3+.7*pop,.3+.7*pop);
+  const ring=grow=>{c.beginPath();c.ellipse(0,0,cw*.43+grow,ch*.4+grow,0,0,TAU);c.fill();for(let i=0;i<14;i++){let a=i*TAU/14;c.beginPath();c.arc(cw*.41*cos(a),ch*.38*sin(a),cw*.085+grow,0,TAU);c.fill()}};
+  c.fillStyle='#1b2233';ring(3);c.fillStyle='#f6f8fc';ring(0);
+  let iw=cw*.82,ih=iw*9/16;if(ih>ch*.8){ih=ch*.8;iw=ih*16/9}
+  c.beginPath();c.roundRect?c.roundRect(-iw/2,-ih/2,iw,ih,ih*.28):c.rect(-iw/2,-ih/2,iw,ih);c.clip();
+  c.translate(-iw/2,-ih/2);c.scale(iw/800,ih/450);
+  let second=jail&&t>=thinkAt+part;cartoon(second?'jail':'court',t-thinkAt-(second?part:0));c.restore()
+ }
  (function frame(now){
-  if(!box.isConnected)return;if(state!=='end'){close();return}
-  let w=box.clientWidth,h=box.clientHeight,d=min(2,devicePixelRatio||1);if(cv.width!==round(w*d)||cv.height!==round(h*d)){cv.width=round(w*d);cv.height=round(h*d)}
-  let t=max(0,((now||performance.now())-begun)/1000),i=min(all.length-1,floor(t/T)),k=min(w/(w<h?620:800),(h-90)/450);
-  if(i!==played){played=i;sound25(all[i]==='end'?'sad':all[i])}
-  c.setTransform(1,0,0,1,0,0);c.fillStyle='#070a12';c.fillRect(0,0,cv.width,cv.height);
-  c.setTransform(k*d,0,0,k*d,(w-800*k)/2*d,max(8,(h-90-450*k)/2)*d);c.save();c.beginPath();c.rect(0,0,800,450);c.clip();draw(all[i],t-i*T);c.restore();
+  if(!box.isConnected||crash26!==k)return;if(state!=='end'){closeScene26();return}
+  let t=k.T=max(0,((now||performance.now())-begun)/1000);
+  stage26(k,t);project();
+  once('police','police');if(amb&&t>.9)once('amb','ambulance');
+  if(court&&t>thinkAt)once('court','court');if(jail&&t>thinkAt+part)once('jail','jail');if(t>endAt)once('end','sad');
+  say.textContent=court&&t>thinkAt?'':amb&&t>2.6?L('Приехала скорая','האמבולנס הגיע','Ambulance arrived'):t>1.4?L('Полиция на месте','המשטרה במקום','Police at the scene'):'';
+  say.hidden=!say.textContent;card.hidden=t<endAt;
+  let w=box.clientWidth,h=box.clientHeight,dpr=min(2,devicePixelRatio||1);if(cv.width!==round(w*dpr)||cv.height!==round(h*dpr)){cv.width=round(w*dpr);cv.height=round(h*dpr)}
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);if(court&&t>thinkAt-.05)bubble(t);
   requestAnimationFrame(frame)
  })()
 }
+function stage26(k,t){
+ for(let v of k.cars){
+  let u=clamp((t-v.t0)/v.dur),e=1-(1-u)*(1-u);v.x=mix(v.from[0],v.to[0],e);v.z=mix(v.from[1],v.to[1],e);v.on=t>=v.t0;
+  if(v.obj){v.obj.visible=v.on;v.obj.position.set(v.x,(v.y||0)+.02,v.z);let flash=floor(t*7)%2;v.obj.userData.lamps.forEach((m,i)=>m.visible=flash===i)}
+ }
+ for(let h of k.people){
+  let u=clamp((t-h.t0)/h.dur),moving=u>0&&u<1;h.x=mix(h.from[0],h.to[0],u);h.z=mix(h.from[1],h.to[1],u);h.on=u>0;
+  let to=moving?h.to:h.face;h.a=atan2(to[0]-h.x,h.z-to[1]);
+  if(h.obj){h.obj.visible=h.on;h.obj.position.set(h.x,(h.y||0)+.064,h.z);h.obj.rotation.y=-h.a;let step=moving?u*h.dur*7:0;
+   h.obj.userData.legs.forEach((leg,i)=>{let s=moving?sin(step+i*pi):0;leg.rotation.x=s*.55;if(leg.children[0])leg.children[0].rotation.x=-max(0,-s)*.7})}
+ }
+ let ped=k.hit.person;
+ if(ped?.rig){poseWalker(ped,ped.walkCode,clock,true);let {hip,body,limbs}=ped.rig;hip.position.y=.3;body.rotation.x-=.25;for(let a of limbs){a.leg.rotation.x=1.45;a.knee.rotation.x=-.25}}
+}
+function closeScene26(){
+ document.getElementById('over25')?.remove();document.body.classList.remove('crash26');
+ let k=crash26;if(!k)return;crash26=null;removeEventListener('keydown',k.key,true);
+ for(let v of [...k.cars,...k.people])if(v.obj)scene.remove(v.obj);
+ for(let o of k.hidden)o.visible=true;
+ let ped=k.hit.person;if(ped){ped.impactAt=null;if(ped.rig)poseWalker(ped,ped.walkCode,clock,true)}
+ dirty=true
+}
+// The software view draws the same visitors as plain solids.
+function rescueCPU26(proj,poly,add){
+ for(let v of crash26.cars){if(!v.on)continue;
+  let s=sin(v.a),c=cos(v.a),W=v.amb?1.07:.93,P=(x,y,z)=>proj(v.x+c*x-s*z,(v.y||0)+y,v.z+s*x+c*z),flash=floor(crash26.T*7)%2;
+  add(proj(v.x,v.y||0,v.z),()=>{
+   const block=(x,y0,y1,z0,z1,col,side)=>{let f=[[col,[[-x,y0,z0],[x,y0,z0],[x,y1,z0],[-x,y1,z0]]],[col,[[-x,y0,z1],[x,y0,z1],[x,y1,z1],[-x,y1,z1]]],[side,[[-x,y0,z0],[-x,y0,z1],[-x,y1,z1],[-x,y1,z0]]],[side,[[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]]],[col,[[-x,y1,z0],[x,y1,z0],[x,y1,z1],[-x,y1,z1]]]].map(([col,q])=>[col,q.map(([x,y,z])=>P(x,y,z))]);
+    f.sort((a,b)=>b[1].reduce((n,p)=>n+p[2],0)-a[1].reduce((n,p)=>n+p[2],0));for(let [col,q] of f)poly(col,...q)};
+   if(v.amb){block(W,.35,2.5,-1.05,2.3,'#f6f8fa','#e3e7ec');block(W-.04,.35,1.8,-2.65,-1.05,'#f6f8fa','#e3e7ec');block(W+.01,1.02,1.26,-1,2.25,'#d8272f','#d8272f')}
+   else{block(W,.3,.98,-2.2,2.2,'#f4f6fa','#e5e9ef');block(W+.01,.56,.76,-1.5,1.5,'#1f4fae','#1f4fae');block(W-.2,.98,1.45,-.8,1.1,'#304458','#3c5368')}
+   let y=v.amb?2.5:1.45;block(.45,y,y+.14,-.12,.12,flash?'#2f7bff':'#ff3b4a',flash?'#2f7bff':'#ff3b4a')
+  })
+ }
+ for(let h of crash26.people){if(!h.on)continue;let u=proj(h.x,h.y||0,h.z);add(u,()=>{
+  let q=(x,y)=>proj(h.x+x*cos(h.a),(h.y||0)+y,h.z+x*sin(h.a)),coat=h.kind==='police'?'#2b4b8a':'#f1f4f7';
+  poly('#1d2740',q(-.17,0),q(.17,0),q(.14,.8),q(-.14,.8));poly(coat,q(-.23,.8),q(.23,.8),q(.23,1.45),q(-.23,1.45));poly('#d39a74',q(-.11,1.46),q(.11,1.46),q(.11,1.72),q(-.11,1.72));poly(h.kind==='police'?'#16233f':'#d8272f',q(-.13,1.68),q(.13,1.68),q(.13,1.78),q(-.13,1.78))
+ })}
+}
 function gameOver25(){
- let hit=impact,person=hit.person;if(person)person.impactAt=null;
+ let hit=impact;
  impact=null;hero.body.rotation.x=0;cameraShake=0;
- let speed=abs(hit.p.v)*3.6,fault=!hit.neutral,scenes=['police'];
- if(hit.ped||speed>35&&Math.random()<.7||Math.random()<.2)scenes.push('ambulance');
- if(fault&&(hit.ped||Math.random()<.5))scenes.push('court','jail');
+ let speed=abs(hit.p.v)*3.6,force=max(speed,abs(hit.target?.v||0)*3.6),fault=!hit.neutral,
+ amb=!!hit.ped||force>=30,court=fault&&(!!hit.ped||speed>=15),jail=court&&(!!hit.ped||speed>=40);
  run.over=true;run.lost=run.gained;run.score=0;
  finishDrive();
- punishment25(scenes,fault?hit.why:L('Вина не ваша, но поездка окончена.','לא אשמתך, אבל הנסיעה הסתיימה.','Not your fault, but the trip is over.'),opts.vehicle)
+ scene26(hit,{amb,court,jail,reason:fault?hit.why:L('Вина не ваша, но поездка окончена.','לא אשמתך, אבל הנסיעה הסתיימה.','Not your fault, but the trip is over.')})
 }
 function stopImpact(){
  if(!impact)return;
@@ -4318,7 +4829,7 @@ function collide(target){
  if(!neutral&&last&&last.good===false&&run.elapsed-last.time<1.4&&((ped&&last.key==='walker')||(!ped&&last.key==='gap')))undoLast(last);
  let e=logDrive(neutral?null:false,'hit',why+' '+tip,topic,neutral?0:-20);
  let localX=clamp(right*.6,-specs[opts.vehicle][4]/2,specs[opts.vehicle][4]/2),localZ=clamp(along,-specs[opts.vehicle][5]/2,specs[opts.vehicle][5]/2);
- impact={why,tip,e,topic,neutral,p,other:ped?null:kmh(target.v),limit:run.limit,t:0,cam:opts.cam,pt:new T.Vector3(p.x+sin(p.a)*localZ+localX*cos(p.a),.81,p.z-cos(p.a)*localZ+localX*sin(p.a)),ped,sign:Math.sign(along),shake:clamp((abs(p.v)+(ped?0:abs(target.v)))/14,.25,1)};
+ impact={why,tip,e,topic,neutral,p,target,other:ped?null:kmh(target.v),limit:run.limit,t:0,cam:opts.cam,pt:new T.Vector3(p.x+sin(p.a)*localZ+localX*cos(p.a),.81,p.z-cos(p.a)*localZ+localX*sin(p.a)),ped,sign:Math.sign(along),shake:clamp((abs(p.v)+(ped?0:abs(target.v)))/14,.25,1)};
  if(ped){impact.person=target;target.impactAt=clock}
  e.fixed20=!!target.hard||target.kind===8;e.parked=!!target.parked;e.fx={pt:impact.pt,ped,sign:impact.sign,shake:impact.shake};e.tip=tip;e.why=why;
  run.hits.push(e);player.v=0;player.brake=true;impactSound();flash=.27;run.clean=0;run.notice=2.2
@@ -4617,7 +5128,20 @@ function overlap(x,z,a,L,W){
  let A=abs(sin(a-p.a)),B=abs(cos(a-p.a));
  return abs(X*sin(p.a)-Z*cos(p.a))<(s[5]+L*B+W*A)*.495&&abs(X*cos(p.a)+Z*sin(p.a))<(s[4]+L*A+W*B)*.49&&abs(X*sin(a)-Z*cos(a))<(L+s[5]*B+s[4]*A)*.495&&abs(X*cos(a)+Z*sin(a))<(W+s[5]*A+s[4]*B)*.49
 }
-function lesson(dt){
+// Up to walking pace a touch against a standing car costs points; the trip goes on.
+const BUMP_KMH=7,parkedSize26=v=>streetCar20(v.model,v.key==null?(v.color+v.model)%streetMix20[v.model].length:(v.key>>>5)%streetMix20[v.model].length);
+function bump26(car,prior){
+ let p=player;
+ if(prior){[p.x,p.z,p.a]=prior;p.v=0;lastNear=near(p.x,p.z,p.a,p.y||0)} // step back: the two never end up inside each other
+ run.bumped??=new WeakMap();
+ if(run.elapsed-(run.bumped.get(car)??-9)<5)return;
+ run.bumped.set(car,run.elapsed);
+ logDrive(false,'bump',L('Лёгкое касание стоящей машины. Подъезжайте медленнее и оставляйте боковой интервал.','נגיעה קלה ברכב חונה. התקרבו לאט והשאירו מרווח צד.','Light touch on a parked car. Creep closer and leave side clearance.'),'park',-10);
+ if(opts.sound&&audio.impact){audio.impact.volume=.25;audio.impact.currentTime=0;audio.impact.play().catch(()=>{})}
+}
+// A parked car the player already stood in (a tight spawn) is not a new contact: let him drive out.
+function inside26(v,D,at){let p=player,now=[p.x,p.z,p.a];[p.x,p.z,p.a]=at;let r=overlap(v.x,v.z,v.a,D.L,D.W);[p.x,p.z,p.a]=now;return r}
+function lesson(dt,prior){
  let p=player,n=lastNear,km=abs(p.v)*3.6,rd=n.g.rd;
  run.limit=rd.limit;alerts=[];run.notice-=dt;run.respawn-=dt;
  let wrong=rd.one?n.sign===-1:n.q*(opts.left?-1:1)<-.75;
@@ -4660,9 +5184,12 @@ function lesson(dt){
  if(!hit&&map===BAT)for(let v of edgeCars.concat(garageCars,around(parkGrid,p.x,p.z,7))){
  if(abs(v.x-p.x)>7||abs(v.z-p.z)>7)continue;
  let D=streetCar20(v.model,v.key==null?(v.color+v.model)%streetMix20[v.model].length:(v.key>>>5)%streetMix20[v.model].length);
- if(abs(p.y||0)<2.5&&overlap(v.x,v.z,v.a,D.L,D.W)){hit=v;break}
+ if(abs(p.y||0)<2.5&&overlap(v.x,v.z,v.a,D.L,D.W)&&!(prior&&inside26(v,D,prior))){hit=v;break}
  }
- if(hit&&run.respawn<=0){collide(hit);return}
+ if(hit){
+ if(hit.parked&&km<=BUMP_KMH){bump26(hit,prior);p=player}
+ else if(run.respawn<=0){collide(hit);return}
+ }
  parkingCheck(p,n,dt);
  run.tail=close?run.tail+dt:0;if(run.tail>=1.1&&run.tail-dt<1.1)ruleFault('gap',4,5);
  alerts.sort((a,b)=>a[0]-b[0]);if(!bad&&!wrong&&p.v>0)run.dist+=p.v*dt;
@@ -4730,7 +5257,7 @@ function simulateDrive(dt){
  }
  curb20(p,lastNear,dt,prior);
   spinWheels(hero,p.v*dt,p.steer);updateSignals(dt);
- if(park19){stepPark19(p,prior,dt);if(state!=="play")return}else if(trial){trialStep(dt);if(state!=='play')return}else{updateTraffic(dt);lesson(dt);safety21(dt)}
+ if(park19){stepPark19(p,prior,dt);if(state!=="play")return}else if(trial){trialStep(dt);if(state!=='play')return}else{updateTraffic(dt);lesson(dt,prior);safety21(dt)}
  camAngle=lerpAngle(camAngle,p.a,dt*10.2);camZoom=mix(camZoom,v,clamp(dt*2.1))
 }
 function project(){
@@ -4738,7 +5265,7 @@ function project(){
  if(state==='sights'){drawSights();return}
  let p=player,show=state==='garage'||state==='home'||state==='map'||state==='settings'||state==='wheel'||state==='language'||state==='info',portrait=innerWidth/innerHeight<1;
  let film=!!impact&&(state==='play'||state==='cinema');
- if(!renderer){let old=opts.cam;if(film||state==='cinema'&&cinema?.cam===1)opts.cam=2;drawCPU(show);reflectBehind();opts.cam=old;return}
+ if(!renderer){let old=opts.cam;if(film||crash26||state==='cinema'&&cinema?.cam===1)opts.cam=2;drawCPU(show);reflectBehind();opts.cam=old;return}
  hero.body.rotation.x=film&&!impact.ped?-sin(impact.t*20)*Math.exp(-5*impact.t)*impact.shake*.078*impact.sign:0;
  hero.position.set(p.x,.018+(p.y||0)+(p.curb?.y||0)+(p.lift21||0),p.z);hero.body.rotation.x+=(p.curb?.pitch||0)+(p.pitch21||0);hero.rotation.y=-p.a;hero.body.rotation.z=opts.vehicle?-p.steer*min(.32,abs(p.v)*.035):p.steer*.02+(p.curb?.bank||0);
  if(hero.brake)hero.brake.visible=p.brake;
@@ -4755,6 +5282,7 @@ function project(){
  let t=impact.t,shake=t<0?0:sin(78*t)*Math.exp(-5*t)*impact.shake;
  a=p.a+(impact.sign<0?-.26:.24)+.033*shake;s=sin(a);c=cos(a);H=6.15+.25*shake;D=impact.sign<0?9.95:7.52;pitch=(impact.sign<0?.592:.55)+shake*.023
  }
+ if(crash26&&state==='end'){a=p.a+crash26.swing*(.2+.14*clamp(crash26.T/8));s=sin(a);c=cos(a);D=10.4;H=6.6;pitch=.42;hero.visible=true}
  if(cinema&&state==='cinema'&&!film&&cinema.cam===1){a=p.a+.12;s=sin(a);c=cos(a);D=8.25;H=6.6;pitch=.53;hero.visible=true}
  camera.fov=show?(portrait?72:40):(portrait?75:57);camera.position.set(p.x-s*D,H+(p.y||0)+(p.curb?.y||0)+(p.lift21||0)+cameraShake*sin(clock*83)*.25,p.z+c*D);
  camera.rotation.order='YXZ';let roadSlope=show||state==='cinema'||!lastNear?0:clamp((lastNear.g.h1-lastNear.g.h0)/lastNear.g.l,-.075,.075)*lastNear.sign;
@@ -4762,7 +5290,7 @@ function project(){
  if(state==='garage'){garageCamera();}else if(show)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*(portrait?.016:.215),innerHeight*(portrait?.24:-.031),innerWidth,innerHeight);
  camera.updateProjectionMatrix();sky.position.copy(camera.position);
  if(state==="garage"){garageView();return}
- updateChunks(p.x,p.z);reflectBehind();chaseRender22(!show&&!look&&(state==="play"||state==="pause")&&opts.cam!==1)
+ updateChunks(p.x,p.z);reflectBehind();chaseRender22(!!crash26||!show&&!look&&(state==="play"||state==="pause")&&opts.cam!==1)
 }
 
 const syms={
@@ -4809,12 +5337,12 @@ function renderUI(sel){
  if(state==="modelChoices")html=modelChoices();
  if(state==="home"){html=homeUI();first='start'}
  if(state==='regionInfo'){html=regionUI();first='back'}
- if(state==='language'){html=panelUI('language',btn('lang-auto',icon('globe')+'Auto · '+esc(countryLabel())+(!opts.lang?icon('check'):''),'wide')+Object.entries(languages).map(([k,n])=>btn('lang-'+k,n+(lang===k?icon('check'):''),lang===k?'on':'')).join('')+item('back','back','back','wide'),'languages');first='lang-'+lang}
+ if(state==='language'){html=panelUI('language',btn('lang-auto',icon('globe')+'Auto · '+esc(languages[deviceLang()]||deviceLang())+(!opts.lang?icon('check'):''),'wide')+Object.entries(languages).map(([k,n])=>btn('lang-'+k,n+(lang===k?icon('check'):''),lang===k?'on':'')).join('')+item('back','back','back','wide'),'languages');first='lang-'+lang}
  if(state==='settings'){
  let toggle=(a,k=a)=>btn(a,tr(a)+'<span class="check">'+(opts[k]?icon('check'):'○')+'</span>');
- html=panelUI('settings',quickPick25()+screen25()+adaptButtons21()+refreshButton22()+(!settingsReturn22&&/DriveLocalLite\//.test(navigator.userAgent)?btn('liteSource21',icon('globe')+L('Сайт игры · Lite','אתר המשחק · Lite','Game website · Lite')):'')+item('language','globe')+(settingsReturn22?'':geoButton()+regionControl())+item('wheel')+btn('keys18',keyTitle())+btn('log18',historyTitle())+mirrorToggle()+levelsBtn()+weatherBtn()+toggle('traffic')+toggle('left')+item('map','pin','area')+item('info','info','controls')+item('sound',opts.sound?'sound':'mute')+voiceSwitch()+'<p class="wide">'+tr('caution')+'</p>'+item('close','back','back','primary wide'));first='cam25-'+opts.cam
+ html=panelUI('settings',quickPick25()+screen25()+adaptButtons21()+refreshButton22()+(!settingsReturn22&&/DriveLocalLite\//.test(navigator.userAgent)?btn('liteSource21',icon('globe')+L('Сайт игры · Lite','אתר המשחק · Lite','Game website · Lite')):'')+item('language','globe')+(settingsReturn22?'':geoButton()+regionControl())+item('wheel')+btn('keys18',keyTitle())+btn('log18',historyTitle())+mirrorToggle()+levelsBtn()+weatherBtn()+toggle('traffic')+toggle('left')+item('map','pin','area')+item('info','info','controls')+item('sound',opts.sound?'sound':'mute')+voiceSwitch()+'<p class="wide">'+tr('caution')+'</p>'+(world26?'<p class="wide">'+L('Стиль','סגנון','Style')+': '+styleName26()+' · GeoNames, CC BY 4.0</p>':'')+item('close','back','back','primary wide'));first='cam25-'+opts.cam
  if(settingsReturn22){
- html=panelUI('settings',quickPick25()+screen25()+item('language','globe')+adaptButtons21()+mirrorToggle()+weatherBtn()+item('sound',opts.sound?'sound':'mute')+voiceSwitch()+item('close','back','back','primary wide'));first='cam25-'+opts.cam
+ html=panelUI('settings',quickPick25()+screen25()+item('language','globe')+adaptButtons21()+mirrorToggle()+weatherBtn()+item('sound',opts.sound?'sound':'mute')+voiceSwitch()+(world26?'<p class="wide">'+L('Стиль','סגנון','Style')+': '+styleName26()+' · GeoNames, CC BY 4.0</p>':'')+item('close','back','back','primary wide'));first='cam25-'+opts.cam
  }
  }
  if(state==='levels'){html=levelsUI();first='level'+opts.instructor}
@@ -4866,7 +5394,7 @@ btn('provider',icon('switch')+'<bdi>Overpass · '+providers[server].split('/')[0
  releaseAll21();$('#overlay').innerHTML=html;
  if(state==='wall18'&&sampler.pic)$('#wallHolder').appendChild(sampler.pic);
  if(!theoryOK())for(let k of ['study','memory','practice','fromFilm','caseQuiz','examIntro'])for(let e of $$('[data-action="'+k+'"]'))e.remove();
- if(state==='play'){$('#game').classList.toggle('analog21',touchMode21());$('#game').classList.toggle('sideMap',!!opts.wideMap);resizeHUD();updateHUD();fitHUD()}else selectName(sel||first);
+ if(state==='play'){$('#game').classList.toggle('analog21',touchMode21()||remoteOnGlass());$('#game').classList.toggle('sideMap',!!opts.wideMap);resizeHUD();updateHUD();fitHUD()}else selectName(sel||first);
  if(state==='end'||state==='episode')drawRoute();
  if(state==='wheel')showCalibration();if(state==='atlas')initAtlas();weatherFX(performance.now(),true)
 }
@@ -5152,7 +5680,7 @@ function roundJunction(b,walk,nd,g){
  let at=(r,h)=>[x-dx*r/n,h,z-dz*r/n];
  let A=at(R,.008),B=at(R,.096),C=at(R-.242,.096),D=at(R-.242,-.009),E=at(.08,-.009);
  if(prev){
- let [a,l,c,d,e]=prev,col=i%7>3?0xe05848:0xeee9db;
+ let [a,l,c,d,e]=prev,col=!world26&&i%7>3?0xe05848:0xeee9db;
  tri(b,0x56606a,[nd.x,.008,nd.z],a,A);quad(b,0x918980,a,A,B,l);quad(b,col,l,B,C,c);
  quad(walk,0xd5cfc1,d,D,E,e)
  }
@@ -6051,7 +6579,7 @@ function cityPaving(b,road,pan,g,walk){
  let {rd,l,a,s,c,A,B}=g,w=rd.width,t0=g.offset||0;
  let gapA=cornerRoom(A,g),gapB=cornerRoom(B,g),len=l-gapA-gapB;
  let [x,z]=pos(g,l/2);
- flat(walk,0xd5d0c5,x,-.032,z,w*2+4,l+1.1,a);
+ flat(walk,world26?.style.walk??0xd5d0c5,x,-.032,z,w*2+4,l+1.1,a);
  if(isCircle(g)){for(let j=1;j<rd.lanes;j++){let [u,v]=pos(g,l/2,-w+2*w*j/rd.lanes);flat(b,0xeeeae1,u,.035,v,.115,l*.56,g.a)}disc(walk,0xd6d1c7,A.x,-.027,A.z,w+2.17,w+2.17,14);return}
  if(len<.52)return;
  let cross=A.all.length>2||B.all.length>2;
@@ -6061,7 +6589,7 @@ function cityPaving(b,road,pan,g,walk){
  let L=min(l-gapB-t,!rd.one&&rd.lanes>2&&j*2===rd.lanes?6:2.7);
  let [X,Z]=pos(g,t+L/2,q);
  if(!paintOK20(g,t+L/2,q,L)||junctionBusy(g,X,Z,1.25)||around(signGrid,X,Z,6).some(o=>o.kind!=='cross'&&hypot(o.x-X,o.z-Z)<(o.kind==='light'?5.7:3.2)))continue;
- flat(b,0xe8e6dc,X,.026,Z,.124,L,a)
+ flat(b,world26?.yellow&&!rd.one&&j*2===rd.lanes?0xf2bd2c:0xe8e6dc,X,.026,Z,.124,L,a)
  }}
  if(rd.name==='Balfour'){
  
@@ -6276,15 +6804,24 @@ function signalObjects(){
  let [u,v]=pole,along=(u-X)*s-(v-Z)*c;
  let off=(base===side?min(.41,w*.18):max(1.9,w*.74));
  let xx=base===side?u-c*off*side/dir:X+s*along+c*off*side/dir,zz=base===side?v-s*off*side/dir:Z-c*along+s*off*side/dir,high=base===side?3.59:5.68;
+ const sig=world26?.signal||{h:0x132333,p:0x777f84,m:'arm'};
+ // A post signal stands on its pole at the kerb; span wires and mast arms hang it over the lane.
+ if(sig.m==='post'){let dx=X-u,dz=Z-v,n=hypot(dx,dz)||1;xx=u+dx/n*.32;zz=v+dz/n*.32;high=sig.z?3.5:2.75}
  o.pole=pole;o.head=[xx,zz];o.headY=high;
- rod(b,0x777f84,[u,.02,v],[u,high+.43,v],.114,.08);
- rod(b,0x889194,[u,high+.39,v],[xx,high+.7,zz],.087,.061);
+ let top=sig.m==='post'?high+.3:high+.43;
+ if(sig.stripe!==undefined)for(let k=0;k*.55<top;k++)rod(b,k%2?sig.stripe:sig.p,[u,.02+k*.55,v],[u,min(top,.02+(k+1)*.55),v],.11,.11);
+ else rod(b,sig.p,[u,.02,v],[u,top,v],.114,.08);
+ if(sig.m==='arm')rod(b,sig.p,[u,high+.39,v],[xx,high+.7,zz],.087,.061);
+ else if(sig.m==='wire'){rod(b,0x2b3033,[u,high+.43,v],[xx+(xx-u),high+.43,zz+(zz-v)],.022,.022,4);rod(b,0x2b3033,[xx,high+.43,zz],[xx,high+.9,zz],.03,.03,4)}
+ else rod(b,sig.p,[u,high,v],[xx,high,zz],.05,.05);
  let faces=buf();faces.mutable=true;
- box(b,0x132333,xx,high-.95,zz,.74,1.89,.31,a,true);
+ const W=sig.z?1.89:.74,H=sig.z?.74:1.89,base26=high+(sig.z?-.37:-.95);
+ if(sig.border!==undefined)box(b,sig.border,xx+s*.04,base26-.12,zz-c*.04,W+.24,H+.24,.2,a,true);
+ box(b,sig.h,xx,base26,zz,W,H,.31,a,true);
  for(let j=0;j<3;j++){
- let y=high+.56-j*.56;
- box(b,0x182831,xx-s*.23,y+.237,zz+c*.23,.55,.058,.39,a,true);
- globe(faces,0x3b4349,xx-s*.188,y,zz+c*.188,.217,.217,.217,9,5)
+ let shift=sig.z?(j-1)*.56*(sig.rightRed?-1:1):0,y=sig.z?high:high+.56-j*.56,gx=xx+c*shift,gz=zz+s*shift;
+ box(b,0x182831,gx-s*.23,y+.237,gz+c*.23,.55,.058,.39,a,true);
+ globe(faces,0x3b4349,gx-s*.188,y,gz+c*.188,.217,.217,.217,9,5)
  }
  let f=mesh(faces);f.position.y=elevation;f.visible=false;world.add(f);o.lamp=f;o.col=f.geometry.attributes.color
  }else signboard(b,pan,g,t,dir,kind==='stop'?0:roundway?3:2)
@@ -7823,11 +8360,8 @@ const imperialRoads=new Set('US GB IM JE GG BS BZ KY MS SH TC VI MP GU AS FK'.sp
 const localLanguages={he:'IL',ru:'RU BY KG KZ',es:'ES MX AR PE UY CL EC CO CR CU DO BO SV GT GQ HN NI PA PY PR VE',fr:'FR MC BE LU SN BF CG CD GA CI ML BJ TG GN NE DJ HT CF TD NC PF YT RE MQ GP GF',pt:'PT BR AO MZ CV TL GW ST',zh:'CN TW HK MO',de:'DE AT LI CH',it:'IT SM VA',ja:'JP',ko:'KR KP',hi:'IN',tr:'TR',id:'ID',vi:'VN',pl:'PL',fa:'IR AF',bn:'BD',ur:'PK',th:'TH',sw:'KE TZ',ar:'SA AE BH EG IQ JO QA KW OM LB SY YE DZ TN MA LY PS SD MR SO'};
 const regionLang=new Map(Object.entries(localLanguages).flatMap(([l,c])=>c.split(' ').map(k=>[k,l])));
 const systemLang=()=>navigator.language.split('-')[0].replace(/^iw$/,'he');
+const deviceLang=()=>dict[systemLang()]?systemLang():'en';
 function activeCountry(){return map===BAT?'IL':map?.cc||'ZZ'}
-function countryLanguage(cc){
- let l=systemLang(),multiple={IL:['ru','he','ar','en'],BE:['fr','de'],CH:['fr','de','it'],CA:['en','fr'],IN:['hi','en','ur','bn'],SG:['en','zh'],PR:['en','es'],HK:['zh','en'],PK:['ur','en'],KZ:['ru'],FI:['en'],ZA:['en'],KE:['sw','en']};
- return multiple[cc]?.includes(l)||cc==='ZZ'&&dict[l]?l:regionLang.get(cc)||'en'
-}
 function countryLabel(){
  let cc=activeCountry();if(cc==='ZZ')return L('Страна не определена','מדינה לא מזוהה','Region unavailable');
  try{return new Intl.DisplayNames([lang],{type:'region'}).of(cc)}catch(e){return cc}
@@ -7838,7 +8372,7 @@ function gradeSpeed(k,rd){return rd.marked&&k>rd.limit+(rd.limit>70?19:rd.limit>
 function theoryOK(){return activeCountry()==='IL'}
 function configureCountry(){
  let cc=activeCountry();
- lang=opts.lang&&dict[opts.lang]?opts.lang:countryLanguage(cc);
+ // The menu language is the player's: choosing a city or a country never changes it.
  opts.left=opts.sideRegion===cc&&opts.sideOverride!=null?!!opts.sideOverride:map.side?map.side==='left':leftCountries.has(cc);
  if(signMat){drawSignAtlas(signMat.map.image.getContext('2d'));signMat.map.needsUpdate=true}
 }
@@ -7918,7 +8452,7 @@ function gateAction(a){
  if(!theoryOK()&&['examIntro','study','training','memory','caseQuiz','practice','fromFilm'].includes(a)){
  notice(L('Доступна свободная езда. Экзамен и оценка по ПДД есть для Израиля.','נהיגה חופשית בלבד. המבחן זמין בישראל.','Free drive only. Theory and local scoring are available in Israel.'),3500);return true
  }
- if(a==='lang-auto'){opts.lang='';lang=countryLanguage(activeCountry());endVoice();voiceState=null;save();if(returnTo==='play')resume();else{state=returnTo;renderUI('language')};return true}
+ if(a==='lang-auto'){opts.lang='';lang=deviceLang();endVoice();voiceState=null;save();if(returnTo==='play')resume();else{state=returnTo;renderUI('language')};return true}
  return false
 }
 
@@ -9243,10 +9777,11 @@ function drawSide20(b,g,d,lo,hi){
   let m=(u+v)/2,L=v-u;
   function slab(col,t,y,Q,W,H,l){let [x,z]=pos(g,t,Q);box(b,col,x,y,z,W,H,l,a)}
   let [x,z]=pos(g,m,q-d*(express20(g)?.6:.4));
-  flat(b,express20(g)&&d>0?0xecba34:0xeee9d9,x,.032,z,.12,L,a);
+  if(!world26||express20(g))flat(b,express20(g)&&d>0?0xecba34:0xeee9d9,x,.032,z,.12,L,a);
+  else if(world26.kerb&&g.rd.type>0)for(let off of [.3,.5]){let [X,Z]=pos(g,m,q-d*off);flat(b,0xf0c130,X,.032,Z,.07,L,a)}
   if(!express20(g)){
    slab(0xdfded8,m,-.04,q,.3,.185,L);
-   if(g.rd.type>0&&!isCircle(g))for(let j=u;j<v-.1;j+=2.9){
+   if(!world26&&g.rd.type>0&&!isCircle(g))for(let j=u;j<v-.1;j+=2.9){
     let l=min(1.42,v-j),[X,Z]=pos(g,j+l*.5,q);flat(b,0xd74c3d,X,.149,Z,.31,l,a)
    }
    continue
@@ -11199,7 +11734,14 @@ function controlsUI21(){
  '<div class="wide trainingText">'+(touchMode21()?stickHelp21():L('↑ Газ · ↓ Тормоз · ← → Руль · OK Пауза. При парковке сначала установите угол, затем удерживайте ↑ или ↓.','↑ גז · ↓ בלם · ← → הגה · OK השהיה. בחניה קבעו זווית ואז החזיקו ↑ או ↓.','↑ Gas · ↓ Brake · ← → Steer · OK Pause. Set steering first in parking, then hold ↑ or ↓.'))+'</div>'+btn('back',icon('back')+tr('back'),'wide'))
 }
 const fingers21=new Map(),stick21={x:0,gas:0,brake:0};
+// "Remote & keyboard" chosen on a touch screen: the same keys, drawn on screen.
+const remoteOnGlass=()=>!touchMode21()&&autoTouch21();
+function remote26(){
+ let k=(key,sign,name)=>'<button data-key="'+key+'" aria-label="'+esc(name)+'">'+sign+'<small>'+esc(name)+'</small></button>';
+ return '<div id="hands21" class="remote26" dir="ltr"><div class="steer26">'+k('ArrowLeft','◀','')+'<button class="ok26" data-action="pause">OK</button>'+k('ArrowRight','▶','')+'</div><div class="drive26">'+k('ArrowUp','▲',tr('gas'))+k('ArrowDown','▼',tr('brake'))+'</div></div>'
+}
 function pedals21(){
+ if(remoteOnGlass())return remote26();
  if(!touchMode21())return '';
  return '<div id="hands21" dir="ltr"><div id="stick21" data-finger="x" role="slider" aria-label="'+esc(tr('steer'))+'" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div><div class="feet21"><div class="shift21">'+['D','N','R'].map(k=>'<button data-action="shift'+k+'" aria-pressed="false">'+k+'</button>').join('')+'</div>'+
  ['brake','gas'].map(k=>'<button class="pedal21 '+k+'21" data-finger="'+k+'"><b><bdi>'+esc(k==='gas'&&lang==='en'?'Gas':tr(k))+'</bdi></b></button>').join('')+'</div></div>'
@@ -11270,7 +11812,7 @@ function swapVehicle25(n){
 // Full screen and game mode for browsers on phones, tablets and computers. A TV and the app shell are already full screen.
 const canFull25=()=>!tvBrowser&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent)&&!navigator.standalone;
 const fsEl25=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const gameMode25=()=>opts.game25!==false&&canFull25()&&autoTouch21();
+const gameMode25=()=>opts.game25===true&&canFull25()&&autoTouch21();
 const noFull25=()=>L('Этот браузер не разворачивает страницу на весь экран. На iPhone: «Поделиться» → «На экран Домой» и открывайте игру значком.','הדפדפן לא מאפשר מסך מלא. ב-iPhone: ״שיתוף״ ← ״הוסף למסך הבית״ ופתחו את המשחק מהסמל.','This browser cannot show a page full screen. On iPhone: Share → Add to Home Screen, then open the game from its icon.');
 function full25(on){
  let d=document.documentElement,go=d.requestFullscreen||d.webkitRequestFullscreen,out=document.exitFullscreen||document.webkitExitFullscreen;
@@ -11278,12 +11820,14 @@ function full25(on){
  try{if(on!==!!fsEl25())(on?go.call(d,{navigationUI:'hide'}):out.call(document))?.catch?.(()=>notice(noFull25(),8000))}catch(e){return false}
  return true
 }
-const screen25=()=>!canFull25()?'':item('full')+(autoTouch21()?btn('game25',L('Игровой режим','מצב משחק','Game mode')+'<span class="check">'+(gameMode25()?icon('check'):'○')+'</span>')+'<p class="wide">'+L('Игровой режим: поездка идёт на весь экран, экран не гаснет, «Назад» ставит паузу. Уведомления и звонки веб-страница отключить не может: включите на устройстве «Не беспокоить».','מצב משחק: מסך מלא בזמן הנסיעה, המסך לא נכבה ו״חזרה״ משהה. אתר לא יכול לחסום התראות ושיחות: הפעילו ״נא לא להפריע״ במכשיר.','Game mode: the drive runs full screen, the screen stays on and Back pauses. A web page cannot block notifications or calls: turn on Do Not Disturb on the device.')+'</p>':'');
+const screen25=()=>!canFull25()?'':item('full')+(autoTouch21()?btn('game25',L('Игровой режим','מצב משחק','Game mode')+'<span class="check">'+(gameMode25()?icon('check'):'○')+'</span>')+'<p class="wide">'+L('Игровой режим: поездка идёт на весь экран. Экран не гаснет и «Назад» ставит паузу и без него. Уведомления и звонки веб-страница отключить не может: включите на устройстве «Не беспокоить».','מצב משחק: הנסיעה במסך מלא. המסך לא נכבה ו״חזרה״ משהה גם בלעדיו. אתר לא יכול לחסום התראות ושיחות: הפעילו ״נא לא להפריע״ במכשיר.','Game mode: the drive runs full screen. The screen stays on and Back pauses even without it. A web page cannot block notifications or calls: turn on Do Not Disturb on the device.')+'</p>':'');
 let wake25=null;
 async function awake25(){try{if(!wake25||wake25.released)wake25=await navigator.wakeLock?.request('screen')}catch(e){}}
+// Screen stays on and Back pauses on every phone and tablet; full screen only when the player chose game mode.
 function play25(){
- if(!gameMode25())return;
- full25(true);awake25();
+ if(!canFull25()||!autoTouch21())return;
+ if(gameMode25())full25(true);
+ awake25();
  try{if(!history.state?.play25)history.pushState({play25:1},'')}catch(e){}
 }
 // A tap that starts or resumes a drive is the user gesture full screen needs.
@@ -11560,7 +12104,7 @@ function launch22(){
  row(key('model','car',opts.vehicle===0?badge():garageTitle(),'', 'model22')+key('controls21','stick22',touch?L('Джойстик','ג׳ויסטיק','Joystick'):ctrlTitle21()),'config22')+
  row(key('park19','park21',parkingTitle19())+(theoryOK()?key('study','lesson',studyTitle()):key('regionInfo','globe',activeCountry())),'config22')+
  row(key('time22',null,'5:00','',chosen(!opts.mode))+key('free22',null,'∞','',chosen(opts.mode)+' inf22')+btn('start',tr('drive')+icon('arrow'),'primary start22'),'run22')+
- '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.2.0</small>'+credit
+ '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.4.0</small>'+credit
 }
 syms.stick22='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0';
 function dashKey22(dx,dy){
@@ -11571,7 +12115,7 @@ function dashKey22(dx,dy){
 }
 function refreshButton22(){
  let web=/^https?:$/.test(location.protocol)&&location.hostname!=='drivelocal.invalid'&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent);
- return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.3.1','wide'):'<small class="wide">DriveLocal 2.3.1</small>'
+ return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.4.0','wide'):'<small class="wide">DriveLocal 2.4.0</small>'
 }
 function tools22(a){
  if(pick25(a))return true;
@@ -12115,7 +12659,7 @@ async function fetchJSON(url,time=16000){
  try{let r=await fetch(url,{signal:ctrl.signal,credentials:'omit'});if(!r.ok)throw Error('network');return await r.json()}finally{clearTimeout(id)}
 }
 async function loadMap(gps,drive=false,chosen19=null){
- function finish(m,i=0){next19=0;flight19=null;install(m,i,gps);if(drive){startRun();notice('GPS · '+withNumber(lastNear)+' · '+countryLabel(),3200)}}
+ function finish(m,i=0){next19=0;flight19=null;install(m,i,gps);if(drive){startRun();notice('GPS · '+withNumber(lastNear)+' · '+countryLabel(),3200)}else if(world26)notice(L('Стиль: ','סגנון: ','Style: ')+styleName26()+(world26.district?' · '+world26.district:''),3600)}
 
  let token=++mapToken;notice((gps?'GPS · ':'')+tr('load')+' …',0);try{
  let query=($('#query')?.value||'').trim(),lat,lon,countryHint='',street19,num19,label=query,geo=query.match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);
@@ -12326,7 +12870,7 @@ function frame(ms){
 function boot(){
  if(navigator.userAgent.includes('DriveLocalMobile')||navigator.maxTouchPoints&&!/Android.*TV|GoogleTV|DriveLocalTV/.test(navigator.userAgent))document.body.classList.add('mobile');
  if(navigator.userAgent.includes('DriveLocalTV'))document.body.classList.add('tv');
- profile21();setupRenderer();resize();map=initial19();configureCountry();if(!opts.lang&&geoEnabled()&&map===BAT&&dict[systemLang()])lang=systemLang();materials();buildScene();present();fetchSky(true);renderUI();updateSignals(0);updateTraffic(0);project();$('#load').style.opacity=0;window.driveReady=true;requestAnimationFrame(frame)
+ profile21();setupRenderer();resize();map=initial19();configureCountry();materials();buildScene();present();fetchSky(true);renderUI();updateSignals(0);updateTraffic(0);project();$('#load').style.opacity=0;window.driveReady=true;requestAnimationFrame(frame)
 }
 setTimeout(boot,20);
 
