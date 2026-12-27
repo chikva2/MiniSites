@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101c28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="DriveLocal">
 <meta name="drivelocal-shell" content="1">
-<meta name="drivelocal-version" content="3.1.0">
+<meta name="drivelocal-version" content="3.2.0">
 <title>Real Road</title>
 <!-- Embedded map data © OpenStreetMap contributors, available under the Open Database License (ODbL) v1.0. https://www.openstreetmap.org/copyright
 The data set, including all modifications, is embedded as gzip-compressed base64 JSON under id="bat-data". The atlas under metro19 uses 1 km gzip/base64 cells of roads (decimetres), blocks, signals, fuel and parks (metres). The packed index19 holds railways, places and fuel. Both with origin 32.0154,34.7386, 94420 m per longitude degree and 111200 m per latitude degree. Coordinates are [east,south] in metres from the lat/lon origin. R: roads [name, local, ru, oneWay, class, maxspeed, points, lanes, half width, road features, optional deck heights], B: buildings [floors,color,points], S: signals, C: shore, A: addresses, P: parks, Z: city outlines. Road-skin is derived from the above geometry. Edges are delta-encoded in 5 cm units. Directory entries include source identifiers and local coordinates. Data from Geofabrik, via OSM. Weather by Open-Meteo (CC BY 4.0).
@@ -650,7 +650,7 @@ body.crash26 #overlay{visibility:hidden}
 #side30{position:absolute;top:14.5em;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ffcf40;color:#14202e;font-weight:700;border-radius:2em;padding:.35em 1em;pointer-events:none;z-index:4}
 #blinkers30 i{position:absolute;top:2.4em;font-style:normal;font-size:1.7em;color:#35f08a;text-shadow:0 0 .5em #35f08a;opacity:0;pointer-events:none;z-index:4}#blinkers30 i.on{opacity:1}#blinkers30 i[data-d="-1"]{right:calc(50% + 6.2em)}#blinkers30 i[data-d="1"]{left:calc(50% + 6.2em)}
 #sig30{position:absolute;right:1em;bottom:17em;display:flex;gap:.3em;z-index:5}#sig30 button{min-width:2.6em;height:2.6em;border-radius:.7em;background:#0c1b2bd9;border:1px solid #ffffff44;pointer-events:auto}
-body.drill30 #mapbox,body.drill30 #alert,body.drill30 #points,body.drill30 #route21,body.drill30 #grade21,body.drill30 [data-action=level28]{display:none!important}
+body.drill30 #mapbox,body.drill30 #junction,body.drill30 #alert,body.drill30 #points,body.drill30 #route21,body.drill30 #grade21,body.drill30 [data-action=level28]{display:none!important}
 #game button.exit30{position:absolute;left:6.2em;top:5.4em;z-index:5;padding:.35em .8em;min-height:0;border-radius:2em;background:#0c1b2bd9;border:1px solid #ffffff55;color:#fff;font-size:.85em;pointer-events:auto;width:auto;height:auto}
 body.drill30 .wing19{z-index:3}@media(orientation:portrait){body.drill30 .wing19,body.drill30 .analog21 .wing19,body.drill30 #game.analog21.sideMap #left19{top:35%}#big30{top:42%;font-size:2.4em}}#big30.go30{background:#0b66c3}#big30.warn30{background:#c2620a}#big30{white-space:nowrap}
 .tips30{margin:0;padding-inline-start:1.4em;text-align:start;line-height:1.45}.tips30 li{margin-bottom:.35em}.tips30 li.bad{color:#ffb4a8}.dialog:not(.review) .sheet.sheetart30{width:min(96vw,54em)}.cards30{display:grid;grid-template-columns:repeat(3,1fr);gap:.7em;text-align:start}.cards30.four30{grid-template-columns:repeat(4,1fr)}.cards30.two30{grid-template-columns:1fr 1fr}.cards30 figure{margin:0;background:#ffffff12;border:1px solid #ffffff1c;border-radius:.9em;overflow:hidden;display:flex;flex-direction:column}.art30{display:block;width:100%;height:auto;aspect-ratio:5/3}.cards30 figcaption{padding:.5em .65em;line-height:1.32;font-size:.9em;color:#eef6fb}.cards30 figcaption b{display:inline-block;min-width:1.45em;height:1.45em;line-height:1.45em;border-radius:50%;background:#ffd23f;color:#14202e;text-align:center;margin-inline-end:.25em}.quizart30{width:min(100%,22em);justify-self:center;border-radius:.9em;overflow:hidden}.acts30{position:sticky;bottom:-1.4em;margin:0 -.2em -1.4em;padding:.6em .2em 1em;background:#0e1f31;box-shadow:0 -.6em .9em #0e1f31;display:grid;grid-template-columns:1fr 1fr;gap:.6em;z-index:2}.acts30 .wide.primary{grid-column:1/-1}.acts30 .wide:not(.primary){grid-column:auto}@media(max-width:700px) and (orientation:portrait){.cards30,.cards30.two30{grid-template-columns:1fr}.cards30.four30{grid-template-columns:1fr 1fr}.cards30 figcaption{font-size:.88em}}@media(max-height:500px){.dialog:not(.review) .sheet.sheetart30{padding:0 1em .8em;width:min(97vw,62em)}.cards30 figcaption{font-size:.78em;padding:.3em .45em}.acts30{bottom:-.8em;margin-bottom:-.8em;padding-bottom:.5em;grid-template-columns:1fr 1fr 1fr}.acts30 .wide.primary{grid-column:auto}}.warn30{font-weight:700;text-align:center}
@@ -658,6 +658,16 @@ body.drill30 .wing19{z-index:3}@media(orientation:portrait){body.drill30 .wing19
 @media(max-height:500px){#drill30{top:5.6em;max-width:46vw;padding:.3em .6em}#drill30 b{font-size:.85em}#side30{top:11em}#sig30{left:42%;right:auto;transform:translateX(-50%);bottom:.5em}#big30{top:39%;font-size:2.4em}}
 @media(orientation:portrait){#side30{top:22em}#sig30{left:.9em;right:auto;bottom:12em}}
 @media(max-width:600px){.config22.learn30 button{padding-inline:.4em;gap:.35em;font-size:.86em}}
+#junction{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:stretch;width:max-content;max-width:min(24vw,16em);background:#0b1b2de6;color:#f7fcff;font:700 clamp(11px,1.15vw,24px)/1.15 Metro,Arial,sans-serif;border:1px solid #d2e9ff40;border-radius:.85em;box-shadow:0 6px 15px #0a13242b;overflow:hidden;direction:ltr;pointer-events:none}
+#junction:empty{display:none}
+.branch,.metres{display:flex;align-items:center;gap:.4em;padding:.42em .7em;min-width:0}
+.branch.right{flex-direction:row-reverse}.branch.incoming{color:#ccd5e2}.branch bdi{flex:1;min-width:0;overflow-wrap:anywhere}.branch.right bdi{text-align:right}
+.branch svg.ico{width:1.28em;height:1.28em;stroke-width:2.35;color:#7ff5da;flex-shrink:0}
+.metres{justify-content:center;background:#081b2ec7;white-space:nowrap;color:#ffcd61;font-variant-numeric:tabular-nums;padding:.25em .7em}
+.closedWay{display:inline-block;position:relative;width:1.12em;height:1.12em;border:1.5px solid white;border-radius:50%;flex:none;background:#e53538}
+.closedWay:before{content:"";position:absolute;top:40%;height:20%;left:12%;width:76%;background:white}
+@media(orientation:portrait){#junction{max-width:46vw;font-size:clamp(11px,3vw,16px)}}
+@media(max-height:360px) and (orientation:landscape){#junction{font-size:10.5px;line-height:1.05}.branch,.metres{padding:.3em .55em}.metres{padding-block:.12em}}
 #routehud{position:absolute;display:flex;flex-direction:column;gap:.46em;transform:translateX(-50%);align-items:center;direction:ltr;pointer-events:none}
 .atlas .scaleBtns .panOn{background:#ffbf43;color:#101d2a}
 .atlas .scaleBtns button svg{width:1.24em}
@@ -984,18 +994,16 @@ html,body{overscroll-behavior:none}
  #game #route21,#game #side30{top:39%;max-width:44vw;font-size:clamp(11px,3vw,18px)}
  #game #drill30{max-width:30vw;bottom:25%;font-size:clamp(11px,2.9vw,16px)}
 }
-/* Views from behind and from above on a wide screen: mirrors lower, the controls in from the edges, the limit sign up. */
+/* Views from behind and from above on a wide screen: mirrors low at the very edges, map and dial deeper towards the middle, the limit sign up. */
 @media(orientation:landscape){
- #game.outside32 .wing19{top:40%}
- #game.outside32 #left19{left:6.5%}#game.outside32 #right19{right:6.5%}
- #game.outside32:not(.analog21):not(.sideMap) #mapbox{left:7.5%}
- #game.outside32:not(.analog21) #dial{right:7.5%}
- #game.outside32:not(.analog21) #limit{right:calc(7.5% + min(13.6vw,22vh));bottom:calc(5% + min(16.6vw,26.8vh))}
- body.mobile #game.outside32:not(.analog21) #limit{bottom:calc(6% + clamp(54px,7.7vw,99px) + min(16.6vw,26.8vh))}
- body #game.outside32.analog21 .wing19,body #game.outside32.analog21.sideMap #left19{top:36%}
- body #game.outside32.analog21:not(.sideMap) #mapbox{left:6vw}
- body #game.outside32.analog21 #dial{right:6vw}
- body #game.outside32.analog21 #limit{right:calc(5vw + min(10vw,17vh));bottom:calc(37% + min(12.6vw,21vh))}
+ #game.outside32 .wing19{top:58%}
+ #game.outside32 #left19,#game.outside32.outside32:has(#gm21) #left19{left:1.5%;top:58%}#game.outside32 #right19{right:1.5%}
+ #game.outside32 .wing19{width:min(14.7vw,25vh)}
+ body #game.outside32 #mapbox{left:calc(2.6% + min(14.7vw,25vh))}
+ body #game.outside32 #dial{right:calc(2.6% + min(14.7vw,25vh))}
+ #game.outside32:not(.analog21) #limit{right:calc(2.6% + min(14.7vw,25vh) + min(13.6vw,22vh));bottom:calc(10% + min(16.6vw,26.8vh))}
+ body.mobile #game.outside32:not(.analog21) #limit{bottom:calc(11% + clamp(54px,7.7vw,99px) + min(16.6vw,26.8vh))}
+ body #game.outside32.analog21 #limit{right:calc(2% + min(14.7vw,25vh) + min(10vw,17vh));bottom:calc(41% + min(12.6vw,21vh))}
  body #game.outside32 #stick21{left:max(4.6vw,env(safe-area-inset-left))}
  body #game.outside32 .feet21{right:max(5.4vw,env(safe-area-inset-right))}
 }
@@ -1007,7 +1015,6 @@ html,body{overscroll-behavior:none}
 @media(orientation:landscape) and (max-height:500px){
  #game.outside32 #big30{top:25%!important}
 }
-@media(orientation:landscape) and (max-height:300px){body #game.outside32.analog21 .wing19,body #game.outside32.analog21.sideMap #left19{top:33%}}
 </style></head><body>
 <div id="stage"></div><canvas id="atmosphere"></canvas>
 <div id="overlay"></div>
@@ -1818,8 +1825,16 @@ function junctionSigns26(b){
    let d=g.B===n?1:-1;if(express20(g)||d<0&&g.rd.one||j.nodes.includes(d>0?g.A:g.B))continue;
    let a=g.a+(d<0?pi:0);
    for(let [r,main] of ramps){
-    let side=sin(r.a-a)>0?1:-1,[he,ar,en]=cos(main.a)>0?['צפון','شمال','North']:['דרום','جنوب','South'],
-     x=j.x+sin(a)*(j.u+1.6)+cos(a)*side*(j.v+1.4),z=j.z-cos(a)*(j.u+1.6)+sin(a)*side*(j.v+1.4),y=j.y+5.1;
+    let side=sin(r.a-a)>0?1:-1,[he,ar,en]=cos(main.a)>0?['צפון','شمال','North']:['דרום','جنوب','South'],y=j.y+5.1,x,z,free=false;
+    // Both posts of the sign stand off the asphalt; it moves outwards or along until they do.
+    for(let du of [0,-3,3,-6,6,-9,9]){
+     for(let o=0;o<=9&&!free;o++){
+      x=j.x+sin(a)*(j.u+1.6+du)+cos(a)*side*(j.v+1.4+o);z=j.z-cos(a)*(j.u+1.6+du)+sin(a)*side*(j.v+1.4+o);
+      free=[-1.75,1.75].every(k=>clearFromRoad(x+cos(a)*k+sin(a)*.14,z+sin(a)*k-cos(a)*.14,.15,undefined,true))
+     }
+     if(free)break
+    }
+    if(!free)continue;
     for(let k of [-1.75,1.75])rod(b,0x9aa1a6,[x+cos(a)*k+sin(a)*.14,0,z+sin(a)*k-cos(a)*.14],[x+cos(a)*k+sin(a)*.14,y+1.2,z+sin(a)*k-cos(a)*.14],.13,.11,7);
     box(b,0x8d949a,x+sin(a)*.06,y-1.45,z-cos(a)*.06,4.66,2.9,.06,a);
     signPlane(world,x,y,z,a,4.6,2.85,(c,w,h)=>{
@@ -1836,6 +1851,7 @@ function junctionSigns26(b){
    while(path.length<80){let m=g.B,a=g.a;if(m.all.some(h=>h.rd.route20&&!h.rd.ramp))break;g=m.all.filter(h=>h.A===m&&h.rd.ramp).sort((h,k)=>cos(k.a-a)-cos(h.a-a))[0];if(!g)break;path.push(g)}
    let back=62,i=path.length-1;while(i>0&&back>path[i].l)back-=path[i--].l;
    let h=path[i],t=max(0,h.l-back),[x,z]=pos(h,t,h.rd.width+1.25),y=pitchAt(h,t),[he,ar,en]=cos(main.a)>0?['צפון','شمال','North']:['דרום','جنوب','South'];
+   for(let o=.6;o<=6&&!clearFromRoad(x,z,.2,undefined,true);o+=.6)[x,z]=pos(h,t,h.rd.width+1.25+o);
    rod(b,0x9aa1a6,[x+sin(h.a)*.08,0,z-cos(h.a)*.08],[x+sin(h.a)*.08,y+3.3,z-cos(h.a)*.08],.07,.07,7);
    signPlane(world,x,y+2.75,z,h.a,1.05,1.75,(c,w,h)=>{
     c.fillStyle='#f4f5f2';c.fillRect(0,0,w,h);c.strokeStyle='#c4262e';c.lineWidth=18;c.strokeRect(20,18,w-40,118);
@@ -2075,8 +2091,10 @@ function ayalon26(b){
   // Where the exit leads: the first street with a name.
   let to=first,street=null;
   for(let i=0,seen=new Set();i<120&&to&&!seen.has(to);i++){seen.add(to);let k=to.B,a=to.a;street=k.all.find(h=>!h.rd.ramp&&!h.rd.fast&&h.rd.he&&h.rd.name!=='Exit');if(street)break;to=k.all.filter(h=>h.A===k&&h.rd.ramp).sort((h,j)=>cos(j.a-a)-cos(h.a-a))[0]}
-  let g2=p.g,a=g2.a,y=p.y,half=g2.rd.width,side=[-half-1.1,half+1.1],
-   at=(q,h)=>{let [x,z]=pos(g2,p.t,q);return [x,y+h,z]};
+  let g2=p.g,a=g2.a,y=p.y,half=g2.rd.width,
+   at=(q,h)=>{let [x,z]=pos(g2,p.t,q);return [x,y+h,z]},
+   // Each leg of the gantry goes out until it is clear of every lane.
+   side=[-1,1].map(d=>{let q=edgeWidth(g2,p.t,d)+.45;for(let o=0;o<=9;o+=.5){let [x,z]=pos(g2,p.t,d*(q+o));if(clearFromRoad(x,z,.24,undefined,true))return d*(q+o)}return d*q});
   for(let q of side){rod(b,0x99a0a5,[...at(q,0).slice(0,1),0,at(q,0)[2]],at(q,7.7),.22,.19,8)}
   for(let h of [6.15,7.6])rod(b,0x99a0a5,at(side[0],h),at(side[1],h),.11,.11,6);
   for(let i=0,m=ceil((side[1]-side[0])/1.6);i<m;i++){let q=side[0]+i*(side[1]-side[0])/m,Q=side[0]+(i+1)*(side[1]-side[0])/m;rod(b,0x8d949a,at(q,i&1?6.15:7.6),at(Q,i&1?7.6:6.15),.05,.05,4)}
@@ -2177,9 +2195,9 @@ function roadData(){
  if(map===BAT&&[2369,2575].includes(id))grades=pts.map((p,i)=>i===0||i===pts.length-1?0:6.3);
  let fix=map===BAT&&FIX26[id];if(fix){pts=[];grades=[];for(let i=0;i<fix.length;i+=3){pts.push([fix[i],fix[i+1]]);grades.push(fix[i+2])}}
  let local=!!(flags&4),width=w||(type===3?3.9:type===2?4.25:type===1?(one?3.15:3.7):one?2.85:3.4);
- if(/^Ayalon (North|South)$/.test(name)&&!(flags&2)&&!(n>=3)){n=3;width=Math.max(width,6.13)}
+ if(/^Ayalon (North|South)$/.test(name)&&!(flags&2)&&!(n>=4)){n=4;width=Math.max(width,7.9)}
  else if(/^To Ayalon/.test(name)&&!(n>=2)){n=2;width=Math.max(width,3.75)}
- let along=-136.51,rd={id,name,he,ru,one,estimate:!!(flags&32),marked:map===BAT||!!limit,type,width,local,lanes:n||(one&&type!==2?1:2),fast:!!(flags&1),ramp:!!(flags&2),route20:!!(flags&8),limit:limit||[30,40,50,20][type],list:[],yellow28:map===BAT&&(name==='Ayalon North'||name==='Ayalon South')&&!(flags&2)&&pts.every(p=>p[1]>-6100)};
+ let along=-136.51,rd={id,name,he,ru,one,estimate:!!(flags&32),marked:map===BAT||!!limit,type,width,local,lanes:n||(one&&type!==2?1:2),fast:!!(flags&1),ramp:!!(flags&2),route20:!!(flags&8),limit:limit||[30,40,50,20][type],list:[],yellow28:map===BAT&&(name==='Ayalon North'||name==='Ayalon South')&&!(flags&2)};
  for(let j=1;j<pts.length;j++){let A=node(pts[j-1],grades?.[j-1]),B=node(pts[j],grades?.[j]),x=B.x-A.x,z=B.z-A.z,l=hypot(x,z);if(l<.25)continue;
  let g={A,B,l,rd,h0:grades?.[j-1]||0,h1:grades?.[j]||0,s:x/l,c:-z/l,a:atan2(x,-z),part:j-1,id:segments.length,along};along+=l;segments.push(g);rd.list.push(g);A.links.push([g,1]);if(!one)B.links.push([g,-1]);A.all.push(g);B.all.push(g);
  }}
@@ -2413,7 +2431,7 @@ function* buildSteps28(deferCars=false){
  }
  yield 80;
  planBusway();drawBusway();plan21();prepareStreets();planBig28();yield 82;
- planLanes26();for(let ch of chunks)for(let h of ch.houses){let P=h[2];if(h.facility21)continue;if(P.length===4)chooseLot20(h,P.reduce((v,p)=>v+p[0]/4,0),P.reduce((v,p)=>v+p[1]/4,0));frontLot31(h)}yield 85;
+ planLanes26();lot32();for(let ch of chunks)for(let h of ch.houses){let P=h[2];if(h.facility21)continue;if(P.length===4)chooseLot20(h,P.reduce((v,p)=>v+p[0]/4,0),P.reduce((v,p)=>v+p[1]/4,0));frontLot31(h)}yield 85;
  planStreet22((x,z,paint)=>{let c=cell(x,z);(c.props||(c.props=[])).push(paint)});prepareBoulevards();if(renderer){localMaterials();
 
 
@@ -3405,6 +3423,13 @@ function trimParkCache(){
   let g=chassis.get(k);if(!active.has(g)){g.dispose();panes31.get(g)?.dispose();chassis.delete(k);n--}
  }
 }
+// Houses of the photographs with cars under their front: a drive from the road to the free bay.
+function drive32(S,q){
+ let [x,,z]=S.p(q,0,0),E=near(x,z),gap=E.d-E.g.rd.width;
+ if(!israel26()||park19||gap>15)return;
+ let u={x,z,a:S.a,c:cos(S.a),s:sin(S.a),w:3.6,al:3,deep:4.6,gap:max(0,gap),posts:[],cars:[]};
+ for(let i=floor((x-24)/64);i<=floor((x+24)/64);i++)for(let j=floor((z-24)/64);j<=floor((z+24)/64);j++)binPoint(entries20,i*64,j*64,u);
+}
 function setupParking(b){
  parkPlaces=[];garageCars=[];edgeCars=[];parkMarks=[];
  if(map!==BAT)return;
@@ -3423,6 +3448,9 @@ function setupParking(b){
  if(garage)garageCars.push(g);else edgeCars.push(g)
  }
  let k=0;
+ // The drives are marked first, so that no car gets parked across one.
+ for(let l of [...lots,districtLots[2],districtLots[1],districtLots[0]])if(l.num!==32){let S=frontage(l),N=round(S.w/4.4);drive32(S,((l.num===41||l.num===45)?floor(N*.44)+1:(l.num===34?2:l.num===36?1:3)+.5)*S.w/N)}
+ for(let {k,S} of pointsOfInterest)if(k===6)drive32(S,.47+(S.w-.94)*2.5/4);
  for(let [start,end,dir,width,spots,slot] of parkingRuns){
  for(let t of spots){
  let q=dir*(width-1.144-rand()*.158),v=shikmaPoint(t,q);if(!v)continue;
@@ -3450,7 +3478,7 @@ function setupParking(b){
  for(let l of [...lots,districtLots[2],districtLots[1],districtLots[0]])if(l.num!==32){
  let S=frontage(l),N=round(S.w/4.4);
  for(let j=0;j<N;j++){
- if((l.num===41||l.num===45)&&(j===floor(N*.44)||j===floor(N*.44)+1)||l.num===34&&(j===0||j===2)||l.num===25&&j===3)continue;
+ if((l.num===41||l.num===45)&&(j===floor(N*.44)||j===floor(N*.44)+1)||l.num===34&&(j===0||j===2)||l.num===36&&j===1||l.num===25&&j===3)continue;
  let [x,,z]=S.p((j+.5)*S.w/N,0,-(j%3===0?1.17:2.12));
  addCar(0,x,z,S.a+(j%2?pi:0),j%3,[0xf0ebe1,0x293133,0xabaead,0xedeff1][j%4],true)
  }
@@ -3460,7 +3488,7 @@ function setupParking(b){
  }
  }
  for(let {k,S} of pointsOfInterest)if(k===3){
- for(let [u,d,turn,m,c] of [[5,1.45,1,0,0xc3c8ce],[5,-1.45,1,2,0x8fa3bd],[5,-4.35,1,0,0x2b2d31],[17.2,-7.5,-1,0,0xf4f5f2],[20.6,1.5,-1,1,0x5d6166]]){
+ for(let [u,d,turn,m,c] of [[5,1.45,1,0,0xc3c8ce]]){
  let [x,,z]=S.p(u,0,d);addCar(0,x,z,S.a+turn*pi/2,m,c,true)}
  }else if(k===6){
  for(let j of [0,1,3]){
@@ -3529,7 +3557,7 @@ function shikmaRoad(b,road,pan,g,walk){
  for(let [t,side] of [[-62,1],[-11,-1],[33,1],[75.14,1],[124,-1],[155,1],[191,-1],[217,1],[242,-1],[289,1],[337,-1],[383,1],[440,-1],[498,1]]){
  if(t<along||t>=along+l)continue;
  let n=t-along,r=stripAt(t,side),q=side*((r?r[3]:3.2)+.53);
- let tip=at(n,q-side*1.26,6.64),post=at(n,q,0);if(!clearFromRoad(post[0],post[2],.22))continue;lamp20(b,g,tip[0],6.58,tip[2]);
+  let tip=at(n,q-side*1.26,6.64),post=at(n,q,0);if(!clearFromRoad(post[0],post[2],.22,undefined,true))continue;lamp20(b,g,tip[0],6.58,tip[2]);
  rod(b,0x857f78,at(n,q,.09),at(n,q,6.27),.091,.058);
  rod(b,0x686761,at(n,q,6.22),tip,.06,.056);
  box(b,0x3c4349,...tip,.87,.135,.38,a,true);
@@ -4710,16 +4738,16 @@ function stepWalker(o,dt,f,b,visible){
  let p=player,dx=o.cx-p.x,dz=o.cz-p.z,front=dx*sin(p.a)-dz*cos(p.a),lat=dx*cos(p.a)+dz*sin(p.a);
  let dist=o.path22?.D||o.fullWidth,time=dist/((o.walkSpeed||walkStyles[o.look][7])*hurry31(o.look));
  setWalkLights(o,clock,visible);
- if(trial||o.blocked21){o.walker.visible=false;o.crossing=false;return}
+ if(trial||o.blocked21||o.second32&&o.walkTime<0){o.walker.visible=false;o.crossing=false;return}
  // After a crossing the next person turns up at a kerb only while nobody can see it.
  if(!o.here30){if(!hidden30(o.cx,o.cz)){o.walker.visible=false;o.crossing=false;return}o.here30=true}
- if(o.walkTime<0&&!o.diagBusy22&&dt&&clock>o.walkDelay&&(!o.control||o.walkGreen)&&front>(o.control?2.75:14)&&front<max(36,p.v*3.4+12)&&abs(lat)<o.g.rd.width+4.3&&abs(cos(p.a-o.a))>.55){
+ if(o.walkTime<0&&!o.diagBusy22&&dt&&clock>o.walkDelay&&(!o.control||o.walkGreen&&(!o.chain32||((clock+o.control.offset+(o.control.axisB?17:0))%44+44)%44<10))&&front>(o.control?2.75:14)&&front<max(36,p.v*3.4+12)&&abs(lat)<o.g.rd.width+4.3&&abs(cos(p.a-o.a))>.55){
  if(!o.control&&!map.ground30&&((abs(round(o.cx*17+o.cz*13))+floor(clock/16))%10)>=[0,2,4,6,8,10,10][opts.skill])o.walkDelay=clock+9;
  else if(!frightened21(o,front,lat)&&readyToWalk(o)&&gap22(o)&&(o.walker.visible||!visible||hidden30(o.cx,o.cz)))startWalk28(o)
  }
  let refuge=o.walkTime>=time&&link28(o);
  if(refuge?handOver28(o,refuge):o.walkTime>=0&&o.walkTime>=time+(o.tail28?.[2]||0)/((o.walkSpeed||walkStyles[o.look][7])*hurry31(o.look))&&hidden30(o.walkX,o.walkZ)){
-  o.walkTime=-1;o.walkDir=Math.random()<.5?1:-1;o.walkDelay=clock+8;o.here30=false;o.tail28=null;o.ax=o.az=0;o.walker.visible=false;o.crossing=false;
+  o.walkTime=-1;o.walkDir=dir32(o);o.walkDelay=clock+8;o.here30=false;o.tail28=null;o.ax=o.az=0;o.walker.visible=false;o.crossing=false;
   for(let m of o.connected)m.crossing=false;return
  }
  if(refuge)o.walkTime=time;
@@ -5030,11 +5058,11 @@ function drawCPU(show,screen=cpu){
  for(let u of lots20){
   if(abs(u.x-cx)>140||abs(u.z-cz)>140)continue;
   let P=(q,t)=>proj(u.x+u.s*t+u.c*q,.03,u.z-u.c*t+u.s*q);
-  let ew=min(2.57,u.w),W=u.front?u.w:8.1;
+  let ew=min(u.al||2.57,u.w),W=u.w,al=u.al||2.83;
   poly('#6c7071',P(-ew,-u.gap),P(ew,-u.gap),P(ew,.25),P(-ew,.25));
   poly('#565a5d',P(-W,0),P(W,0),P(W,u.deep),P(-W,u.deep));
   if(!u.front)for(let d of [-1,1])for(let j=0;j<=u.count;j++){
-   let t=.25+2.78*j;poly('#e9e6de',P(d*2.75,t),P(d*7.94,t),P(d*7.94,t+.09),P(d*2.75,t+.09))
+   let t=.25+2.78*j;poly('#e9e6de',P(d*(al-.08),t),P(d*(al+5.11),t),P(d*(al+5.11),t+.09),P(d*(al-.08),t+.09))
   }
   for(let pillar of u.posts){
    let point=proj(pillar.x,0,pillar.z);add(point,()=>{let [x,y,,k]=point;line(x,y,x,y-2.72*k,.37*k,'#dad7d1');line(x,y-.5*k,x,y-.71*k,.38*k,'#fcc241')})
@@ -6377,7 +6405,7 @@ function startRun(){clear21();if(rebuildRoads21&&!park19&&!trial)buildScene(true
  endVoice();voiceState=null;
  clearKeys();wait28={t:0,next:0,fine:0,brought:false};impact=null;cinema=null;clock=0;acc=0;driveStamp=null;backOK=false;run={parked:new Set(),parkingTime:0,parkingAt:null,timed:!opts.mode,events:[],hits:[],tape:[],walkers:signals.filter(o=>o.walker),cut:0,score:0,points:0,gained:0,lost:0,clean:0,maxSpeed:0,dist:0,elapsed:0,valid:0,errors:0,crash:0,cd:{},drove:0,earned:0,off:0,respawn:0,wrong:0,bus:0,slow:0,tail:0,limit:50,notice:0,recent:null,done:false};
  homePage23=null;if(daily23)run.daily=daily23.day;for(let o of signals)if(o.offset23!=null){o.offset=o.offset23;delete o.offset23}
- chooseWalks22();for(let o of signals){o.here30=true;o.tail28=null;o.crossing=false;o.freeze=0;o.impactAt=null;o.walkTime=-1;o.walkDelay=0;o.walkDir=1;o.lastGrade=-99;o.stop=0;o.passed=false;o.waited=false;o.mayStop=false;o.prev=null;o.phase=-1}
+ chooseWalks22();for(let o of signals){o.here30=true;o.tail28=null;o.crossing=false;o.freeze=0;o.impactAt=null;o.walkTime=-1;o.walkDelay=0;o.walkDir=dir32(o);o.lastGrade=-99;o.stop=0;o.passed=false;o.waited=false;o.mayStop=false;o.prev=null;o.phase=-1}
  setupTraffic();present();run.limit=lastNear.g.rd.limit;alerts=[];flash=0;state='play';path21=null;renderUI();updateSignals(0);updateTraffic(0);saveFrame(true);project();updateHUD();audioStart();
  if(!trial&&!opts.instructor&&opts.voice&&voiceWelcome!==lang)announce('ok',0)
  sideCheck30()
@@ -6549,9 +6577,13 @@ function simulateDrive(dt){
  }}
  let reverse=(p.lockR||p.quickR)&&gas&&!brake;
  if(gas||brake)holdAuto=0;
- if(reverse)p.v=max(-3.05,p.v-2.4*gas*dt);
+ // Backing up is slow. Under a house and on its drive the car only creeps, and stops soon after the pedal is let go.
+ const inLot=!park19&&!trial&&inEntry20(p.x,p.z,0,true);
+ if(reverse)p.v=max(inLot?-1.15:-1.75,p.v-(inLot?.75:1.3)*gas*dt);
  else if(brake>0)p.v=Math.sign(p.v)*max(0,v-r[2]*brake*dt);
+ else if(gas>0&&inLot&&p.v>=0)p.v=p.v>2.2?max(2.2,p.v-3*dt):min(2.2,p.v+.9*gas*dt);
  else if(gas>0)p.v=stickShift&&p.v>=0?pull21(p,r,gas,dt):min(r[0]/3.6,p.v+dt*(p.v<0?7:r[1]*gas*(1-.55*(v*3.6/r[0])**2)));
+ else if(inLot||p.v<0)p.v=Math.sign(p.v)*max(0,v-2.2*dt);
  else if(p.v>2.2&&opts.vehicle<2&&!fix21&&!trial&&!p.neutral21&&holdOn30()){
   if(!run.held30){run.held30=true;notice(L('Скорость держится сама. Тормоз — сбавить','המהירות נשמרת. בלם — להאט','Speed is held. Brake to slow down'),3200)}
  }else p.v=Math.sign(p.v)*max(0,v-(.28+.0023*v*v+(stickShift&&!p.neutral21&&p.v>2?BRAKE21[inGear21(p)]:0))*dt);
@@ -6565,7 +6597,7 @@ function simulateDrive(dt){
   p.steer=clamp(p.steer+u*dt*(v<8?4.25:3.6),-1,1)
  }else p.steer=abs(u)>.012?clamp(u,-1,1):0;
  const steer=analog?p.steer:p.steer*(.48+.52*abs(p.steer));
- let radius=(opts.vehicle===0?max(4.43,r[3]*1.74):opts.vehicle===1?3.15:2.2)+.031*v*v;
+ let radius=(opts.vehicle===0?max(4.43,r[3]*1.74)*(inLot?.74:1):opts.vehicle===1?3.15:2.2)+.031*v*v;
  let prior=[p.x,p.z,p.a];let turn=steer*clamp(p.v/radius,-1.28,1.28)*dt;
  if(!pad.analog&&!fix21&&!trial&&assistOn28())turn=steerAssist28(p,turn,analog&&abs(u)<.06?0:u,dt);
  p.x+=sin(p.a+turn*.5)*p.v*dt;p.z-=cos(p.a+turn*.5)*p.v*dt;p.a+=turn;
@@ -6700,7 +6732,7 @@ btn('provider',icon('switch')+'<bdi>Overpass · '+providers[server].split('/')[0
  if(state==='wheel'){html=panelUI('wheel','<p class="wide" id="dev"></p><h3 class="wide" id="step"></h3><div id="axis" class="wide"></div>'+btn('cal','OK','primary')+btn('remove','↺ '+tr('wheel'))+item('close','back','back','wide'));first='cal'}
  if(state==='play'){
  let key=(k,n,C='')=>'<button data-key="'+k+'" class="'+C+'" aria-label="'+tr(n)+'">'+icon(({ArrowLeft:'back',ArrowRight:'arrow',ArrowUp:'up',ArrowDown:'down'})[k])+'</button>';
- document.body.classList.toggle('drill30',!!drill30&&!park19);html='<div id="game">'+drillHUD30()+(theoryOK()?'':'<div id="grade21" hidden></div>')+'<div id="route21" hidden></div><div id="hold21" hidden></div>'+(park19?btn('end19',icon('back')+L('В меню','לתפריט','Home'),'leave21'):'')+(park19?'<div id="parkHint19"></div>':'')+'<canvas id="left19" class="wing19" width="256" height="138" hidden></canvas><canvas id="right19" class="wing19" width="256" height="138" hidden></canvas><canvas id="cockpit"></canvas><canvas id="impactFx" hidden></canvas><div id="damage"></div><div class="hudbar"><div id="gps"><small id="osm19"></small><div id="count22" hidden></div><div class="street heavy" dir="auto"></div><div class="flex"><span id="dist"></span><span>·</span><span id="time"></span>'+btn('level28','','lvl28')+btn('language',icon('globe')+lang.toUpperCase(),'langLink',tr('language'))+'</div><div class="prog"><s></s></div></div><div class="cluster"><div id="points">'+(theoryOK()?'<strong id="grade21" hidden></strong>':icon('lesson'))+'<span></span><b id="liveYes"></b><b id="liveNo"></b></div>'+voiceSwitch(true)+circ('horn')+circ('view')+circ('settings')+circ('pause')+(canFull25()?btn('full',icon('full'),'circle full25',tr('full')):'')+'</div></div><div id="routehud"><div id="rearView" hidden><canvas id="mirror"></canvas><b>R</b></div></div><div id="alert" class="navalert"></div><div id="mapbox" aria-label="Map" onclick="action(\'atlas\')"><canvas id="mini" width="364" height="364"></canvas></div><div id="dial"><canvas id="ring" width="360" height="360"></canvas><b>0</b><span>'+speedUnit()+'</span><button id="gear" data-action="gear" aria-label="D / R">D</button></div><div id="limit"></div><div class="navalert" id="tip"></div>'+pedals21()+'</div>'+credit
+ document.body.classList.toggle('drill30',!!drill30&&!park19);html='<div id="game">'+drillHUD30()+(theoryOK()?'':'<div id="grade21" hidden></div>')+'<div id="route21" hidden></div><div id="hold21" hidden></div>'+(park19?'':'<div id="junction"></div>')+(park19?btn('end19',icon('back')+L('В меню','לתפריט','Home'),'leave21'):'')+(park19?'<div id="parkHint19"></div>':'')+'<canvas id="left19" class="wing19" width="256" height="138" hidden></canvas><canvas id="right19" class="wing19" width="256" height="138" hidden></canvas><canvas id="cockpit"></canvas><canvas id="impactFx" hidden></canvas><div id="damage"></div><div class="hudbar"><div id="gps"><small id="osm19"></small><div id="count22" hidden></div><div class="street heavy" dir="auto"></div><div class="flex"><span id="dist"></span><span>·</span><span id="time"></span>'+btn('level28','','lvl28')+btn('language',icon('globe')+lang.toUpperCase(),'langLink',tr('language'))+'</div><div class="prog"><s></s></div></div><div class="cluster"><div id="points">'+(theoryOK()?'<strong id="grade21" hidden></strong>':icon('lesson'))+'<span></span><b id="liveYes"></b><b id="liveNo"></b></div>'+voiceSwitch(true)+circ('horn')+circ('view')+circ('settings')+circ('pause')+(canFull25()?btn('full',icon('full'),'circle full25',tr('full')):'')+'</div></div><div id="routehud"><div id="rearView" hidden><canvas id="mirror"></canvas><b>R</b></div></div><div id="alert" class="navalert"></div><div id="mapbox" aria-label="Map" onclick="action(\'atlas\')"><canvas id="mini" width="364" height="364"></canvas></div><div id="dial"><canvas id="ring" width="360" height="360"></canvas><b>0</b><span>'+speedUnit()+'</span><button id="gear" data-action="gear" aria-label="D / R">D</button></div><div id="limit"></div><div class="navalert" id="tip"></div>'+pedals21()+'</div>'+credit
  }
  if(state==='sights'){html=sightsUI();first='nextHouse'}
  if(state==='cinema'){html=cinemaUI();first='toggleFilm'}
@@ -6803,7 +6835,7 @@ function updateHUD(){
  let msg=run.notice>0&&run.recent&&(!opts.instructor||opts.instructor===1&&run.recent.good===false)?run.recent:null;
  $('#tip').className='navalert '+(msg?gradeClass(msg):'');
  $('#tip').textContent=msg?shortFeedback(msg):!touchMode21()&&!opts.instructor&&clock<3&&opts.cam!==1?'↑ '+tr('gas')+'    ↓ '+tr('brake')+'    OK '+tr('pause'):'';
- $('#damage').style.opacity=flash*2.9;miniMap();cockpit();drawImpact();trialHUD();parkHUD19();hud21();placeMessages28()
+ $('#damage').style.opacity=flash*2.9;if(!trial&&!park19)streetPanel();miniMap();cockpit();drawImpact();trialHUD();parkHUD19();hud21();placeMessages28()
 }
 
 // Shared spatial index. Addresses, buildings and street furniture use the same road widths as the driving simulation.
@@ -7163,6 +7195,92 @@ function intersectionRadius(n){
  return 0
 }
 
+function aheadJunction(n,speed=0){
+ if(map===BAT&&n&&n.g.rd.name==='Balfour'&&n.z>470-clamp(52+speed*3.9,65,158)&&n.z<470&&n.x<339&&cos(n.a)<-.72){
+ let rd=cityRoads[3179];return {left:{rd},right:{rd},metres:(470-n.z)/max(.67,-cos(n.a))}
+ }
+ if(n?.g.rd.route20)return exit21(n,speed);
+ if(!n||n.d>n.g.rd.width+2.6||n.g.rd.type===3)return null;
+ let g=n.g,sign=n.sign,dist=sign>0?g.l-n.t:n.t,limit=clamp(52+speed*3.9,65,158);
+ // Look at the actual exit bearings on the far side of each island.
+ for(let r of circles){
+ let dx=r.x-n.x,dz=r.z-n.z,D=hypot(dx,dz);
+ if(D>limit+r.r+3||D<r.r||dx*sin(n.a)-dz*cos(n.a)<D*.85)continue;
+ let approach=r.in.find(([h,d])=>h.rd.name===g.rd.name&&cos(n.a-h.a)*d>.63);
+ if(!approach)continue;
+ let [arm,d]=approach,end=approachEnd(arm,d);
+ if(hypot(n.x-end.x,n.z-end.z)>limit)continue;
+ let wings={metres:max(0,hypot(n.x-end.x,n.z-end.z)-4)};
+ for(let [h,s] of r.out){
+ let ang=delta(h.a+(s<0?pi:0),n.a);
+ if(abs(ang)<.65||abs(ang)>2.47||!h.rd.name&&!h.rd.he||h.rd.name===g.rd.name)continue;
+ let key=ang>0?'right':'left';
+ if(!wings[key]||abs(sin(ang))>wings[key].score)wings[key]={rd:h.rd,score:abs(sin(ang))}
+ }
+ if(wings.left||wings.right)return wings
+ }
+ let hit=null,seen=new Set(),same=(a,b)=>a===b||a.name&&a.name===b.name||a.he&&a.he===b.he;
+ for(let j=0;j<48&&dist<=(hit?hit.metres+23:limit);j++){
+ if(seen.has(g))break;seen.add(g);
+ let nd=sign===1?g.B:g.A,heading=g.a+(sign===1?0:pi),Y=sign>0?g.h1:g.h0;
+ let branches=[],next=null,best=-2;
+ for(let h of nd.all){
+ if(h===g)continue;
+ let dir=h.A===nd?1:-1,oppose=h.rd.one&&dir<0,ang=delta(h.a+(dir===1?0:pi),heading);
+ if(abs((dir===1?h.h0:h.h1)-Y)>1.7||abs(ang)>2.84)continue;
+ let item={h,dir,ang,oppose},co=cos(ang);
+ if(co>.54&&!oppose&&h.rd.type!==3){
+ let rank=co+(same(h.rd,g.rd)?.43:0)+(h.rd.fast===g.rd.fast?.08:0);
+ if(rank>best){next=item;best=rank}
+ }
+ branches.push(item)
+ }
+ if(nd.all.length>2||!next&&branches.length===1){
+ for(let b of branches){
+ let {h,dir,ang,oppose}=b;
+ if(b===next||abs(ang)<(h.rd.ramp?.095:.315)||same(h.rd,g.rd)&&abs(ang)<.87)continue;
+ if(h.rd.type===3||h.rd.ramp&&oppose||g.rd.fast&&!h.rd.ramp&&h.rd.fast)continue;
+ if(!(h.rd.he||h.rd.name||h.rd.ru))continue;
+ let side=ang>0?'right':'left';
+ if(!hit)hit={metres:dist,left:null,right:null};
+ if(dist>hit.metres+.1&&![hit.left,hit.right].some(v=>v&&same(h.rd,v.rd)))continue;
+ let old=hit[side],strength=(oppose?0:2)+abs(sin(ang));
+ if(old&&old.strength>=strength)continue;
+ hit[side]={rd:h.rd,oppose:!!oppose,strength};
+ }
+ }
+ if(!next||hit&&(!same(next.h.rd,g.rd)||abs(next.ang)>.55))break;
+ g=next.h;sign=next.dir;dist+=g.l
+ }
+ return hit
+}
+function streetPanel(){
+ let sign=$('#junction');if(!sign)return;
+ let hit=gearReverse()?null:aheadJunction(lastNear,abs(player.v));
+ if(!hit){if(sign.childElementCount)sign.textContent='';sign.key='';return}
+ function wing(b,d){
+ if(!b)return '';
+ let title=roadName(b.rd),arrow=b.oppose?'<span class="closedWay" role="img" aria-label="'+L('Въезд запрещён','אין כניסה','No entry')+'"></span>':icon(d==='left'?'back':'arrow');
+ return '<span class="branch '+d+(b.oppose?' incoming':'')+'">'+arrow+'<bdi dir="auto">'+esc(title)+'</bdi></span>'
+ }
+ let metre=round(max(0,hit.metres)),key=[lang,hit.left?.rd.name,hit.left?.rd.he,hit.left?.oppose,hit.right?.rd.name,hit.right?.rd.he,hit.right?.oppose].join('|');
+ if(sign.key!==key){
+ sign.innerHTML='<span class="metres"></span>'+wing(hit.left,'left')+wing(hit.right,'right');sign.key=key;
+ }
+ let unit=localDistance(metre),txt=sign.querySelector('.metres');
+ if(txt.textContent!==unit)txt.textContent=unit;
+ placeJunction32(sign)
+}
+// The street card of the next junction sits at the side, under the buttons: the middle stays free for lights and signs.
+function placeJunction32(sign){
+ let bar=$('.hudbar .cluster'),pts=$('#points');if(!bar)return;
+ let r=bar.getBoundingClientRect(),left=r.left+r.width/2<innerWidth/2,top=r.bottom,q=pts?.getBoundingClientRect();
+ if(q?.width&&(q.left+q.width/2<innerWidth/2)===left)top=max(top,q.bottom);
+ top+=7;
+ let a=$('#alert'),b=a&&!a.hidden&&a.textContent?a.getBoundingClientRect():null,w=sign.offsetWidth;
+ if(b?.width&&(left?b.left<r.left+w:b.right>r.right-w)&&b.bottom>top&&b.top<top+sign.offsetHeight)top=b.bottom+6;
+ sign.style.top=top+'px';sign.style.left=left?max(6,r.left)+'px':'';sign.style.right=left?'':max(6,innerWidth-r.right)+'px';
+}
 function fitHUD(){
  let wrap=$('#routehud'),bar=$('.hudbar');if(!wrap||!bar)return;
  let b=bar.getBoundingClientRect(),[left,right]=[$('.hudbar .cluster'),$('#gps')].map(o=>o.getBoundingClientRect()).sort((u,v)=>u.left-v.left),l=left.right,r=right.left;
@@ -7558,8 +7676,8 @@ function house32(data,S){
  }
  function shutters(u,y,W=1.5,h=1.25){win(u,y,W,h,2,.075,white);grille(u,y,W,h)}
  flat(b,0xb1aa9d,...p(w/2,-.027,-3.2),w+.45,17.2,a);
- flat(b,0x96584d,...p(16.4,-.019,-2),13,15,a);
- for(let u of [17.6,22.8])B(0xe8e6de,u,-.012,2.6,.1,.006,4.9);
+ flat(b,0x96584d,...p(12.5,-.019,-2),6.6,15,a);
+ for(let u of [1.4,9.2,15.8,23.6])for(let v of [-3.4,-6.3])B(0xe8e6de,u,-.012,v,.1,.006,2.7);
  // ground floor: the back rooms with the entrance, a glass-block wall and a white garage shutter
  B(0xdcd5c6,w/2,0,-13.25,w,2.7,7.5);
  F(0xf4f2ec,4.6,0,-9.47,3.4,2.2);for(let v=.35;v<2.2;v+=.35)F(0xc9c6bd,4.6,v,-9.45,3.4,.035);
@@ -7567,7 +7685,8 @@ function house32(data,S){
  F(0x8aa7a2,14.6,.15,-9.47,2.4,2.3);
  for(let j=0;j<=8;j++)F(0xe4e8e2,13.4+j*.3,.15,-9.45,.04,2.3);
  for(let v=.15;v<2.5;v+=.32)F(0xe4e8e2,14.6,v,-9.45,2.4,.04);
- for(let u of [.45,8.9,10.2,18.4,23.55])rod(b,white,p(u,0,-.45),p(u,2.7,-.45),.26,.26,10);
+ for(let u of [.45,8.95,16.05,23.55])rod(b,white,p(u,0,-.45),p(u,2.7,-.45),.26,.26,10);
+ for(let u of [3.8,21.2])rod(b,white,p(u,0,-5.6),p(u,2.7,-5.6),.24,.24,10);
  B(cream,w/2,2.7,-8.5,w,H-2.7,17);
  for(let i=0;i<N;i++){
   let y=2.7+i*3.09;B(white,w/2,y-.14,.05,w+.12,.2,.17);
@@ -8270,6 +8389,8 @@ function onSurface31(x,z){
   }
  }return false
 }
+// Inside the walls of a house?
+function inHouse32(x,z){return localChunks(x,z,70).some(ch=>ch.houses.some(h=>h?.[2]?.length>2&&inPoly30(x,z,h[2])))}
 // The crossing area of a junction drawn from several map nodes (two carriageways each way): nothing stands there.
 function inCrossing31(x,z,pad=0){
  if(!boxes31){
@@ -8354,8 +8475,10 @@ function cityPaving(b,road,pan,g,walk){
  let [X,Z]=pos(g,l/2,w+3.34);flat(walk,0xcfc3ac,X,-.041,Z,6.67,l+1.1,a)
  }
  for(let t=gapA+9;t<l-gapB-4;t+=31){
- let off=max(...[-2.75,0,2.75].map(u=>bayWidth(g,t+t0+u,1)))+.82,[X,Z]=pos(g,t,off);
- if(!clearFromRoad(X,Z,.39)||junctionBusy(g,X,Z,2.5)||rd.type===0&&!rd.name)continue;
+ let off=max(...[-2.75,0,2.75].map(u=>bayWidth(g,t+t0+u,1)))+.82,[X,Z]=pos(g,t,off),free=false;
+ // A lamp stands off the asphalt, also where the paving reaches beyond the street.
+ for(let out of [0,1.2,2.4,3.6]){[X,Z]=pos(g,t,off+out);if(clearFromRoad(X,Z,.39,undefined,true)){free=true;break}}
+ if(!free||junctionBusy(g,X,Z,2.5)||rd.type===0&&!rd.name)continue;
  let h=rd.type?7.8:5.8;
  rod(b,0x737c82,[X,0,Z],[X,h,Z],.11,.06);rod(b,0x737c82,[X,h,Z],[X-c*1.6,h+.44,Z-s*1.6],.064);
  box(b,0x4e5861,X-c*1.6,h+.44,Z-s*1.6,.92,.12,.33,a,true);lamp20(b,g,X-c*1.66,h+.36,Z-s*1.66);box(b,0xffefc3,X-c*1.66,h+.431,Z-s*1.66,.7,.04,.27,a,true)
@@ -8601,18 +8724,23 @@ function signalObjects(){
  let side=dir*(opts.left?-1:1),q=g.rd.one?0:side*w/2,[X,Z]=pos(g,t,q);
  if(kind==='cross'&&!ramp){
   let twin=zebras30(around(signGrid,X,Z,30),g,X,Z);
-  if(twin){let u=(twin.x-g.A.x)*g.s-(twin.z-g.A.z)*g.c;if(u>1.6&&u<g.l-1.6){t=u;[X,Z]=pos(g,t,q)}}
+  if(twin){let u=(twin.x-g.A.x)*g.s-(twin.z-g.A.z)*g.c;if(u>1.6&&u<g.l-1.6&&!adriftZebra30(g,u)){t=u;[X,Z]=pos(g,t,q)}}
   if(adriftZebra30(g,t))return;
  }
  if(!control&&around(signGrid,X,Z,24).some(v=>!(roundway&&kind==='cross'&&v.kind==='yield')&&cos(v.a-a)>.68&&hypot(v.x-X,v.z-Z)<(kind==='light'?20:kind==='cross'?(v.kind==='light'?6:8):9)))return;
- let pole=null,base,paved=false;
+let pole=null,base,paved=false,far=0;
  if(kind==='light'){
- // Off the asphalt if there is such a spot near the stop line; otherwise on a traffic island of its own.
- for(let loose of [false,true])for(let D of [side,-side])for(let shift of [0,-1,1,-2.2,-3.8,-5.4,-7.1,-8.6,-10,2.4,3.7,-12,-14]){
+ // A pole stands off the asphalt: at the kerb by the stop line, or farther out and further along with a longer arm.
+ for(let out of [0,1.4,3,4.8,6.8,9,11.5])for(let D of [side,-side])for(let shift of [0,-1,1,-2.2,-3.8,-5.4,-7.1,-8.6,-10,2.4,3.7,5.5,7.5,10,-12,-14]){
  if(pole)break;
- let off=D*(edgeWidth(g,t,D)+.46);
- let [u,v]=pos(g,t+shift*dir,off);
- if(clearFromRoad(u,v,.38,undefined,!loose)&&!junctionBusy(g,u,v,.20)){pole=[u,v];base=D;paved=loose;break}
+ let [u,v]=pos(g,t+shift*dir,D*(edgeWidth(g,t,D)+.46+out));
+ if(clearFromRoad(u,v,.38,undefined,true)&&!junctionBusy(g,u,v,.20)&&!(out&&inHouse32(u,v))){pole=[u,v];base=D;far=out}
+ }
+ // Nowhere at all: a small island on the junction paving, never in a traffic lane.
+ if(!pole)for(let D of [side,-side])for(let shift of [0,-1,1,-2.2,-3.8,-5.4,-7.1,-8.6,-10,2.4,3.7,-12,-14]){
+ if(pole)break;
+ let [u,v]=pos(g,t+shift*dir,D*(edgeWidth(g,t,D)+.46));
+ if(clearFromRoad(u,v,.38)&&!junctionBusy(g,u,v,.20)){pole=[u,v];base=D;paved=true}
  }
  if(!pole)return
  }
@@ -8636,6 +8764,8 @@ function signalObjects(){
  let [u,v]=pole,along=(u-X)*s-(v-Z)*c;
  let off=(base===side?min(.41,w*.18):max(1.9,w*.74));
  let xx=base===side?u-c*off*side/dir:X+s*along+c*off*side/dir,zz=base===side?v-s*off*side/dir:Z-c*along+s*off*side/dir,high=base===side?3.59:5.68;
+ // From a pole standing back from the kerb the arm still reaches over the approach lane.
+ if(far){[xx,zz]=pos(g,(u-g.A.x)*g.s-(v-g.A.z)*g.c,base===side?side*max(.5,edgeWidth(g,t,side)-1.7):q);high=5.68}
  const sig=world26?.signal||{h:0x132333,p:0x777f84,m:'arm'};
  // A post signal stands on its pole at the kerb; span wires and mast arms hang it over the lane.
  if(sig.m==='post'){let dx=X-u,dz=Z-v,n=hypot(dx,dz)||1;xx=u+dx/n*.32;zz=v+dz/n*.32;high=sig.z?3.5:2.75}
@@ -8667,6 +8797,8 @@ function signalObjects(){
  let nd=nodes.get(x+','+z+'@0');if(!nd)continue;
  if(k===1&&!nd.circle){let q={x,z,nd};lights.push(q);binPoint(grid,x,z,q)}
  }
+  // Is there already a zebra painted here, on the same street?
+ function crossed32(g,t,a){let [x,z]=pos(g,t);return around(signGrid,x,z,7).some(u=>u.kind==='cross'&&abs(cos(u.a-a))>.83&&hypot(u.g.A.x+u.g.s*u.t-x,u.g.A.z-u.g.c*u.t-z)<3.35)}
  for(let l of lights){
  if(seen.has(l))continue;
  let cluster=new Set(),stack=[l];
@@ -8676,13 +8808,15 @@ function signalObjects(){
  for(let u of around(grid,e.x,e.z,23))if(hypot(e.x-u.x,e.z-u.z)<23&&hypot(l.x-u.x,l.z-u.z)<38&&!seen.has(u))stack.push(u)
  }
  for(let nd of cluster)nd.hasLights=true;
- let legs=[];
+  let legs=[],made=[];
  for(let nd of cluster)for(let g of nd.all){
  let d=g.B===nd?1:-1;
  if(d<0&&g.rd.one||g.rd.fast||g.rd.ramp||isCircle(g)||cluster.has(d>0?g.A:g.B))continue;
  if(map===BAT&&g.rd.local&&abs(nd.x-544.4)<32)continue;
  let t=d===1?g.l:0,ret=nd.all.length>=3?max(...nd.all.map(h=>h.rd.width))+3.4:2.55;
- let [h,a,b]=retreat(g,d,t,ret);
+  let [h,a,b]=retreat(g,d,t,ret);
+ // A zebra that would fall inside the junction moves back with its stop line instead of being left out.
+ for(let e=1.6;e<7&&adriftZebra30(h,a+2.57*b);e+=1.6){let v=retreat(g,d,t,ret+e);if(!adriftZebra30(v[0],v[1]+2.57*v[2]))[h,a,b]=v}
  legs.push({g:h,t:a,d:b,a:h.a+(b<0?pi:0),near:[g,d]})
  }
  if(!legs.length)continue;
@@ -8693,8 +8827,22 @@ function signalObjects(){
  let other28=abs(cos(a-axis))<=.707,x=add(g,t,'light',d,false,shift+(other28?27:0));
  if(x){x.cluster=l.nd;x.axisB=other28;
   if(x.head&&nd28(near))arrowPlate31(cell(x.x,x.z),x,moves31(near[0],near[1],cluster));
- let point=pos(g,t+2.57*d),other=around(signGrid,...point,7).find(u=>u.kind==='cross'&&abs(cos(u.a-x.a))>.83&&hypot(u.g.A.x+u.g.s*u.t-point[0],u.g.A.z-u.g.c*u.t-point[1])<3.35);
- if(!other)add(g,t+2.57*d,'cross',d,true,x.offset,false,x)
+  if(!crossed32(g,t+2.57*d,x.a))add(g,t+2.57*d,'cross',d,true,x.offset,false,x)
+ made.push(x)
+ }
+ }
+ if(![...cluster].some(n=>n.all.length>2))continue;
+ // Pedestrians cross the whole street: the one-way halves leading out of the junction get a zebra too.
+ for(let nd of cluster)for(let g of nd.all){
+ if(g.A!==nd||!g.rd.one||g.rd.fast||g.rd.ramp||isCircle(g)||cluster.has(g.B)||map===BAT&&g.rd.local&&abs(nd.x-544.4)<32)continue;
+ let ret=nd.all.length>=3?max(...nd.all.map(h=>h.rd.width))+.83:0,lamp=made.find(o=>o.g.rd.name===g.rd.name)||made[0];
+ if(!lamp)continue;
+ for(let e=0;e<7;e+=1.6){
+  let h=g,t=ret+e;
+  while(t>h.l){let next=h.B.all.find(k=>k!==h&&k.A===h.B&&k.rd.one&&cos(k.a-h.a)>.9);if(!next)break;t-=h.l;h=next}
+  if(t>h.l-.06||adriftZebra30(h,t))continue;
+  if(!crossed32(h,t,h.a+pi))add(h,t,'cross',-1,true,lamp.offset,false,lamp);
+  break
  }
  }
  }
@@ -10420,8 +10568,10 @@ function kidsOut30(){
  return day===0||day===6||h>=15.5||h<8
 }
 function parkOpen30(){let h=now30().getHours();return h>=6&&h<23}
+// Nobody sits, picnics or strolls right beside a highway.
+const byHighway32=(x,z,m=14)=>around(wayGrid,x,z,m+20,true).some(g=>{if(!g.rd.fast)return false;let dx=x-g.A.x,dz=z-g.A.z,t=dx*g.s-dz*g.c,k=clamp(t,0,g.l),q=dx*g.c+dz*g.s;return hypot(q,t-k)<edgeWidth(g,k,q)+m});
 function seated30(b,x,y,z,a,seed){
- if(!parkOpen30())return;
+ if(!parkOpen30()||byHighway32(x,z))return;
  let c=cos(a),s=sin(a),old=seed%5<3;
  for(let [i,u] of [-.45,.45].entries()){
   if((seed>>i)%3===0)continue;
@@ -10438,6 +10588,7 @@ function playFolk30(b,p,a,seed){
  if(seed%2){put(2.7,1.3,-.03,up+pi,seed+8,.56,false);put(3.3,1.55,-.03,up+pi*1.2,seed+13,1,false,'mom')}
 }
 function picnic30(b,x,z,a,seed){
+ if(byHighway32(x,z))return;
  let c=cos(a),s=sin(a),P=(u,v,w)=>[x+c*u+s*w,v-.06,z+s*u-c*w];
  box(b,0xa9764a,x,.66,z,.8,.06,1.5,a);
  for(let w of [-.55,.55])for(let u of [-.28,.28])rod(b,0x3c4449,P(u,0,w),P(u,.72,w),.035,.035,5);
@@ -12671,8 +12822,10 @@ function curb20(p,n,dt,prior){
   p.v=direction*min(abs(p.v),max(crawl,abs(p.v)-(7+18*(amount-.5))*dt))
  }
  if(amount>=.87&&!escaping&&direction){
-  if(!old.block)kerbTip30(p);
-  [p.x,p.z,p.a]=prior;p.v=0;p.brake=true;old.block=old.block||direction;
+  // Under a house the blocked step is the wall of the bay, not a kerb: the car just stops, with no fault.
+  let wall=driveways20(prior[0],prior[1]).some(u=>{let X=prior[0]-u.x,Z=prior[1]-u.z,f=X*u.s-Z*u.c;return f>1&&f<u.deep+1.9&&abs(X*u.c+Z*u.s)<u.w+.5});
+  if(!old.block&&!wall)kerbTip30(p);
+  [p.x,p.z,p.a]=prior;p.v=0;p.brake=true;if(wall)amount=0;else old.block=old.block||direction;
   lastNear=near(p.x,p.z,p.a,p.y||0);p.y=lastNear.y
  }
  let ease=clamp(dt*13);
@@ -12684,28 +12837,28 @@ function driveways20(x,z,r=0){
 function inEntry20(x,z,m=0,interior=false){
  for(let u of driveways20(x,z)){
   let dx=x-u.x,dz=z-u.z,f=dx*u.s-dz*u.c,q=dx*u.c+dz*u.s;
-  if(f>=-u.gap-.55-m&&f<=(interior?u.deep:.7)+m&&abs(q)<(interior&&f>.2?u.w:2.53)+m)return true
+  if(f>=-u.gap-.55-m&&f<=(interior?u.deep:.7)+m&&abs(q)<(interior&&f>.2?u.w:u.al?u.al:2.53)+m)return true
  }return false
 }
 // In Israel an old block on columns has one entrance in the middle and cars on both sides, four or five each.
 const israel26=()=>!world26&&(map===BAT||map.lat>29.4&&map.lat<33.34&&map.lon>34.2&&map.lon<35.9);
 // Columns and parked cars of one lot. One bay by the entrance stays free for the player.
 function bays26(u,num){
- let {x,z,a,c,s,count}=u,at=(q,t)=>[x+q*c+t*s,z+q*s-t*c];
+ let {x,z,a,c,s,count}=u,at=(q,t)=>[x+q*c+t*s,z+q*s-t*c],al=u.al||2.83;
  for(let d of [-1,1]){
   for(let j=0;j<=count;j++){
    if(j%2&&j!==count)continue;
-   for(let edge of [2.83,7.89]){
+   for(let edge of [al,al+5.06]){
     let [X,Z]=at(edge*d,.25+j*2.78);
     if(!clearFromRoad(X,Z,.48)||!trackClear19(X,Z,.9))return false;
     u.posts.push({x:X,z:Z,y:0,a,half:.19,len:.18,hard:true,column:true,v:0})
    }
   }
   for(let j=0;j<count;j++){
-   let [X,Z]=at(d*5.37,.25+(j+.5)*2.78);
+   let [X,Z]=at(d*(al+2.54),.25+(j+.5)*2.78);
    if(!trackClear19(X,Z,3.9)||!clearFromRoad(X,Z,2.45))return false;
    let K=(num+81*d+31*j)>>>0;
-   if(!(j===0&&d===1))u.cars.push({x:X,z:Z,a:a+pi/2*(K%2?1:-1),key:K,model:K%3,color:paints[(K>>>2)%paints.length],v:0,parked:true,kind:0,n:-1,under:true,obj:{model:K%3}})
+   if(!(j===0&&d===1)&&!(j===1&&d===-1&&al>3))u.cars.push({x:X,z:Z,a:a+pi/2*(K%2?1:-1),key:K,model:K%3,color:paints[(K>>>2)%paints.length],v:0,parked:true,kind:0,n:-1,under:true,obj:{model:K%3}})
   }
  }
  return true
@@ -12788,7 +12941,7 @@ function planLanes26(){
 }
 // Select only existing residential footprints with space for two full rows and an unobstructed entrance.
 function chooseLot20(H,x,z){
- if(!israel26()||garages20.has(H)||park19||H.industry||H.known19||H[0]<3||H[0]>12||H[2].length!==4)return;
+ if(!israel26()||garages20.has(H)||park19||H.industry||H.known19&&H.known19.road!=='בר יהודה'||H[0]<3||H[0]>12||H[2].length!==4)return;
  let nearRoad=near(x,z),g=nearRoad.g;
  if(express20(g)||g.circle||g.rd.local||nearRoad.d>27||g.rd.lanes>2||map===BAT&&!g.skin||g.rd.width>5.1||nearRoad.y>.25)return;
  let F=facadeData(H);if(F.fixed||F.k===9||F.k===8||F.W<16.5||F.distance>12||F.distance<1.8)return;
@@ -12799,7 +12952,7 @@ function chooseLot20(H,x,z){
  if(abs(sin(g.a-a))<.97||g.rd.local||min(E.t,g.l-E.t)<5||express20(g)||g.circle||E.y>.4)return;
  let gap=(E.d-g.rd.width)/abs(sin(g.a-a));
  if(gap<1.1||gap>13||!trackClear19(X,Z,10)||junctionBusy(g,X,Z,4))return;
- let count=deep>=14.75?5:4,u={x:X,z:Z,w:8.1,a,c,s,deep:count*2.78+.7,gap,count,g,t:E.t,posts:[],cars:[]};
+ let count=deep>=14.75?5:4,al=S.w/2>=8.75?3.3:2.83,u={x:X,z:Z,w:al+5.27,al,a,c,s,deep:count*2.78+.7,gap,count,g,t:E.t,posts:[],cars:[]};
  for(let j=0;j<4;j++){
   let p=P[j],q=P[(j+1)%4],a0=atan2(q[1]-p[1],q[0]-p[0]);
   if(abs(sin(2*(a0-a)))>.105)return
@@ -12835,9 +12988,27 @@ function frontLot31(H){
  }
  addLot26(u,[H])
 }
+// Bar Yehuda 32: the drive goes in through the middle of the front and the cars stand on both sides under the house.
+function lot32(){
+ if(map!==BAT||!israel26()||park19)return;
+ let H=BAT.B[587];if(!H||garages20.has(H))return;
+ let S=stationFace(405.9,283,-1.408,24),a=S.a,c=cos(a),s=sin(a),[X,,Z]=S.p(12.5,0,0),E=near(X,Z),g=E.g,
+  u={custom:true,x:X,z:Z,a,c,s,w:11.3,al:3.3,half:12,deep:9.3,gap:max(2,(E.d-g.rd.width)),count:3,g,t:E.t,posts:[],cars:[]},at=(q,t)=>[X+q*c+t*s,Z+q*s-t*c];
+ // round columns in front, where house32 draws them, and one inside each row of bays
+ for(let [q,t] of [[-12.05,.45],[-3.55,.45],[3.55,.45],[11.05,.45],[-8.7,5.6],[8.7,5.6]]){
+  let [x,z]=at(q,t);u.posts.push({x,z,y:0,a,half:.24,len:.24,hard:true,column:true,v:0})
+ }
+ for(let d of [-1,1])for(let j=0;j<3;j++){
+  if(j===0&&d===1||j===1&&d===-1)continue;
+  let [x,z]=at(d*6.2,1.9+j*2.85),K=(587+81*d+31*j)>>>0;
+  u.cars.push({x,z,a:a+pi/2*(K%2?1:-1),key:K,model:K%3,color:paints[(K>>>2)%paints.length],v:0,parked:true,kind:0,n:-1,under:true,obj:{model:K%3}})
+ }
+ addLot26(u,[H])
+}
 function underHouse20(u,b){
  let {x,z,a,c,s,deep,gap,count,posts}=u;
  function pave(color,q,t,w,l,y){flat(b,color,x+q*c+t*s,y,z+q*s-t*c,w,l,a)}
+ if(u.custom)return;
  if(u.front){
   let w=u.w;
   pave(0x686c6d,0,-gap*.5,min(5.16,w*2),gap+.39,.016);pave(0x51565a,0,deep*.5,w*2,deep,.022);
@@ -12850,26 +13021,27 @@ function underHouse20(u,b){
   return
  }
  pave(0x686c6d,0,-gap*.5,5.16,gap+.39,.016);
- pave(0x484c50,0,deep*.5,16.36,deep+.15,.019);
- pave(0x51565a,0,deep*.5,5.44,deep,.022);
+ let al=u.al||2.83;
+ pave(0x484c50,0,deep*.5,2*al+10.7,deep+.15,.019);
+ pave(0x51565a,0,deep*.5,2*al-.22,deep,.022);
  for(let p of posts){
   box(b,0xddddd5,p.x,0,p.z,.38,2.78,.36,a);
   box(b,0xd9b446,p.x,.54,p.z,.39,.17,.37,a);
   box(b,0x343b41,p.x,.72,p.z,.39,.14,.37,a)
  }
  for(let d of [-1,1]){
-  for(let j=0;j<=count;j++)pave(0xe9e3cc,d*5.36,.25+j*2.78,5.21,.093,.031);
+  for(let j=0;j<=count;j++)pave(0xe9e3cc,d*(al+2.53),.25+j*2.78,5.21,.093,.031);
   for(let j=0;j<count;j++){
    let t=.25+(j+.5)*2.78;
-   pave(0xf3efd9,d*2.78,t,.085,2.79,.032);
-   box(b,0xd9c890,x+d*7.63*c+t*s,.03,z+d*7.63*s-t*c,.14,.11,1.56,a)
+   pave(0xf3efd9,d*(al-.05),t,.085,2.79,.032);
+   box(b,0xd9c890,x+d*(al+4.8)*c+t*s,.03,z+d*(al+4.8)*s-t*c,.14,.11,1.56,a)
   }
-  box(b,0xc7c7bb,x+d*8.07*c+s*deep*.5,2.47,z+d*8.07*s-c*deep*.5,.43,.29,deep,a);
-  if(gap>3)box(b,0xddd5c3,x+d*2.7*c-s*(gap-2)*.5,0,z+d*2.7*s+c*(gap-2)*.5,.18,.63,gap-2,a)
+  box(b,0xc7c7bb,x+d*(al+5.24)*c+s*deep*.5,2.47,z+d*(al+5.24)*s-c*deep*.5,.43,.29,deep,a);
+  if(gap>3)box(b,0xddd5c3,x+d*(al-.13)*c-s*(gap-2)*.5,0,z+d*(al-.13)*s+c*(gap-2)*.5,.18,.63,gap-2,a)
  }
  for(let [d,far,end] of u.core||[]){
-  let w=far-8.5,t0=.4,t1=end-.4;if(w<1||t1<3)continue;
-  let at=(q,t)=>[x+d*q*c+t*s,z+d*q*s-t*c],[X,Z]=at(8.25+w*.5,(t0+t1)/2),[U,V]=at(8.23,min(deep,t1)*.55),[m,n]=at(8.25+w*.5,t0-.03);
+  let w=far-al-5.67,t0=.4,t1=end-.4;if(w<1||t1<3)continue;
+  let at=(q,t)=>[x+d*q*c+t*s,z+d*q*s-t*c],[X,Z]=at(al+5.42+w*.5,(t0+t1)/2),[U,V]=at(al+5.4,min(deep,t1)*.55),[m,n]=at(al+5.42+w*.5,t0-.03);
   box(b,0xd6c4a6,X,0,Z,w,2.7,t1-t0,a);
   box(b,0x4b3a30,U,0,V,.08,2.15,1.15,a);
   box(b,0x4b3a30,m,0,n,min(1.3,w*.5),2.15,.08,a)
@@ -13971,6 +14143,17 @@ function flight20(u,age){
 // Width and stripe phase belong to the continuous carriageway, not to a tile.
 const [stations21,osmBumps21]=packed('rail21');
 let ramps21=[],bumps21=[],localStations21=[],laybys21=[];
+function exit21(n,speed){
+ if(n.sign<0)return null;
+ let g=n.g,d=g.l-n.t;
+ for(let j=0;j<34&&d<max(125,8*speed);j++){
+  let r=g.B.links.find(([h,k])=>h.rd.ramp&&k===1&&cos(h.a-g.a)>.18);
+  if(r)return {metres:d,[delta(r[0].a,g.a)<-.09?'left':'right']:{rd:r[0].rd.dest21||r[0].rd}};
+  let next=g.B.links.find(([h,k])=>k===1&&h.rd.route20&&cos(h.a-g.a)>.52);
+  if(!next)break;g=next[0];d+=g.l
+ }
+ return null
+}
 function tapers21(){
  ramps21=[];
  for(let g of segments){
@@ -14117,7 +14300,31 @@ function lines21(g,lo,hi,draw){
   }
  }
 }
+// The two halves of a divided road are one bridge: the gap between them, if any, on the side s of g at t.
+function joined32(g,t,s){
+ if(!g.rd.one||g.rd.ramp||g.rd.fast||max(g.h0,g.h1)<.6)return 0;
+ let w=g.rd.width,[x,z]=pos(g,t),y=pitchAt(g,t);
+ for(let d of [w+2,w+6,w+10])for(let h of roadsAt20(...pos(g,t,s*d))){
+  if(h===g||!h.rd.one||h.rd.ramp||h.rd.fast||cos(h.a-g.a)>-.9)continue;
+  let k=(x-h.A.x)*h.s-(z-h.A.z)*h.c;if(k<-1||k>h.l+1)continue;
+  let K=clamp(k,0,h.l),[u,v]=pos(h,K),gap=((u-x)*g.c+(v-z)*g.s)*s-w-h.rd.width;
+  if(gap>0&&gap<14&&abs(pitchAt(h,K)-y)<1.3)return gap
+ }
+ return 0
+}
+// A paved middle with a low barrier joins the halves; each half draws its own side of it.
+function middle32(b,g){
+ let w=g.rd.width,n=ceil(g.l/2),L=g.l/n;
+ for(let s of [-1,1])for(let i=0;i<n;i++){
+  let t=(i+.5)*L,gap=joined32(g,t,s);if(!gap||roadMask20(...pos(g,t,s*(w+gap/2)),pitchAt(g,t),-.3,g))continue;
+  let [x,z]=pos(g,t,s*(w+gap/4));
+  box(b,0x7e8281,x,-.8,z,gap/2+.1,.72,L+.1,g.a,true);box(b,0xbdb9ae,x,-.08,z,gap/2+.1,.17,L+.1,g.a);
+  let [u,v]=pos(g,t,s*(w+gap/2-.09));
+  if(!zebra28(u,v,.4))box(b,0xd8d9d2,u,.08,v,.18,.55,L+.1,g.a)
+ }
+}
 function deck21(b,g){
+ middle32(b,g);
  if(max(g.h0,g.h1)<2.1)return;
  let w=g.rd.width+.43;
  if(g.ex)for(let i=0,n=ceil(g.l/4);i<n;i++){
@@ -14129,7 +14336,7 @@ function deck21(b,g){
   let from=null;
   for(let i=0;i<=n;i++){
    let t=(i+.5)*L,[x,z]=pos(g,t,s*(w+extra31(g,t,s)));
-   if(i<n&&!roadMask20(x,z,pitchAt(g,t),.27,g)&&!atStation26(x,z)){from??=i*L;continue}
+   if(i<n&&!roadMask20(x,z,pitchAt(g,t),.27,g)&&!atStation26(x,z)&&!joined32(g,min(t,g.l),s)){from??=i*L;continue}
    if(from==null)continue;
    let m=(from+i*L)/2,len=i*L-from,[X,Z]=pos(g,m,s*(w+extra31(g,m,s)));
    box(b,0xcdd0ca,X,-.53,Z,.32,1.05,len+.025,g.a,true);box(b,0x869aa1,X,.75,Z,.14,.11,len,g.a,true);
@@ -15829,9 +16036,15 @@ function placeWing25(e){
  let box=q=>{let b=$(q)?.getBoundingClientRect();return b?.width?b:null},r=e.getBoundingClientRect(),low=['#mapbox','#dial','#limit'].map(box).filter(Boolean);
  if(innerWidth<innerHeight){let top=min(...low.map(b=>b.top));if(r.bottom>top-12)st.top=max(0,top-r.height-12)+'px';return}
  let left=e.id==='left19',hit=b=>r.left<b.right+6&&r.right>b.left-6&&r.top<b.bottom+4&&r.bottom>b.top-4;
+ // Behind and high views: as low as the wheel and pedals allow.
+ if($('#game').classList.contains('outside32')){
+  let floor=innerHeight-4;
+  for(let el of document.querySelectorAll('#stick21,#gm21,.feet21 *')){let b=el.getBoundingClientRect();if(b.width&&b.top>innerHeight*.35&&r.left<b.right&&r.right>b.left)floor=min(floor,b.top-5)}
+  if(r.bottom>floor){st.top=max(0,floor-r.height)+'px';r=e.getBoundingClientRect()}
+ }
  // Short landscape screens: first below the street card, then inwards past whatever is underneath.
  for(let q of ['#gps','.hudbar .cluster']){let b=box(q);if(b&&hit(b)){st.top=b.bottom+5+'px';r=e.getBoundingClientRect()}}
- for(let i=0;i<3;i++)for(let b of low)if(hit(b)){st[left?'left':'right']=(left?b.right+8:innerWidth-b.left+8)+'px';r=e.getBoundingClientRect()}
+ for(let i=0;i<3;i++)for(let b of [...low,box('#gm21')].filter(Boolean))if(hit(b)){st[left?'left':'right']=(left?b.right+8:innerWidth-b.left+8)+'px';r=e.getBoundingClientRect()}
 }
 
 let rounds22=0, panelsFrom21='home',qualityLevel21=6,fps21=0,stable21=0,slow21=0,historyGfx21=[],lastGfx21=0;
@@ -17154,8 +17367,11 @@ function easeCar28(v,x,z,a,step,dt){
 const walkEnd28=(x,z,r)=>around(walkEnds28,x,z,r).some(e=>Math.hypot(e.x-x,e.z-z)<r);
 let zebraGrid28=new Map();
 const zebra28=(x,z,r)=>around(zebraGrid28,x,z,18).some(o=>{let X=x-o.cx,Z=z-o.cz;return Math.abs(X*o.s-Z*o.c)<1.6+r&&Math.abs(X*o.c+Z*o.s)<o.g.rd.width+1+r});
-// the road divider is open where people cross
-const open28=m=>m.gone28??=!m.kerb25&&zebra28(m.x,m.z,m.L/2-.3);
+// the road divider is open where people cross: nothing green grows where they walk or wait
+const open28=m=>m.gone28??=!m.kerb25&&(zebra28(m.x,m.z,m.L/2-.3)||around(zebraGrid28,m.x,m.z,22).some(o=>{
+ if(!o.free32)return false;let X=m.x-o.cx,Z=m.z-o.cz,along=Math.abs(X*o.s-Z*o.c),lat=X*o.c+Z*o.s;
+ return along<1.75+m.L/2&&[0,1].some(i=>o.median28[i]&&lat*(i?1:-1)>0&&Math.abs(lat)<o.g.rd.width+o.free32[i]+.6)
+}));
 const endPoint28=(o,i)=>{let q=i?o.walkHi:o.walkLo;return [o.cx+q*o.c,o.cz+q*o.s]};
 function islands28(){
  walkEnds28=new Map();zebraGrid28=new Map();let pads=buf(),ends=[];
@@ -17167,7 +17383,10 @@ function islands28(){
    for(;free<6;free+=.25){let k=(w+free)*d;if(roadMask20(o.cx+k*o.c,o.cz+k*o.s,o.y,0,o.g))break}
    let e={x,z,o,i};binPoint(walkEnds28,x,z,e);
    if(free>=6||Math.abs(i?o.walkHi:o.walkLo)>w+free)continue;
-   o.median28[i]=true;ends.push(e);
+   o.median28[i]=true;ends.push(e);(o.free32??=[0,0])[i]=free;
+   // Is it the other half of the same street that lies across (a boulevard), not just a side lane?
+   let U=o.cx+(w+free)*d*o.c,V=o.cz+(w+free)*d*o.s;
+   (o.across32??=[false,false])[i]=roadsAt20(U,V).some(h=>{if(h===o.g||h.rd.name!==o.g.rd.name||cos(h.a-o.g.a)>-.7)return false;let k=clamp((U-h.A.x)*h.s-(V-h.A.z)*h.c,0,h.l),[x,z]=pos(h,k);return hypot(U-x,V-z)<h.rd.width+.8});
    let out=Math.abs(i?o.walkHi:o.walkLo),wide=Math.min(free,2.4),mid=(w+wide/2)*d;
    if(out>w+wide-.2)mid=out*d,wide=1.5;
    let X=o.cx+mid*o.c,Z=o.cz+mid*o.s,y=o.y||0;
@@ -17184,8 +17403,29 @@ function islands28(){
   }
   o.next28[i]=best
  }
+ oneWalk32();
  if(pads.p.length&&renderer)world.add(mesh(pads))
 }
+// Nobody stands about on a boulevard. Where both halves have a zebra, one person walks from the pavement right
+// across both; where the other half has none, nobody sets out towards the planted middle.
+function oneWalk32(){
+ for(let o of walkRoster){o.chain32=o.second32=false}
+ for(let pass=0;pass<2;pass++)for(let o of walkRoster){
+  o.next28=o.next28.map(l=>l&&!l[0].blocked21?l:null);
+  if([0,1].some(i=>o.across32?.[i]&&!o.next28[i]))o.blocked21=true
+ }
+ for(let o of walkRoster){
+  if(o.blocked21||o.chain32||!o.next28.some(Boolean))continue;
+  let chain=[o],b=o;
+  while((b=b.next28.find(l=>l&&!chain.includes(l[0]))?.[0]))chain.push(b);
+  let total=chain.reduce((s,z)=>s+z.fullWidth,0);
+  for(let z of chain){z.chain32=true;z.second32=z!==o;if(z.control)z.walkSpeed=max(z.walkSpeed,min(2.4,total/11))}
+  o.walkDir=dir32(o)
+ }
+}
+const dir32=o=>o.chain32&&!o.second32?o.next28[1]?1:-1:Math.random()<.5?1:-1;
+// All streets of the junction still have red: someone already half way across goes on.
+function allRed32(c){let f=((clock+c.offset+(c.axisB?17:0))%44+44)%44;return f>=7.5&&f<19.5}
 // The way along the pavement after the far kerb: whichever side is open for longer.
 function tail28At(o,dir){
  let path=o.path22,D=path?.D||o.fullWidth,q=dir>0?o.walkHi:o.walkLo,
@@ -17202,7 +17442,7 @@ function link28(o){let l=!o.path22&&o.next28?.[o.walkDir>0?1:0];return l&&!l[0].
 function startWalk28(o){o.walkTime=0;o.dodge30=o.dodgeTo30=0;o.tail28=link28(o)?null:tail28At(o,o.walkDir)}
 // The figure moves on to the next crossing when that half is safe; until then it waits on the island.
 function handOver28(o,[b,near]){
- if(b.walkTime>=0||b.path22||b.control&&!b.walkGreen||!readyToWalk(b)||b.walker.visible&&!hidden30(b.walkX,b.walkZ))return false;
+ if(b.walkTime>=0||b.path22||b.control&&!b.walkGreen&&!allRed32(b.control)||!readyToWalk(b)||b.walker.visible&&!hidden30(b.walkX,b.walkZ))return false;
  for(let k of ['walker','rig','look','leash19','pet19','bubble'])[o[k],b[k]]=[b[k],o[k]];
  b.walkDir=near?-1:1;b.here30=true;b.walkDelay=0;startWalk28(b);
  return true
@@ -17231,7 +17471,7 @@ function obstacles28(){
   }
   if(opts.cam!==1)add(screenBox28([[p.x-1.2,(p.y||0),p.z-1.2],[p.x+1.2,(p.y||0)+1.7,p.z+1.2],[p.x+1.2,(p.y||0),p.z-1.2],[p.x-1.2,(p.y||0)+1.7,p.z+1.2]],4),6)
  }
- for(let el of $('#game').querySelectorAll('#alert,.hudbar>*,#mapbox,#dial,#limit,#rearView,.wing19,#count22,#route21,#hold21,#game>button,#stick21,.feet21,.steer26,.drive26,#parkHint19')){
+ for(let el of $('#game').querySelectorAll('#alert,.hudbar>*,#junction,#mapbox,#dial,#limit,#rearView,.wing19,#count22,#route21,#hold21,#game>button,#stick21,.feet21,.steer26,.drive26,#parkHint19')){
   if(el.hidden)continue;let r=el.getBoundingClientRect();
   if(r.width&&r.height&&r.width*r.height<innerWidth*innerHeight*.4)add([r.left,r.top,r.right,r.bottom],3)
  }
@@ -17729,7 +17969,7 @@ function strollSpot28(p,hidden){
   let [X,Z]=pos(g,Math.max(.2,Math.min(g.l-.2,n.t))),side=Math.random()<.5?-1:1,q=edgeWidth(g,n.t,side)+1.35+Math.random()*.9;
   X+=g.c*q*side;Z+=g.s*q*side;
   // The whole company stands clear of the roadway, not only its leader.
-  if(!clearWalk21(X,Z,p.y||0)||[-.75,.75].some(o=>roadMask20(X+g.c*o,Z+g.s*o,p.y||0,.12))||onStrip31(X,Z,p.y||0)||hidden&&!hidden30(X,Z)||strollers28.some(u=>u.on&&Math.hypot(u.x-X,u.z-Z)<5))continue;
+  if(!clearWalk21(X,Z,p.y||0)||[-.75,.75].some(o=>roadMask20(X+g.c*o,Z+g.s*o,p.y||0,.12))||onStrip31(X,Z,p.y||0)||byHighway32(X,Z,8)||hidden&&!hidden30(X,Z)||strollers28.some(u=>u.on&&Math.hypot(u.x-X,u.z-Z)<5))continue;
   let w=Math.random()<.5?1:-1;return {x:X,z:Z,y:p.y||0,ux:g.s*w,uz:-g.c*w}
  }
 }
