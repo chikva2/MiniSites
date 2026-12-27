@@ -379,6 +379,7 @@ svg.caricon{width:100%;height:2.35em;stroke-width:2.1}
 #over25 .card25 b{font:900 clamp(26px,8vmin,54px) system-ui,sans-serif;color:#ff5252;margin-inline-end:16px}
 #over25 .card25 strong{font:900 clamp(30px,9vmin,60px) system-ui,sans-serif}
 #over25 .card25 p{margin:4px 0 0;font:600 clamp(14px,3.6vmin,20px) system-ui,sans-serif;color:#d5dcea}
+#over25 .card25 p.sev28{color:#ffd65c;font-size:clamp(13px,3vmin,17px)}
 #over25 [hidden]{display:none}
 @media(orientation:landscape){#over25 .card25{left:auto;right:12px;bottom:auto;top:12px;width:44vw}}
 #over25 button{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-width:200px;min-height:52px;font:900 20px system-ui,sans-serif;color:#10202c;background:#ffd65c;border:0;border-radius:16px;pointer-events:auto}
@@ -573,6 +574,11 @@ body.crash26 #overlay{visibility:hidden}
 .gRow bdi{margin-inline-start:auto;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gRow svg{color:var(--gold);height:1.15em;width:1.15em}
 [dir=rtl] .gRow svg{transform:rotate(180deg)}
+.garage.ride28{gap:.5em;max-height:94vh;overflow:auto;box-sizing:border-box}
+.ride28>*{flex:none}.kinds28{display:grid;gap:.3em}.kinds28 button{display:flex;justify-content:space-between;align-items:center;min-height:2.4em;padding:.3em .8em;background:#f7fbff12;border:1px solid #ffffff24}
+.kinds28 button.on{border-color:var(--gold);background:#ffd65c2e}.kinds28 svg{height:1.1em;width:1.1em;color:var(--gold)}
+.facts28{display:grid;grid-template-columns:1fr auto;gap:.15em .8em;color:#fff;font-size:.92em;line-height:1.3}.facts28>span{color:#c2d3e1}.facts28 p{grid-column:1/-1;margin:.25em 0 0}
+@media(orientation:portrait){.garage.ride28{max-height:64vh}}
 .garage .go{font-size:1.27em;min-height:2.81em}
 .colors{gap:.12em;margin-block:.3em}
 .colors button{width:7.43%;aspect-ratio:1;padding:0;background:transparent;border-radius:50%}
@@ -594,6 +600,17 @@ body.crash26 #overlay{visibility:hidden}
 @media(orientation:portrait){#gps .lvl28 span{display:none}#gps .lvl28{padding:.2em .4em}}
 #name28{font:inherit;padding:.6em .8em;border-radius:.8em;border:1px solid #ffffff44;background:#0c1b2e;color:#fff}
 .who28 bdi{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.lname{display:inline-flex;align-items:baseline;gap:.5em;flex-wrap:wrap;justify-content:center}.lname small{font-size:.74em;opacity:.72;font-weight:600}
+.sheet .list .cats28{display:flex;flex-wrap:wrap;gap:.4em}
+.sheet .list .cats28 button{flex:1 1 auto;min-height:2.46em;justify-content:center;padding:.2em .7em}
+.mark28{display:inline-grid;place-items:center;flex:none;width:1.7em;height:1.7em;border-radius:50%;color:#fff;font-style:normal;margin-inline-end:.6em}
+#level28{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:#04101fb3;padding:10px;box-sizing:border-box}
+#level28>div{width:min(32em,100%);max-height:96vh;overflow:auto;box-sizing:border-box;background:#10223af8;color:#eef4fb;border:2px solid #ffd65c;border-radius:1.1em;padding:.8em 1.1em;font:500 clamp(13px,2.7vmin,24px)/1.35 system-ui,sans-serif}
+#level28 small{color:#c2d3e1}#level28 b{display:block;color:#ffd65c;font-size:1.35em}#level28 ul{margin:.45em 0;padding-inline-start:1.2em}#level28 li{margin:.2em 0}
+#level28 nav{display:flex;gap:.6em}#level28 button{flex:1;padding:.45em;border-radius:2em;border:1px solid #ffffff38;background:#ffffff14;color:#fff;font:800 1em system-ui,sans-serif}
+#level28 button.primary{background:#ffd65c;color:#10223a}#level28 button.off{opacity:.3}
+#level28.live{inset:max(52px,10vh) 0 auto 0;background:none;pointer-events:none;align-items:flex-start;padding:0 8px}
+#level28.live>div{max-height:30vh;width:min(28em,100%);font-size:clamp(11px,2vmin,17px);padding:.4em .8em}#level28.live ul{margin:.2em 0}
 #minor28[hidden]{display:none}#minor28{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;justify-content:center;padding:max(8px,2vh) 8px 0;pointer-events:none}
 #minor28>div{pointer-events:auto;width:min(34em,100%);max-height:46vh;overflow:auto;background:#10223af2;color:#eef4fb;border:2px solid #ffd65c;border-radius:1.1em;padding:.7em 1em;text-align:center;font-size:clamp(12px,2.1vh,19px);box-shadow:0 .6em 2em #0007}
 #minor28 b{display:block;color:#ffd65c;font-size:1.25em}#minor28 p{margin:.3em 0;line-height:1.3}
@@ -941,15 +958,19 @@ var load28=(function(){
  function shown(t){
   if(!way)return 0;
   var a=way.t1>way.t0?Math.min(1,(t-way.t0)/(way.t1-way.t0)):1;
-  return t<way.t1?way.v0+(way.v1-way.v0)*a:way.v1+(.995-way.v1)*Math.min(1,(t-way.t1)/total)
+  return t<way.t1?way.v0+(way.v1-way.v0)*a:way.v1+(.99-way.v1)*Math.min(1,(t-way.t1)/way.tail)
  }
- // From where the bar is now to 97% at the time the start should end, then a slow crawl if it takes longer.
+ // From where the bar is now to 90% at the time the start should end. If it takes longer, the last
+ // nine percent still tick by one at a time, about one a second on a TV, so it never looks stuck.
  function go(end){
-  var now=performance.now(),v0=shown(now),v1=Math.max(v0,.97),t1=Math.max(end,now+300),length=t1-now+total,turn=(t1-now)/length;
-  way={t0:now,t1:t1,v0:v0,v1:v1};
+  // Never slower than the last stretch: about one percent a second, so no stretch looks frozen.
+  var now=performance.now(),v0=shown(now),late=v0>=.9,v1=late?v0:.9,pace=.09/Math.max(9000,total*.45),
+   t1=late?now+1:now+Math.max(300,Math.min(end-now,(v1-v0)/pace)),tail=Math.max(1000,(.99-v1)/pace),length=t1-now+tail,turn=(t1-now)/length,
+   count=function(a,b){return 'steps('+Math.max(1,Math.floor(b*100+1e-6)-Math.floor(a*100+1e-6))+',end)'};
+  way={t0:now,t1:t1,v0:v0,v1:v1,tail:tail};
   moves.forEach(function(m){m.cancel()});
-  moves=[bar.animate([{transform:'scaleX('+v0+')'},{transform:'scaleX('+v1+')',offset:turn},{transform:'scaleX(.995)'}],{duration:length,fill:'forwards'}),
-   num.animate([{transform:place(v0),easing:'steps('+Math.max(1,Math.floor(v1*100)-Math.floor(v0*100))+',end)'},{transform:place(v1),offset:turn,easing:'steps(2,end)'},{transform:place(.99)}],{duration:length,fill:'forwards'})]
+  moves=[bar.animate([{transform:'scaleX('+v0+')'},{transform:'scaleX('+v1+')',offset:turn},{transform:'scaleX(.99)'}],{duration:length,fill:'forwards'}),
+   num.animate([{transform:place(v0),easing:count(v0,v1)},{transform:place(v1),offset:turn,easing:count(v1,.99)},{transform:place(.99)}],{duration:length,fill:'forwards'})]
  }
  go(total);
  return function(p){
@@ -1865,7 +1886,53 @@ function ayalon26(b){
 }
 // Ramps whose grade sank under the deck they leave or join, and the climb to HaKomemiyut: corrected points and heights (road number: x,z,y ...).
 const FIX26=Object.fromEntries('36:2178.8,-23.3,2.41,2177.1,-18.2,2.77,2175.5,-13.1,3.13,2173.8,-8,3.22,2171.6,-4.5,3.28,2169.3,-1.1,3.35,2165.7,2.2,3.43,2161.8,4.3,3.5,2158,6.5,3.57,2151.9,7.9,3.17,2145.9,9.3,2.77;83:2074.3,-2317.5,2.45,2076.9,-2320.7,2.72,2079.4,-2323.8,3,2082.7,-2326.2,3.24,2086,-2328.7,3.21,2089.6,-2330.4,3.18,2093.1,-2332.2,3.14,2098.1,-2333.8,3.1,2103.1,-2335.3,3.06,2108.3,-2336.6,3.01,2113.6,-2337.8,2.97,2120.1,-2339.1,2.91,2126.5,-2340.4,2.86,2133,-2341.7,2.8,2139.5,-2343,2.75,2145.9,-2344.3,2.7,2152.4,-2345.6,2.64,2158.1,-2346.2,2.59,2163.7,-2346.9,2.55,2164.7,-2347,2.54,2171,-2347.7,2.49,2177.3,-2348.4,2.43,2181.2,-2348.6,2.4,2185.2,-2348.7,2.37,2190.6,-2348.6,2.32,2196.1,-2348.6,2.28,2202.6,-2348.6,2.23,2209,-2348.7,2.17,2214.4,-2348.7,2.13,2219.8,-2348.8,2.08,2225.1,-2348.8,2.04,2230.5,-2348.8,2,2237.1,-2348.8,1.94,2243.6,-2348.9,1.89,2250.2,-2348.9,1.83,2256.3,-2348.7,1.78,2263.2,-2348.2,1.73,2270.2,-2347.8,1.67,2277.1,-2347.3,1.61,2284.1,-2346.9,1.55,2291,-2346.4,1.5,2298,-2346,1.44,2304.9,-2345.5,1.38,2311.4,-2345.2,1.33,2317.9,-2345,1.27,2324.4,-2344.8,1.22,2330.9,-2344.5,1.17,2337.4,-2344.2,1.11,2343.8,-2344,1.06,2350.3,-2343.8,1.01,2356.8,-2343.5,0.95,2363.3,-2343.2,0.9,2369.8,-2343,0.85,2375.4,-2342.5,0.8,2380.9,-2342.1,0.75,2386.4,-2341.6,0.71,2392,-2341.1,0.66,2398.1,-2340.1,0.61,2404.2,-2339.1,0.56,2410.4,-2338.1,0.51,2416.5,-2337.1,0.46,2422.6,-2336.1,0.41,2428.7,-2335.1,0.36,2434.8,-2334.1,0.3,2440.8,-2333.1,0.25,2446.9,-2332.1,0.2,2453,-2331.1,0.15,2459,-2330.1,0.1,2465.1,-2329.1,0.05,2471.2,-2328.1,0;84:2005.2,-1956.4,0,2005.5,-1963,0,2005.8,-1969.6,0,2006.1,-1976.2,0,2006.4,-1982.8,0,2006.7,-1989.4,0,2006.9,-1996.1,0,2007.2,-2002.7,0,2007.5,-2009.3,0,2007.8,-2015.9,0,2008.1,-2022.5,0,2008.4,-2029.1,0;226:5189,-6713.3,0,5185.6,-6707.4,0,5182.2,-6701.6,0,5178.8,-6695.7,0,5175.4,-6689.8,0,5172,-6683.9,0,5168.7,-6678.1,0,5165.3,-6672.2,0,5161.9,-6666.3,0.12,5158.5,-6660.4,0.24,5155.1,-6654.6,0.36,5151.7,-6648.7,0.48,5148.6,-6642.6,0.6,5145.5,-6636.6,0.72,5142.3,-6630.5,0.85,5139.2,-6624.5,0.97,5136.1,-6618.4,1.09,5134.1,-6611.8,1.21,5132.1,-6605.1,1.33,5130.1,-6598.5,1.46,5128.7,-6592.6,1.57,5127.3,-6586.7,1.67,5125.9,-6580.8,1.78,5124.6,-6574.9,1.89,5123.2,-6569.1,1.99,5121.9,-6563.2,2.1,5120.8,-6556.8,2.22,5119.7,-6550.5,2.33,5118.6,-6544.1,2.45,5117.6,-6538.8,2.54,5116.6,-6533.5,2.64,5115.6,-6528.1,2.74,5114.6,-6522.8,2.83,5113.9,-6517.2,2.93,5113.2,-6511.5,3.03,5112.5,-6505.9,3.13,5111.8,-6500.2,3.24,5111.1,-6494.6,3.34,5110.4,-6488,3.45;252:2126,23.1,1.42,2130.7,25.6,1.78,2135.3,28.1,2.14,2140,30.6,2.5,2145,33.1,2.88,2150,35.6,3.27,2154.5,38.7,3.21,2159,41.8,3.15,2163,46.1,3.08,2167,50.5,3.02,2170,56,2.95,2173,61.5,2.88,2174.8,68.2,2.8,2176.6,75,2.32,2177.6,80.4,1.93,2178.6,85.9,1.55,2179.6,91.3,1.16;255:2018.8,-877.6,1.75,2024,-875.7,2.12,2029.2,-873.9,2.5,2034.4,-872,2.45,2040.1,-868.7,2.41,2045.7,-865.4,2.36,2050.2,-862.1,2.32,2052,-860.9,2.3,2055.8,-855.8,2.26,2059.6,-850.7,2.21,2061.7,-846.5,2.18,2063.8,-842.2,2.14,2066,-838,2.11,2068.1,-833.7,1.8;257:2140,-810,0.3,2140.6,-814.8,0.63,2141.1,-819.6,0.97,2141.7,-824.4,1.3,2142.3,-829.2,1.52,2142.8,-833.9,1.73,2143.4,-838.7,1.95,2144,-843.5,2.17,2144.5,-848.3,2.39,2145.1,-853.1,2.61;258:2160.8,-891.2,2.65,2156,-893.3,2.99,2151.2,-895.5,3.35,2146.4,-897.6,3.32,2141.6,-899.7,3.3,2137.8,-903,3.27,2134,-906.2,3.25,2131.4,-909.2,3.23,2128.9,-912.3,3.21,2126.2,-917,3.19,2123.4,-921.7,2.82,2120.7,-926.4,2.45;262:2058.2,-919.2,3.01,2055.4,-914.3,3.33,2052.7,-909.4,3.66,2049.9,-905.7,3.56,2047.1,-902,3.47,2043.8,-899.1,3.38,2040.5,-896.3,3.29,2035.1,-892.8,3.16,2029.7,-889.4,2.76;292:2062.7,1101.6,0,1996.3,1317,0;293:1951.1,1472.5,3,1946.5,1477.9,3,1941.9,1483.4,2.99,1937.3,1488.8,2.99,1931.7,1496.4,2.98,1925.6,1504,2.97,1921.2,1508.5,2.97,1916.9,1513,2.96;294:1875.5,1555.4,3.7,1881.8,1558.3,3.46,1888.2,1561.3,3.23,1894.5,1564.2,2.99,1900.8,1567.2,2.75,1906.9,1570.2,2.52,1911.9,1573.8,2.31,1913,1575.1,2.26,1915,1577.3,2.15,1917,1581.4,2,1918.5,1586.9,1.81,1919,1592,1.63,1919,1596.8,1.47;301:2245.1,103.8,1.05,2247,99.1,1.39,2248.9,94.5,1.72,2250.9,89.8,1.8,2252.8,85.1,1.88,2254.3,81.5,1.94,2255.8,78,2,2258.1,74.2,2.07,2260.4,70.4,2.14,2263.5,67.6,2.21,2266.6,64.7,2.28,2271.1,62.8,2.35,2275.6,60.8,2.43,2280.9,60.1,2.51,2286.3,59.5,2.15,2291.7,58.9,1.79,2297,58.2,1.43;302:2292.9,44.2,1.73,2288.7,41.1,2.08,2284.6,38,2.44,2280.4,34.8,2.79,2276.2,31.7,2.65,2272.9,27.9,2.51,2269.7,24.1,2.37,2266.4,20.3,2.24,2264.4,16.8,2.13,2262.4,13.3,2.02,2260,7.5,1.84,2257.6,1.6,1.67,2256.5,-4.7,1.5,2255.5,-10.9,1.32,2254.4,-17.2,1.15,2253.4,-23.4,0.98,2252.3,-29.7,0.8,2251.3,-36,0.63,2250.2,-42.2,0.24,2249.2,-48.5,0,2248.2,-54.7,0,2247.1,-61,0;384:4482.7,-3558.8,3.29,4483.6,-3552.6,3.72,4484.6,-3546.4,4.15,4485.1,-3539.9,3.69,4485,-3534.5,3.32,4484.1,-3530.5,3.03,4482.7,-3527,2.77,4480.6,-3523.9,2.5,4478,-3521.6,2.26,4475.5,-3520.5,2.07,4473.1,-3519.8,1.89;916:1944.9,1551.9,5.8,1933.6,1550.5,5,1923.6,1548.8,4.8,1916,1547.3,4.65,1908.4,1545.9,4.49,1900.9,1544.4,4.34,1893.3,1542.9,4.19,1885.7,1541.5,4.03,1878.1,1540,3.88,1870.5,1538.5,3.73,1863,1537,3.57,1855.4,1535.6,3.42,1847.8,1534.1,3.27,1838.7,1532.3,3.08,1829.6,1530.6,2.9,1817.1,1528.2,2.54,1804.7,1525.8,2.17,1792.2,1523.4,1.81,1779.8,1521,1.45,1767.3,1518.6,1.09,1754.9,1516.2,0.73,1742.5,1513.8,0.36,1730,1511.4,0,1716.8,1508.3,0,1703.7,1505.3,0,1690.5,1502.2,0,1677.4,1499.2,0,1664.2,1496.1,0,1651.1,1493,0,1638,1490,0,1624.8,1486.9,0,1611.7,1483.9,0,1598.5,1480.8,0,1590.8,1479,0,1583.1,1477.3,0;1100:1947,-2282.3,4.11,1948.3,-2277.4,4.46,1949.7,-2272.4,4.81,1951,-2267.5,5.09,1951.2,-2261.9,4.96,1951.4,-2256.2,4.83,1951.6,-2250.6,4.7,1951.4,-2244.8,4.56,1951.2,-2238.9,4.42,1951,-2233.1,4.29,1950.8,-2227.2,4.15,1950.4,-2220.3,3.99,1950,-2213.4,3.83,1949.7,-2206.6,3.66,1949.3,-2199.7,3.5,1948.9,-2192.8,3.34,1948.5,-2185.9,3.18,1948.2,-2179.1,3.02,1947.8,-2172.2,2.86;1145:6457.9,1437.4,0,6454.5,1442.6,0,6451,1447.8,0,6447.6,1453,0,6444.1,1458.2,0,6440.7,1463.4,0,6437.3,1468.6,0.09,6433.8,1473.8,0.18,6430.4,1479,0.27,6426.5,1483.7,0.36,6422.7,1488.4,0.45,6418.8,1493.1,0.54,6415,1497.8,0.63,6411.1,1502.5,0.72,6406.6,1507.5,0.82,6402.1,1512.5,0.92,6397.7,1517.5,1.02,6393.2,1522.5,1.12,6388.7,1527.5,1.21,6384.4,1531.8,1.3,6380.1,1536.2,1.39,6375.7,1540.5,1.48,6371.4,1544.9,1.57,6367.1,1549.2,1.66,6362,1553.6,1.76,6356.8,1557.9,1.86,6351.7,1562.3,1.96,6346.5,1566.6,2.06,6341.4,1571,2.16,6336.2,1575.3,2.26,6331.1,1579.7,2.36,6325.9,1584,2.46,6320.8,1588.4,2.56,6315.6,1592.7,2.66,6310.5,1597.1,2.75,6305.3,1601.4,2.85,6300.2,1605.8,2.95,6295,1610.1,3.05,6289.9,1614.5,3.15,6284.7,1618.8,3.25,6279.6,1623.2,3.35,6274.5,1627,3.44,6269.5,1630.9,3.54,6264.4,1634.7,3.63,6259.6,1637,3.71,6254.9,1639.3,3.78,6250.3,1640.3,3.85,6245.7,1641.2,3.92,6241.1,1642.2,3.99,6235.2,1642.2,4.08,6229.4,1642.3,4.16,6225.1,1641.8,4.23,6220.8,1641.2,4.29,6216.4,1639.8,4.36,6212,1638.5,4.43,6208.1,1636.2,4.49,6204.3,1633.8,4.56,6200.4,1631.2,4.63,6196.4,1628.7,4.7,6192,1624.1,4.79,6187.7,1619.4,4.88,6184.2,1615.4,4.96,6180.8,1611.4,4.88,6177.4,1607.5,4.8,6173.9,1603.5,4.72,6170.4,1599.5,4.64,6167,1595.5,4.56,6163.6,1591.5,4.48,6160.1,1587.5,4.4,6156.6,1583.5,4.32,6153.2,1579.6,4.24,6149.8,1575.6,4.16,6146.3,1571.6,4.08;1549:2121.2,-2580.3,0.21,2117.3,-2574.5,0.38,2113.5,-2568.7,0.54,2109.6,-2562.8,0.7,2105.8,-2557,0.87,2101.9,-2551.2,1.03,2097.9,-2545.6,1.19,2093.9,-2540,1.35,2089.8,-2534.3,1.52,2085.8,-2528.7,1.68,2081.8,-2523.1,1.84,2078.8,-2519.1,1.96,2075.3,-2514.3,2.1,2071.9,-2509.6,2.23,2068.4,-2504.8,2.37,2064.9,-2500.1,2.51,2060.5,-2494.7,2.67,2056.1,-2489.3,2.84,2051.7,-2483.9,3,2047.6,-2479.2,3.15,2043.6,-2474.4,3.29,2039.5,-2469.7,3.44,2035.5,-2465,3.58,2031.5,-2460.2,3.73,2027.4,-2455.5,3.88,2023.8,-2451.3,4.01,2020.1,-2447,4.14,2016.5,-2442.8,4.27,2012.9,-2438.6,4.4,2009.2,-2434.3,4.53,2005.6,-2430.1,4.66,2001.1,-2424.9,4.82,1996.6,-2419.7,4.98,1992,-2414.4,4.62,1987.5,-2409.2,4.16,1983,-2404,3.7,1978.5,-2398.8,3.22;1912:2008.4,-2029.1,0,2008.9,-2035.8,0,2009.4,-2042.5,0,2009.9,-2049.2,0.14,2010.4,-2056,0.28,2010.9,-2062.7,0.42,2011.4,-2069.4,0.57,2012.4,-2076.1,0.71,2013.3,-2082.9,0.85,2014.3,-2089.6,0.99;1913:2014.3,-2089.6,0.99,2015.2,-2096.2,1.13,2016,-2102.9,1.28,2016.8,-2109.5,1.42,2017.7,-2116.2,1.56,2018.8,-2121.8,1.68,2019.8,-2127.3,1.79,2020.9,-2132.8,1.91,2022,-2138.4,2.03;1914:2022,-2138.4,2.03,2023.3,-2143.4,2.14,2024.7,-2148.5,2.25,2026,-2153.5,2.36,2027.3,-2158.5,2.47,2028.7,-2163.6,2.58,2030,-2168.6,2.69,2031.3,-2173.6,2.8,2032.6,-2178.7,2.91,2034,-2183.7,3.02,2035.3,-2188.7,3.13,2036.6,-2193.8,3.23,2038,-2198.8,3.34,2039.3,-2203.8,3.45,2040.6,-2208.9,3.56,2041.9,-2213.9,3.67,2043.3,-2218.9,3.78,2044.6,-2224,3.89,2045.9,-2229,4,2047.3,-2234,4.11,2048.6,-2239.1,4.22,2049.9,-2244.1,4.33,2051.2,-2249.1,4.44,2052.6,-2254.2,4.55,2053.9,-2259.2,4.66,2055.2,-2264.2,4.76,2056.6,-2269.3,4.44,2057.9,-2274.3,4.11,2059.6,-2278.9,3.8,2061.2,-2283.6,3.47,2062.9,-2288.2,3.12,2064.6,-2292.9,2.77;2005:5103.3,-6424.7,4.59,5102.8,-6419.4,4.68,5102.4,-6414,4.78,5101.9,-6408.6,4.87,5101.4,-6403.3,4.58;2066:2140.8,-2583,0,2135.4,-2582.5,0,2130.1,-2582,0,2125.6,-2581.2,0.11,2121.2,-2580.3,0.21;2179:6559.8,-13877.1,0,6565.7,-13875.4,0.29,6571.6,-13873.8,0.58,6577.4,-13872.1,0.86,6583.3,-13870.4,1.15,6589,-13868.2,1.44,6594.6,-13866,1.72,6600.3,-13863.7,2.01,6606,-13861.5,2.3,6611,-13859,2.56,6616,-13856.6,2.82,6620.9,-13854.1,3.08,6625.9,-13851.7,3.34,6630.9,-13849.2,3.6,6635.9,-13846.8,3.87,6642,-13843.6,4.19,6648.1,-13840.5,4.51,6654.1,-13837.4,4.83,6660.2,-13834.2,5.16,6666.3,-13831,5.48,6672.4,-13827.9,5.8;2255:5255.5,-6364.8,2.32,5252.2,-6367,2.6,5249.4,-6368.8,2.84,5246.9,-6370.9,3.06,5244.6,-6373.4,3.3,5242.3,-6376.3,3.56,5239,-6381.7,4,5236.7,-6385.7,3.76,5234.7,-6390.9,3.42;2331:5107.4,-6459.7,0.56,5105.8,-6456.1,0.83,5102.3,-6450.1,1.28,5098.3,-6445.3,1,5095.1,-6442.2,0.81,5091.7,-6440.2,0.64,5087.6,-6438.2,0.44,5082.7,-6436.5,0.21,5078.1,-6435.3,0;2408:5062.8,-6422.4,0,5067.6,-6418.8,0.38,5071,-6415.5,0.68,5074.3,-6412.3,0.97,5077.6,-6408.9,1.27,5080.4,-6405.7,1.54,5083.6,-6401.7,1.86,5085.8,-6398.8,2.09,5088,-6395.8,2.32,5090.4,-6392.4,2.58,5092.7,-6389,2.85,5095.6,-6384.2,3.2,5097.3,-6380.3,2.93,5098.5,-6377,2.7,5099.6,-6372.2,2.37;2472:2068.1,-833.7,1.8,2070.1,-829.5,1.47,2072.2,-825.3,1.14;2476:1996.3,1317,0,1993.7,1325.1,0.15,1991.1,1333.1,0.3,1988.5,1341.2,0.45,1985.9,1349.2,0.6,1983.3,1357.3,0.74,1980.6,1366.6,0.92,1977.8,1376,1.09,1975.1,1385.3,1.26,1972.3,1394.7,1.43,1969.6,1404,1.6;2477:1969.6,1404,1.6,1967.7,1410.5,1.73,1965.7,1417.1,1.87,1963.3,1426.3,2.06,1960.8,1435.6,2.25,1958.4,1444.8,2.43,1956,1454,2.62,1953.5,1463.3,2.81,1951.1,1472.5,3;2478:1951.1,1472.5,3,1949.3,1480.4,3.2,1947.5,1488.4,3.41,1945.7,1496.3,3.61,1943.8,1504.2,3.81,1942,1512.2,4.02,1940.2,1520.1,4.22,1938.4,1528.1,4.43,1936.6,1536,4.63;2482:1916.9,1513,2.96,1912.6,1516.2,2.96,1910.4,1517.6,2.96,1902.8,1522.2,2.95,1894.7,1526.2,2.95,1889.8,1527.7,2.94,1884.9,1529.2,2.94,1878.5,1530.3,2.93,1873.2,1530.8,2.93,1867.9,1531.3,2.93,1858.3,1531.1,2.92,1848.8,1530.9,2.91,1839.2,1530.8,2.91,1829.6,1530.6,2.9;2483:1936.6,1536,4.63,1935.1,1543.2,4.81,1933.6,1550.5,5;2484:1919,1596.8,1.47,1919,1603.1,1.26,1918.8,1610.5,1,1918.6,1617.9,0.75,1918.3,1625.3,0.5,1918.1,1632.7,0.25,1917.9,1640.1,0;2500:1947.8,-2172.2,2.86,1947.3,-2165.8,2.71,1947.1,-2159.1,2.55,1946.9,-2152.5,2.39,1946.7,-2145.8,2.24,1946.5,-2139.2,2.08,1946.3,-2132.5,1.92,1946.6,-2125.8,1.76,1946.8,-2119,1.61,1947.1,-2112.2,1.45,1947.4,-2105.5,1.29,1947.6,-2098.8,1.13,1947.9,-2092,0.97,1948.7,-2085.1,0.81,1949.5,-2078.3,0.65,1950.4,-2071.4,0.49,1951.2,-2064.6,0.32,1952,-2057.7,0.16,1952.8,-2050.9,0,1953.7,-2044,0,1954.5,-2037.2,0,1955.3,-2030.3,0,1956.1,-2023.4,0,1956.9,-2016.6,0,1957.8,-2009.7,0,1958.6,-2002.9,0,1959.4,-1996,0,1960.2,-1989.2,0,1961.1,-1982.3,0,1961.9,-1975.5,0,1962.7,-1968.6,0;2537:6131.3,1590.7,3.68,6134,1595.8,3.79,6136.7,1600.8,3.91,6139.4,1605.9,4.02,6142.2,1611,4.14,6144.9,1616,4.25,6147.6,1621.1,4.1,6149.6,1625.3,3.97,6151.6,1629.5,3.85,6153.7,1633.7,3.73,6155.7,1637.9,3.6,6157.8,1642.8,3.46,6159.8,1647.7,3.32,6161.4,1654,3.15,6162.9,1660.2,2.98,6163.8,1665.6,2.84,6164.6,1671,2.69,6165.2,1674.8,2.59,6165.8,1678.7,2.48,6165.9,1684.2,2.34,6165.9,1689.8,2.19,6164.7,1695.3,2.04,6163.5,1700.8,1.89,6161.9,1705.5,1.76,6160.4,1710.3,1.63,6158.4,1714.9,1.49,6156.4,1719.6,1.36,6152.9,1724.8,1.19,6149.4,1730.1,1.02,6145.9,1734.4,0.88,6142.5,1738.8,0.73,6137.7,1743.8,0.55,6132.9,1748.7,0.37,6128.2,1753.7,0.18,6123.4,1758.6,0,6118.6,1763.6,0,6113.8,1768.6,0,6109,1773.5,0,6104.3,1778.5,0,6099.5,1783.4,0,6094.7,1788.4,0;2621:5110.4,-6488,3.45,5109.9,-6483.3,3.54,5109.4,-6478.6,3.62,5108.9,-6473.9,3.71,5108.4,-6469.1,3.79,5107.9,-6464.4,3.88,5107.4,-6459.7,3.96,5106.6,-6453,4.08,5105.8,-6446.4,4.2,5105,-6439.8,4.32,5104.2,-6433.1,4.44,5103.8,-6428.9,4.51,5103.3,-6424.7,4.59;2658:2145.1,-853.1,2.61,2146.4,-856.7,2.78,2147.7,-860.2,2.95,2149.9,-863.9,3.14,2152.9,-868.6,3.39,2156.1,-871.1,3.18,2159.2,-873.6,2.97;2850:5224.1,-6332.2,2.42,5226.4,-6336.8,2.76,5228,-6340.2,3.02,5229.7,-6343.6,3.27,5231.2,-6346.1,3.47,5233.4,-6348.8,3.68,5235.6,-6351,3.46,5237.2,-6352.3,3.32,5239.2,-6353.8,3.14;3149:904.7,1302.3,0,916.6,1307.5,0,928.5,1312.7,0,940.4,1318,0,952.3,1323.2,0,964.2,1328.4,0,976.1,1333.6,0,988,1338.8,0,999.9,1344,0,1011.8,1349.2,0,1023.7,1354.5,0,1035.6,1359.7,0,1047.5,1364.9,0,1058.6,1369,0,1069.8,1373.1,0,1080.9,1377.2,0,1092,1381.3,0,1102.3,1383.6,0,1112.5,1385.8,0,1122.8,1388.1,0,1135.5,1390.3,0,1148.1,1392.6,0,1160.8,1394.8,0,1173.4,1397,0,1186,1399.3,0,1198.7,1401.5,0,1211,1404.2,0,1223.2,1407,0,1235.5,1409.7,0,1247.8,1412.4,0,1260,1415.2,0,1272.3,1417.9,0,1285.8,1420.8,0,1299.2,1423.6,0,1312.7,1426.5,0,1326.1,1429.3,0,1339.6,1432.2,0,1351.2,1435.4,0,1362.8,1438.6,0,1375.6,1442,0,1388.4,1445.5,0,1401.2,1448.9,0,1414,1452.3,0,1426.7,1455.8,0,1439.5,1459.2,0,1452.3,1462.7,0,1465.1,1466.1,0,1477.9,1469.5,0,1490.7,1473,0,1503.5,1476.4,0,1516.2,1479.8,0,1529,1483.3,0,1541.8,1486.7,0,1554.6,1490.2,0,1567.4,1493.6,0,1578.2,1496.4,0,1586.5,1498,0,1594.7,1499.7,0,1603,1501.3,0,1611.2,1503,0,1619.5,1504.6,0,1627.8,1506.2,0,1636,1507.9,0,1644.3,1509.5,0,1652.5,1511.2,0,1660.8,1512.8,0,1669,1514.4,0,1677.3,1516.1,0,1685.6,1517.7,0,1693.8,1519.3,0,1702.1,1521,0,1710.3,1522.6,0,1718.6,1524.3,0,1726.8,1525.9,0,1735.1,1527.5,0,1743.4,1529.2,0,1751.6,1530.8,0.23,1759.9,1532.5,0.46,1768.1,1534.1,0.69,1776.4,1535.7,0.92,1784.7,1537.4,1.16,1792.9,1539,1.39,1801.2,1540.7,1.62,1809.4,1542.3,1.85,1817.7,1543.9,2.08,1826,1545.6,2.31,1834.2,1547.2,2.54,1842.5,1548.8,2.78,1850.7,1550.5,3.01,1859,1552.1,3.24,1867.2,1553.8,3.47,1875.5,1555.4,3.7,1883.1,1556.5,3.89,1890.7,1557.7,4.08,1898.3,1558.8,4.27,1905.9,1559.9,4.46,1913.5,1561.1,4.65,1921.1,1562.2,4.84,1931.4,1563.9,5.1;3743:1604.5,3604.7,0.52,1603.2,3611.5,0.48,1602,3618.4,0.44,1600.7,3625.2,0.4,1599.5,3632.1,0.36,1598.2,3638.9,0.32,1596.9,3645.7,0.28,1595.7,3652.6,0.24,1594.4,3659.4,0.2,1593.1,3666.2,0.16,1591.9,3673.1,0.12,1590.6,3679.9,0.08,1589.4,3686.8,0.04,1588.1,3693.6,0;3776:1692.8,3240.3,0.92,1690.6,3245.8,1.33,1688.4,3251.4,1.75,1686.2,3256.9,2.16,1683.9,3262.4,2.57,1681.7,3268,2.54,1679.5,3273.5,2.5,1677.1,3279,2.47,1674.7,3284.5,2.43,1672.1,3290.6,2.4,1669.6,3296.6,2.36,1667,3302.7,2.32,1664.8,3308.6,2.28,1662.6,3314.5,2.25,1660.5,3320.4,2.21,1658.3,3326.3,2.17,1656.1,3332.2,2.14,1653.9,3338.1,2.1,1651.8,3344.3,2.06,1649.7,3350.5,2.02,1647.7,3356.2,1.99,1645.6,3361.8,1.96,1644.1,3367.6,1.92,1642.7,3373.4,1.89,1641.2,3379.2,1.85,1640,3385.6,1.81,1638.9,3392.1,1.78,1637.7,3398.5,1.74,1636.7,3405.2,1.7,1635.7,3411.9,1.66,1634.7,3418.6,1.62,1633.7,3425.3,1.58,1632.7,3432,1.54,1631.7,3438.7,1.5,1630.7,3445.4,1.46,1629.7,3452.1,1.42,1628.7,3458.8,1.38,1627.7,3465.5,1.34,1626.6,3472.1,1.3,1625.6,3478.8,1.27,1624.6,3485.5,1.23,1623.6,3492.2,1.19,1622.6,3498.9,1.15,1621.6,3505.6,1.11,1620.6,3512.3,1.07,1619.6,3519,1.03,1618.6,3525.7,0.99,1617.6,3532.4,0.95,1616.6,3539.1,0.91,1615.4,3545.7,0.87,1614.2,3552.2,0.83,1613,3558.8,0.8,1611.8,3565.3,0.76,1610.5,3571.9,0.72,1609.3,3578.5,0.68,1608.1,3585,0.64,1606.9,3591.6,0.6,1605.7,3598.1,0.56,1604.5,3604.7,0.52'.split(';').map(r=>{let [id,v]=r.split(':');return [id,v.split(',').map(Number)]}));
+// Komemiyut in Bat Yam has a half-metre barrier between its carriageways, not a lawn. The map lines are
+// further apart than that, so both are moved towards each other; streets joined to them move along.
+function narrowKom28(){
+ const roads=BAT.R.map((d,id)=>({d,id,fix:FIX26[id],one:d[3],w:d[8]||(d[3]?2.85:3.4)})).filter(o=>o.d[0]==='Komemiyut'&&o.one);
+ // Long straight pieces get points in between, so the barrier keeps its width along them.
+ for(let o of roads)if(!o.fix&&!o.d[10]){let out=[o.d[6][0]];for(let i=1;i<o.d[6].length;i++){let [x,z]=o.d[6][i-1],[u,v]=o.d[6][i],n=Math.ceil(hypot(u-x,v-z)/22);for(let j=1;j<=n;j++)out.push(j===n?[u,v]:[+(x+(u-x)*j/n).toFixed(1),+(z+(v-z)*j/n).toFixed(1)])}o.d[6]=out}
+ for(let o of roads)o.pts=o.fix?Array.from({length:o.fix.length/3},(_,i)=>[o.fix[i*3],o.fix[i*3+1]]):o.d[6];
+ const moves=new Map();
+ for(let o of roads)o.pts.forEach((p,i)=>{
+  let k=p.join(',');if(moves.has(k))return;
+  let a=o.pts[Math.max(0,i-1)],b=o.pts[Math.min(o.pts.length-1,i+1)],dir=atan2(b[0]-a[0],b[1]-a[1]),best=null;
+  for(let h of roads)if(h!==o)for(let j=1;j<h.pts.length;j++){
+   let [x,z]=h.pts[j-1],[u,v]=h.pts[j],dx=u-x,dz=v-z,l=dx*dx+dz*dz;if(!l||cos(atan2(dx,dz)-dir)>-.7)continue;
+   let t=clamp(((p[0]-x)*dx+(p[1]-z)*dz)/l,0,1),qx=x+dx*t,qz=z+dz*t,d=hypot(qx-p[0],qz-p[1]);
+   if(!best||d<best.d)best={d,qx,qz,w:h.w}
+  }
+  if(!best||best.d>45||best.d<=o.w+best.w+.5)return;
+  // The interchange with the Ayalon at the far end keeps its own shape.
+  let f=(best.d-o.w-best.w-.5)/2/best.d*clamp((1900-p[0])/200,0,1);
+  if(f>0)moves.set(k,[(best.qx-p[0])*f,(best.qz-p[1])*f,p[0],p[1]])
+ });
+ // The prebuilt Bat Yam road surface was made from the old lines: its points follow the same move.
+ const near28=new Map();
+ for(let o of roads)for(let i=1;i<o.pts.length;i++){
+  let a=o.pts[i-1],b=o.pts[i],A=moves.get(a.join(',')),B=moves.get(b.join(','));if(!A&&!B)continue;
+  let e=[a[0],a[1],b[0]-a[0],b[1]-a[1],A?A[0]:0,A?A[1]:0,B?B[0]:0,B?B[1]:0,o.w];
+  for(let X=floor((min(a[0],b[0])-16)/64);X<=floor((max(a[0],b[0])+16)/64);X++)
+   for(let Z=floor((min(a[1],b[1])-16)/64);Z<=floor((max(a[1],b[1])+16)/64);Z++){let k=X+':'+Z;if(!near28.has(k))near28.set(k,[]);near28.get(k).push(e)}
+ }
+ BAT.warp28=(x,z)=>{
+  let list=near28.get(floor(x/64)+':'+floor(z/64));if(!list)return [x,z];
+  let best=null,d=Infinity,u=0;
+  for(let e of list){let [a,c,dx,dz]=e,t=clamp(((x-a)*dx+(z-c)*dz)/(dx*dx+dz*dz||1),0,1),q=hypot(x-a-dx*t,z-c-dz*t)-e[8];if(q<d){d=q;best=e;u=t}}
+  let f=clamp(1-(d-.9)/6,0,1);
+  return f?[x+mix(best[4],best[6],u)*f,z+mix(best[5],best[7],u)*f]:[x,z]
+ };
+ const shift=(x,z)=>{let m=moves.get(x+','+z);return m?[+(x+m[0]).toFixed(1),+(z+m[1]).toFixed(1)]:null};
+ BAT.R.forEach((d,id)=>{
+  d[6]=d[6].map(([x,z])=>shift(x,z)||[x,z]);
+  let fix=FIX26[id];if(fix)for(let i=0;i<fix.length;i+=3){let q=shift(fix[i],fix[i+1]);if(q){fix[i]=q[0];fix[i+1]=q[1]}}
+ });
+ // Lights and crossings beside a moved point go with it.
+ let all=[...moves.values()];
+ for(let p of BAT.S||[]){let best=null,d=12;for(let m of all){let q=hypot(p[0]-m[2],p[1]-m[3]);if(q<d){d=q;best=m}}if(best){p[0]=+(p[0]+best[0]).toFixed(1);p[1]=+(p[1]+best[1]).toFixed(1)}}
+}
 function roadData(){
+ if(map===BAT&&!BAT.kom28){BAT.kom28=true;narrowKom28()}
  districtCache=new WeakMap();
  segments=[];nodes=new Map();signals=[];starts=[];edgeCars=[];traffic=[];buildings=[];chunks=[];junctions26=[];gores26=[];open26=new Map();
  function node(p,y){let k=p.join(',')+'@'+round(y||0);if(!nodes.has(k))nodes.set(k,{x:p[0],z:p[1],links:[],all:[]});return nodes.get(k)}
@@ -2066,7 +2133,7 @@ function* buildSteps28(deferCars=false){
  rod(b,0x626f82,[469.4,0,363.35],[469.4,2.49,363.35],.054);
  }
  yield 80;
- planBusway();drawBusway();plan21();prepareStreets();yield 82;
+ planBusway();drawBusway();plan21();prepareStreets();planBig28();yield 82;
  planLanes26();for(let ch of chunks)for(let h of ch.houses){let P=h[2];if(!h.facility21&&P.length===4)chooseLot20(h,P.reduce((v,p)=>v+p[0]/4,0),P.reduce((v,p)=>v+p[1]/4,0))}yield 85;
  planStreet22((x,z,paint)=>{let c=cell(x,z);(c.props||(c.props=[])).push(paint)});prepareBoulevards();if(renderer){localMaterials();
 
@@ -2451,37 +2518,61 @@ function livery26(bus){
  deck=!!deck&&(bus.id===0||bus.id===2);
  return {...bus,col,band,deck,label:localWord22(6),height:deck?4.36:bus.height}
 }
-function rider(b,t,v=0){
- let M=t===1,S=t===3,R=M?.327:S?.126:.344,L=M?.74:S?.504:.554,y=M?.896:S?1.113:1.014,coat=[0x254663,0xc0392b,0x23262c,0x2e7d4f,0xe0b400,0xff642d,0x6b4b8a,0xd9dde2][(v*3+t)%8];
- const cc=activeCountry(),frame=[0xe04923,0x1c4e9c,0x171b21,0x2e8b57,0xc9ced4,0xf2b134,0x8e1b2c,0x5b2c83][(v+t*2)%8],frame2=shade(frame,1.14),
+// The kinds people ride in the street, by look. The player picks his own in the garage.
+const npcRide28={1:[2,0,1,4,3,0,2,0],2:[0,1,2,3,0,3,0,2],3:[0,1,0,1,2,0,1,0]};
+function rider(b,t,v=0,own=null){
+ let M=t===1,S=t===3,k=own?own.kind:npcRide28[t][v%8],
+  step=M&&k<2,sport=M&&k===3,tour=M&&k===4,road=t===2&&k===1,mtb=t===2&&k===2,ebike=t===2&&k===3,shared=S&&k===1,fast=S&&k===2,
+  R=M?(step?(k?.29:.25):.327):S?(fast?.165:.126):.344,L=M?(step?(k?.76:.66):.74):S?(fast?.53:.504):.554,
+  y=M?(sport?.82:tour?.98:step?.97:.896):S?1.113:road?.98:1.014,coat=own?0x23262c:[0x254663,0xc0392b,0x23262c,0x2e7d4f,0xe0b400,0xff642d,0x6b4b8a,0xd9dde2][(v*3+t)%8];
+ const cc=activeCountry(),frame=own?own.color:[0xe04923,0x1c4e9c,0x171b21,0x2e8b57,0xc9ced4,0xf2b134,0x8e1b2c,0x5b2c83][(v+t*2)%8],frame2=shade(frame,1.14),
   pants=[0x344356,0x202428,0x6a5238,0x3c5a7a,0x55585c][(v*2+t)%5],pants2=shade(pants,.9),helmet=[0xf8efe6,0x171b21,0xd7232b,0x1c4e9c,0xf2c500,0x2e8b57][(v*5+2)%6],
   skin=['IN','PK','BD','LK','NP'].includes(cc)?[0x8d5a3b,0xa8754f,0x7a4c33][v%3]:['NG','KE','TZ','UG','GH','ET','RW','CD','CM','SN','ML','AO','MZ','ZA'].includes(cc)?[0x6f4630,0x54341f,0x8a5a3c][v%3]:[0xc28b64,0xae7956,0xd9a47e,0x8a5a3c][v%4],
   // In Israel a helmet is compulsory on an e-scooter and an e-bike.
-  bare=!M&&v%3===2&&!(cc==='IL'&&(S||v%2===0));
- for(let z of [-L,L]){wheel(b,0,R,z,R,M?.213:S?.075:.062,true,!M);if(!M)wheel(b,-.003,R,z,R,.059,true,true)}
- let bar=[0,y+.2,-L+.03],butt=[0,y,S?.11:.23],hip=[0,y+.06,S?.11:.23],neck=[0,y+.642,S?.024:-.066];
+  bare=!own&&!M&&v%3===2&&!(cc==='IL'&&(S||v%2===0));
+ for(let z of [-L,L]){wheel(b,0,R,z,R,M?(step?.14:sport?.19:.213):S?(fast?.11:.075):mtb?.11:road?.04:.062,true,!M);if(!M)wheel(b,-.003,R,z,R,mtb?.1:.059,true,true)}
+ // Where the rider sits: upright on a scooter or a city bike, folded on a sport or road bike.
+ let bar=[0,y+(road?.1:.2),-L+.03],butt=[0,y,S?.11:.23],hip=[0,y+(step?-.02:sport?.11:.06),S?.11:sport?.29:.23],
+  neck=sport?[0,y+.5,-.28]:road?[0,y+.52,-.27]:tour?[0,y+.66,-.02]:step?[0,y+.56,.12]:[0,y+.642,S?.024:-.066],ny=neck[1];
  for(let d of [-1,1]){
  let o=[d*.075,R,-L],f=[d*.069,R,L],base=[d*.065,S?.127:.293,.077];
- rod(b,steel,o,[d*.072,y+.174,-L+.052],M?.035:.022);
- if(S){rod(b,black,[0,.132,L],[0,.132,-L],.064);rod(b,coat,[.001,.166,-L+.1],bar,.031)}
- else{rod(b,frame,f,base,.032);rod(b,frame,f,butt,.027);rod(b,frame2,base,butt,.039);rod(b,frame2,base,[0,y-.09,-L+.11],.04);rod(b,frame2,butt,[0,y-.115,-L+.1],.038);globe(b,black,0,y,.243,.108,.061,.195)}
- let hand=[d*.312,y+.219,-L+.047],arm=[d*.194,y+.521,neck[2]+.07],elbow=[d*.287,y+.316,neck[2]-.1];
+ rod(b,steel,o,[d*.072,y+.174,-L+.052],M?.035:mtb?.034:.022);
+ if(S){rod(b,black,[0,.132,L],[0,.132,-L],fast?.09:shared?.08:.064);rod(b,frame,[.001,.166,-L+.1],bar,fast?.045:.031);if(fast)rod(b,steel,[d*.07,.19,-L],[d*.07,.5,-L+.1],.028)}
+ else if(!step){rod(b,frame,f,base,.032);rod(b,frame,f,butt,.027);rod(b,frame2,base,butt,.039);rod(b,frame2,base,[0,y-.09,-L+.11],.04);rod(b,frame2,butt,[0,y-.115,-L+.1],.038);globe(b,black,0,y,.243,.108,.061,.195)}
+ let hand=road?[d*.21,y+.04,-L-.07]:[d*(mtb?.36:sport?.25:.312),y+(sport?.1:.219),-L+.047],arm=[d*.194,ny-.121,neck[2]+.07],elbow=[d*(road?.24:.287),(arm[1]+hand[1])/2-.054,(arm[2]+hand[2])/2+.09];
  rod(b,black,bar,hand,.024);rod(b,coat,arm,elbow,.093,.064);rod(b,M?trim:skin,elbow,hand,.065,.046);globe(b,black,...hand,.059);
- let knee=[d*(M?.24:.143),S?.591:y-.273+(M?0:d*.13),S?.042:-.103],foot=[d*(M?.226:.104),S?.192:.33+(M?.066:.15*d),S?.142*d:.051];
+ let knee=step?[d*.15,.68,-.17]:[d*(M?.24:.143),S?.591:y-.273+(M?0:d*.13),S?.042:sport?-.02:-.103],foot=step?[d*.13,.39,-.3]:[d*(M?.226:.104),S?.192:.33+(M?(sport?.14:.066):.15*d),S?.142*d:sport?.19:.051];
  rod(b,pants,[d*.1,hip[1],hip[2]],knee,.113,.094);rod(b,pants2,knee,foot,.094,.064);globe(b,0xe5ecf3,...foot,.079,.071,.164)
  }
- if(M){globe(b,frame,0,.703,-.11,.247,.227,.588);globe(b,0x232e36,0,.57,0,.224,.296,.371);globe(b,frame2,0,.823,.576,.206,.098,.35);globe(b,0xff251b,0,.816,.879,.128,.05,.076);box(b,0xffbc1a,0,.6,.891,.219,.13,.031);globe(b,0x343d4a,0,.94,-.675,.22,.26,.22)}
- rod(b,coat,hip,neck,.155,.223,10);globe(b,0x273343,0,y+.392,neck[2]+.24,.168,.233,.095);globe(b,skin,0,y+.737,neck[2]-.038,.128,.165,.147);
- if(bare)globe(b,[0x1c1614,0x5a3b22,0x2b2320][v%3],0,y+.82,neck[2]-.02,.14,.11,.16,10,5);else globe(b,helmet,0,y+.829,neck[2]-.061,.166,M?.196:.118,.192,13,6);
- if(M)globe(b,0x182635,0,y+.831,neck[2]-.175,.163,.09,.103);
- if(M&&v%4===1){ // a courier's box
+ if(step){ // leg shield, flat floor and a deep body: you sit on a scooter, not astride it
+  let W=k?.3:.24,z=L-.2;
+  globe(b,frame,0,.66,-L+.2,W,.34,.11);box(b,trim,0,.3,-.16,W*1.5,.08,.52);globe(b,frame,0,.56,z-.1,W,.25,k?.55:.44);globe(b,black,0,y-.14,z-.17,W*.75,.075,k?.45:.34);
+  globe(b,0xff251b,0,.66,L+.13,.1,.05,.05);box(b,0xffbc1a,0,.48,L+.14,.19,.13,.025);globe(b,0x343d4a,0,y+.06,-L+.04,W*.8,.13,.15);
+  if(k){globe(b,0x6d8797,0,y+.34,-L+.05,.2,.21,.035);globe(b,frame2,0,.56,.02,.17,.2,.3)}
+ }else if(M){globe(b,frame,0,sport?.76:.703,-.11,.247,.227,sport?.52:.588);globe(b,0x232e36,0,.57,0,.224,.296,.371);
+  if(sport){ // a full fairing and a high tail
+   globe(b,frame,0,.67,-.4,.27,.3,.34);globe(b,frame2,0,.5,-.06,.25,.17,.42);globe(b,0x314a5e,0,.99,-.55,.17,.14,.05);globe(b,frame2,0,.93,.52,.13,.09,.33);globe(b,black,0,.9,.28,.12,.05,.22)
+  }else globe(b,frame2,0,.823,.576,.206,.098,.35);
+  globe(b,0xff251b,0,sport?.93:.816,.879,.128,.05,.076);box(b,0xffbc1a,0,.6,.891,.219,.13,.031);globe(b,0x343d4a,0,sport?.82:.94,-.675,.22,sport?.17:.26,.22);
+  if(tour){ // tall screen, beak and three cases
+   globe(b,0x6d8797,0,1.26,-.6,.2,.25,.035);globe(b,frame,0,.9,-.84,.13,.07,.2);
+   for(let d of [-1,1])box(b,0x9aa3ac,d*.37,.6,.66,.2,.34,.42);box(b,0x9aa3ac,0,.99,.9,.42,.3,.34);box(b,black,0,1.14,.9,.44,.05,.36)
+  }
+ }else if(ebike){rod(b,black,[0,.36,-.03],[0,y-.18,-L+.15],.075);globe(b,black,0,R,L,.075,.1,.1)}
+ else if(road){for(let d of [-1,1]){rod(b,black,[d*.21,bar[1],-L-.02],[d*.21,y+.02,-L-.1],.022);rod(b,black,[d*.21,y+.02,-L-.1],[d*.21,y-.01,-L-.01],.022)}}
+ if(shared){box(b,frame,0,.19,0,.2,.06,L*1.6);box(b,frame,0,y+.02,-L+.03,.2,.16,.07);box(b,0x171b21,0,y+.16,-L+.05,.09,.02,.13)}
+ if(fast){box(b,frame,0,.2,.04,.26,.07,L*1.5);globe(b,0xfff2b0,0,.62,-L-.04,.06,.05,.04);box(b,0xff251b,0,.3,L+.1,.14,.05,.03)}
+ rod(b,coat,hip,neck,.155,.223,10);globe(b,0x273343,0,(hip[1]+ny)/2+.04,(hip[2]+neck[2])/2+.09,.168,.233,.095);globe(b,skin,0,ny+.095,neck[2]-.038,.128,.165,.147);
+ if(bare)globe(b,[0x1c1614,0x5a3b22,0x2b2320][v%3],0,ny+.178,neck[2]-.02,.14,.11,.16,10,5);else globe(b,helmet,0,ny+.187,neck[2]-.061,.166,M?.196:.118,.192,13,6);
+ if(M)globe(b,0x182635,0,ny+.189,neck[2]-.175,.163,.09,.103);
+ if(!own&&M&&k<3&&v%4===1){ // a courier's box
   let c=cc==='IL'?0x009de0:['IN','BD','PK'].includes(cc)?0xe23744:['ES','IT','PT','PE','AR','KE','UA','PL'].includes(cc)?0xffc244:0x15201c;
   box(b,c,0,.99,.72,.5,.46,.44);box(b,0xf4f4f2,0,1.16,.945,.3,.1,.01)
- }else if(M&&pillion26.has(cc)&&v%4===3){ // a passenger behind the rider
+ }else if(!own&&M&&(k===0||k===2)&&pillion26.has(cc)&&v%4===3){ // a passenger behind the rider
   let c=[0xb03a5b,0xe8e8e8,0x2e7d4f,0xf2a33c][(v>>2)%4],h=[0x1c4e9c,0xf8efe6,0x171b21][v%3];
   rod(b,c,[0,y+.08,.5],[0,y+.62,.36],.135,.19,8);globe(b,skin,0,y+.72,.34,.115,.145,.13);globe(b,h,0,y+.81,.32,.15,.16,.17,10,5);
   for(let d of [-1,1]){rod(b,pants,[d*.1,y+.08,.5],[d*.24,y-.1,.22],.09,.075);rod(b,pants2,[d*.24,y-.1,.22],[d*.25,.42,.38],.075,.05);rod(b,c,[d*.15,y+.5,.38],[d*.17,y+.24,.12],.06,.045)}
- }else if(!M&&!S&&v%3===0){box(b,0x8a5a2b,0,y+.03,-L-.12,.3,.17,.24)}
+ }else if(t===2&&k===0){box(b,0x8a5a2b,0,y+.03,-L-.12,.3,.17,.24)}
 }
 let shadeTex;
 function shadow(w,l){
@@ -2490,6 +2581,7 @@ function shadow(w,l){
 }
 const trafficShells=new Map();
 function carModel(type,color=playerPaint,detail=false,m=0,style=0,extra=null){
+ const own=detail&&type>0&&type<4?{kind:rideKind28(type),color:lacquer[opts.tint??10]}:null;
  if(!detail&&!renderer){let g=new T.Group();g.model=m;return g}
  let bus=type===6?livery26(busStyles22[style%6]):null,taxi=!type&&extra?.taxi,tuk=type===1&&extra?.tuk,look=style%24;
  if(taxi&&taxi.body!=null)color=taxi.body;
@@ -2501,7 +2593,7 @@ function carModel(type,color=playerPaint,detail=false,m=0,style=0,extra=null){
  obj.brake=obj.children.at(-1);obj.indicators=obj.children.slice(-3,-1);return obj
  }
  let obj=new T.Group(),b=buf(),D=!type&&(detail?active20():streetCar20(m,style));
- if(D){loft20(b,color,D,detail);if(taxi)taxi26(b,D,taxi);if(!renderer)for(let z of D.axles)for(let d of [-1,1])wheel(b,(D.W*.5-.115)*d,D.R,z,D.R,.217,detail)}else if(bus)buildBus22(b,bus);else if(type>=6)specialTruck19(b,type);else if(type===4)van(b);else if(tuk)tuk26(b,look);else if(type)rider(b,type,look);else {modernBody(b,color,detail,m,detail?lampVariant:style);if(!renderer){let shape=bodyRecipe(m,detail,detail?lampVariant:style),r=shape.r,f=m===2?.876:m===1?1.024:1;for(let z of shape.axles)for(let d of [-1,1])wheel(b,shape.track*d,r,z*f,r,.243,detail)}}
+ if(D){loft20(b,color,D,detail);if(taxi)taxi26(b,D,taxi);if(!renderer)for(let z of D.axles)for(let d of [-1,1])wheel(b,(D.W*.5-.115)*d,D.R,z,D.R,.217,detail)}else if(bus)buildBus22(b,bus);else if(type>=6)specialTruck19(b,type);else if(type===4)van(b);else if(tuk)tuk26(b,look);else if(type)rider(b,type,look,own);else {modernBody(b,color,detail,m,detail?lampVariant:style);if(!renderer){let shape=bodyRecipe(m,detail,detail?lampVariant:style),r=shape.r,f=m===2?.876:m===1?1.024:1;for(let z of shape.axles)for(let d of [-1,1])wheel(b,shape.track*d,r,z*f,r,.243,detail)}}
  let body=mesh(b);obj.add(body,shadow(type>=4?3.7:tuk?2.2:type?1.06:3.05,bus?bus.length+.73:type>=4?8.5:tuk?4:type?2.9:6.3));if(bus)busBoards22(obj,bus);obj.body=body;
  if(D&&renderer){wheels20(obj,b,m,detail);if(taxi)taxiText26(obj,D)}else if(!type&&renderer){addWheels(obj,m,detail,style);if(detail&&b.wordmark)wordplates(body,m)}obj.model=m;let glow=buf();
  let recipe=b.d20;if(recipe){shine20(glow,recipe);recipe.lean(glow)}else if(!type){
@@ -3439,10 +3531,20 @@ function housePlate(rec,x,z){
  }
  F.plate=n;return n
 }
+// Where a ground floor may be a shop, from local knowledge: the share of houses on the street that have one.
+// -1: none. 0: only where a real business is listed at the house. A street not listed is left as it was.
+// One entry adds a street.
+const shopStreets28={'Balfour':.85,'Rothschild':.5,'Bar Ilan':0,'Bar Yehuda':-1};
+function groundShop28(F,was){
+ let share=map===BAT&&F.distance<19?shopStreets28[F.street]:undefined;
+ if(share===undefined)return was;
+ if(share<0)return false;
+ return (F.num>>7)%100<share*100||(F.listed28??=shopList.some(q=>hypot(q[3]-F.X,q[4]-F.Z)<18))
+}
 function home(data,wall,rec,walk){
  let {b,art,glass}=data,[,color,P]=rec,N=P.length,F=facadeData(rec);
  let {k,n,X,Z,sign,il,num,idx,distance,fixed}=F;
- let old=k<=2||k===9,office=k===8,shop=k===9||office,stilt=n>=3&&!shop;
+ let old=k<=2||k===9,office=k===8,shop=groundShop28(F,k===9||office),stilt=n>=3&&!shop&&!office;
  if(rec.wall18||rec.revision21?.color||rec.form?.tint)color=rec.wall18||rec.revision21?.color||rec.form.tint;let G=stilt?2.76:shop?3.39:.2,fh=office?3.55:3.08,h=G+n*fh,roof=old?0xd4c4ad:0xefefec;
  const tint=/^#[0-9a-f]{6}$/i.test(color)?parseInt(color.slice(1),16):fixed?0xffffff:F.tint22??(old?[0xfffcf7,0xfaf8f9,0xf9ebdd,0xfaefeb,0xfff7eb]:[0xf8faff,0xfffcf8,0xfffaf6,0xffffff,0xf7f8f7])[num%5];
  if(/^#[0-9a-f]{6}$/i.test(rec.form?.color||''))roof=parseInt(rec.form.color.slice(1),16);
@@ -4168,7 +4270,7 @@ function stepWalker(o,dt,f,b,visible){
  // After a crossing the next person turns up at a kerb only while nobody can see it.
  if(!o.here30){if(!hidden30(o.cx,o.cz)){o.walker.visible=false;o.crossing=false;return}o.here30=true}
  if(o.walkTime<0&&!o.diagBusy22&&dt&&clock>o.walkDelay&&(!o.control||o.walkGreen)&&front>(o.control?2.75:14)&&front<max(36,p.v*3.4+12)&&abs(lat)<o.g.rd.width+4.3&&abs(cos(p.a-o.a))>.55){
- if(!o.control&&!map.ground30&&((abs(round(o.cx*17+o.cz*13))+floor(clock/16))%10)>=[0,2,4,6,8,10,7][opts.skill])o.walkDelay=clock+9;
+ if(!o.control&&!map.ground30&&((abs(round(o.cx*17+o.cz*13))+floor(clock/16))%10)>=[0,2,4,6,8,10,10][opts.skill])o.walkDelay=clock+9;
  else if(!frightened21(o,front,lat)&&readyToWalk(o)&&gap22(o)&&(o.walker.visible||!visible||hidden30(o.cx,o.cz)))startWalk28(o)
  }
  let refuge=o.walkTime>=time&&link28(o);
@@ -5293,7 +5395,7 @@ function plan26(hit,amb){
  }
  return {cars,people,dir,q,t,g,swing:(d-q)*dir*ahead<0?1:-1}
 }
-function scene26(hit,{amb,court,jail,reason}){
+function scene26(hit,{amb,court,jail,reason,note}){
  closeScene26();
  let k=plan26(hit,amb);k.T=0;k.hit=hit;k.hidden=[];crash26=k;
  // Passing cars that stand in the way of the police leave the picture.
@@ -5307,7 +5409,7 @@ function scene26(hit,{amb,court,jail,reason}){
   for(let h of k.people){h.obj=rescuer26(h.kind);scene.add(h.obj)}
  }
  let box=document.createElement('div');box.id='over25';box.dir=lang==='he'||lang==='ar'?'rtl':'ltr';
- box.innerHTML='<canvas></canvas><div class="say25"></div><div class="card25" hidden><b>'+CT('over')+'</b><strong>0</strong><p>'+esc(reason)+'</p></div><button type="button">'+CT('go')+'</button>';
+ box.innerHTML='<canvas></canvas><div class="say25"></div><div class="card25" hidden><b>'+CT('over')+'</b><strong>0</strong><p>'+esc(reason)+'</p><p class="sev28">'+esc(note||'')+'</p></div><button type="button">'+CT('go')+'</button>';
  document.body.appendChild(box);document.body.classList.add('crash26');document.getElementById('fine25')?.classList.remove('on');
  let cv=box.querySelector('canvas'),c=cv.getContext('2d'),say=box.querySelector('.say25'),card=box.querySelector('.card25'),btn25=box.querySelector('button'),
  begun=performance.now(),played=new Set(),thinkAt=amb?5.3:4.3,part=2.9,endAt=court?thinkAt+part*(jail?2:1):(amb?5.6:4.4);
@@ -5405,16 +5507,30 @@ function rescueCPU26(proj,poly,add){
   poly('#1d2740',q(-.17,0),q(.17,0),q(.14,.8),q(-.14,.8));poly(coat,q(-.23,.8),q(.23,.8),q(.23,1.45),q(-.23,1.45));poly('#d39a74',q(-.11,1.46),q(.11,1.46),q(.11,1.72),q(-.11,1.72));poly(h.kind==='police'?'#16233f':'#d8272f',q(-.13,1.68),q(.13,1.68),q(.13,1.78),q(-.13,1.78))
  })}
 }
+// Who is least protected in a crash sets how soon the police and the ambulance come.
+// Closing speeds in km/h: [police from, ambulance from, as bad as it gets]. Between the
+// first and the last the severity grows in a straight line, and so do the fine and the
+// sentence. These are game rules shaped by crash studies, not by law.
+const harm28={ped:[0,0,50],scoot:[6,10,55],bike:[8,12,60],moto:[10,15,65],car:[30,30,90]},weak28=['ped','scoot','bike','moto','car'],
+ harmName28=k=>({ped:L('пешеход','הולך רגל','pedestrian'),scoot:L('самокат','קורקינט','e-scooter'),bike:L('велосипед','אופניים','bicycle'),moto:L('мотоцикл','אופנוע','motorcycle'),car:L('машина','רכב','car')})[k];
+function severity28(hit){
+ let t=hit.target,alone=!hit.ped&&(!t||!!t.hard||!!t.parked),other=hit.ped?'ped':alone?'car':[0,'moto','bike','scoot'][t.kind]||'car',mine=['car','moto','bike','scoot'][opts.vehicle],
+ who=weak28.indexOf(other)<weak28.indexOf(mine)?other:mine,[P,A,H]=harm28[who],v=round(hit.closing);
+ return {who,v,P,A,H,alone,S:round(clamp((v-P)/(H-P),0,1)*100),fine:money(800+round(clamp((v-P)/(H-P),0,1)*100)*90)}
+}
 function gameOver25(){
- let hit=impact;
+ let hit=impact,sv=severity28(hit);
  // A light knock is settled between the drivers; a heavy one brings police, ambulance and a court.
- if(!hit.ped&&hit.target?.kind!==8&&hit.closing<30){minorCrash28(hit);return}
+ // A rider who only hits a wall or a parked car is taken to hospital from the ambulance speed.
+ if(!hit.ped&&hit.target?.kind!==8&&sv.v<(sv.alone?sv.A:sv.P)){minorCrash28(hit,sv);return}
  impact=null;hero.body.rotation.x=0;cameraShake=0;
  let speed=abs(hit.p.v)*3.6,force=max(speed,abs(hit.target?.v||0)*3.6),fault=!hit.neutral,
- amb=!!hit.ped||force>=30,court=fault&&(!!hit.ped||speed>=15),jail=court&&(!!hit.ped||speed>=40);
+ amb=!!hit.ped||sv.v>=sv.A||hit.target?.kind===8&&force>=30,court=fault&&(!!hit.ped||speed>=15)&&!(sv.alone&&sv.who!=='car'),jail=court&&!sv.alone&&sv.S>=50;
  run.over=true;run.score=run.points=0;
  finishDrive();
- scene26(hit,{amb,court,jail,reason:fault?hit.why:L('Вина не ваша, но поездка окончена.','לא אשמתך, אבל הנסיעה הסתיימה.','Not your fault, but the trip is over.')})
+ let note=L('Тяжесть','חומרה','Severity')+' '+sv.S+'% ('+harmName28(sv.who)+'): ('+displaySpeed(sv.v)+' − '+displaySpeed(sv.P)+') ÷ ('+displaySpeed(sv.H)+' − '+displaySpeed(sv.P)+') '+speedUnit()+
+  (fault?' · '+CT('fine')+' '+sv.fine:'')+(jail?' · '+L('тюрьма','מאסר','prison')+' '+round(3+(sv.S-50)*.42)+' '+L('мес.','חודשים','months'):'');
+ scene26(hit,{amb,court,jail,note,reason:fault?hit.why:L('Вина не ваша, но поездка окончена.','לא אשמתך, אבל הנסיעה הסתיימה.','Not your fault, but the trip is over.')})
 }
 function stopImpact(){
  if(!impact)return;
@@ -5752,6 +5868,46 @@ let state='home',clock=0,keys={},lastDown=0,ignoreDown=false,backOK=false,pad={}
 const specs=[ // top speed, drive, brake, wheelbase, footprint width and length
  [130,3.45,7.8,2.72,1.89,4.4],[130,4.8,7.3,1.49,.76,2.14],[34,1.66,4.9,1.13,.72,1.74],[25,1.95,4.7,1,.64,1.24]
 ];
+// The player's two-wheelers, with typical power and real top speed for each kind (125 as a
+// Honda PCX, maxi as a Yamaha TMAX, road as an MT-07, sport as an R1, adventure as a BMW
+// R 1300 GS). Nothing in the game goes above 130 km/h.
+// [ru, he, en, power kW, real top, game top, drive, brake, wheelbase, width, length]
+const rides28={
+ 1:[['Скутер 125','קטנוע 125','125 cc scooter',9,105,105,2.7,7,1.32,.74,1.94],
+  ['Макси-скутер 560','מקסי־סקוטר 560','Maxi scooter 560',35,175,130,4.2,7.4,1.58,.78,2.2],
+  ['Дорожный 700','אופנוע כביש 700','Road motorcycle 700',54,210,130,4.8,7.6,1.4,.75,2.09],
+  ['Спортбайк 1000','אופנוע ספורט 1000','Sport bike 1000',147,299,130,6.6,8.2,1.4,.72,2.06],
+  ['Турэндуро 1300','אופנוע אדוונצ׳ר 1300','Adventure 1300',107,200,130,5.6,7.8,1.52,.95,2.21]],
+ 2:[['Городской велосипед','אופני עיר','City bicycle',.08,20,24,1.2,4.2,1.12,.62,1.78],
+  ['Шоссейный велосипед','אופני כביש','Road bicycle',.2,33,38,1.6,4.6,1,.5,1.7],
+  ['Горный велосипед','אופני הרים','Mountain bicycle',.12,23,28,1.4,5.2,1.15,.68,1.8],
+  ['Электровелосипед','אופניים חשמליים','E-bike',.25,25,25,1.8,4.8,1.13,.64,1.82]],
+ 3:[['Личный самокат','קורקינט פרטי','Private e-scooter',.25,25,25,1.9,4.7,1,.62,1.2],
+  ['Прокатный самокат','קורקינט שיתופי','Rental e-scooter',.25,25,25,1.5,4.5,1.04,.64,1.28],
+  ['Мощный самокат','קורקינט עוצמתי','Powerful e-scooter',1.5,55,55,3.4,5,1.06,.66,1.3]]};
+const rideAbout28=[null,
+ [['Автомат, низкий и лёгкий. Для города.','אוטומט, נמוך וקל. לעיר.','Automatic, low and light. A town machine.'],
+  ['Тяжёлый автомат с ветровым стеклом. Быстрый и удобный.','אוטומט כבד עם משקף. מהיר ונוח.','A heavy automatic with a windscreen. Quick and comfortable.'],
+  ['Классический мотоцикл без обтекателя.','אופנוע קלאסי ללא כיסוי.','A classic motorcycle without a fairing.'],
+  ['Обтекатель и низкий руль. Самый резкий разгон.','כיסוי מלא וכידון נמוך. ההאצה החדה ביותר.','Full fairing, low bars. The hardest acceleration.'],
+  ['Высокий, с кофрами. Для дальних поездок.','גבוה, עם ארגזים. לטיולים ארוכים.','Tall, with cases. Made for long trips.']],
+ [['Прямая посадка и корзина. Спокойный и медленный.','ישיבה זקופה וסל. רגוע ואיטי.','Upright seat and a basket. Calm and slow.'],
+  ['Тонкие шины и изогнутый руль. Самый быстрый из велосипедов.','צמיגים דקים וכידון מעוקל. המהיר באופניים.','Thin tyres and drop bars. The fastest bicycle.'],
+  ['Толстые шины. Устойчив, но катится тяжелее.','צמיגים עבים. יציב אך כבד יותר לדיווש.','Fat tyres. Steady, but harder to pedal.'],
+  ['Мотор помогает только до 25 км/ч.','המנוע מסייע רק עד 25 קמ״ש.','The motor helps only up to 25 km/h.']],
+ [['Маленькие колёса: боится ям и бордюров.','גלגלים קטנים: רגיש לבורות ומדרכות.','Small wheels: wary of holes and kerbs.'],
+  ['Тяжелее личного и разгоняется вяло.','כבד מהפרטי ומאיץ לאט.','Heavier than a private one and slow to pull away.'],
+  ['Мощный и быстрый. Такой на дорогах Израиля запрещён.','חזק ומהיר. אסור בכבישי ישראל.','Strong and fast. Not allowed on roads in Israel.']]];
+const rideKind28=v=>rides28[v][opts['ride'+v]]?opts['ride'+v]:v===1?2:0,rideName28=(v=opts.vehicle,k=rideKind28(v))=>{let r=rides28[v][k];return L(r[0],r[1],r[2])};
+// What it takes to ride one in Israel, by motor power.
+function rideRule28(v,k){
+ let kw=rides28[v][k][3];
+ if(v===1)return kw<=11?L('Права A2 (до 11 кВт), с 16 лет','רישיון A2 (עד 11 קילוואט), מגיל 16','Licence A2 (up to 11 kW), from 16'):kw<=35?L('Права A1 (до 35 кВт), с 18 лет','רישיון A1 (עד 35 קילוואט), מגיל 18','Licence A1 (up to 35 kW), from 18'):L('Права A (больше 35 кВт)','רישיון A (מעל 35 קילוואט)','Licence A (over 35 kW)');
+ if(v===3&&k===2)return L('Вне закона: можно не быстрее 25 км/ч и не мощнее 250 Вт','לא חוקי: מותר עד 25 קמ״ש ועד 250 ואט','Illegal: the limit is 25 km/h and 250 W');
+ if(v===3||k===3)return L('С 16 лет, в шлеме, мотор до 250 Вт и 25 км/ч','מגיל 16, עם קסדה, מנוע עד 250 ואט ו־25 קמ״ש','From 16, helmet on, motor up to 250 W and 25 km/h');
+ return L('Права не нужны','לא נדרש רישיון','No licence needed')
+}
+const ridePower28=(v,k)=>{let kw=rides28[v][k][3];return v===1?kw+' '+L('кВт','קילוואט','kW')+' ('+round(kw*1.36)+' '+L('л.с.','כ״ס','hp')+')':'≈'+round(kw*1000)+' '+L('Вт','ואט','W')+(v===2&&k<3?' · '+L('ногами','ברגליים','legs'):'')};
 const autoLength=m=>4.58*[1,1.024,.876][m||0];
 function present(){
  let sp=starts[opts.location];player={x:sp.x,z:sp.z,a:sp.a,y:pitchAt(sp.g,sp.t),v:0,steer:0,brake:0};camAngle=sp.a;lastNear=near(sp.x,sp.z,sp.a,player.y);railReset19();advanceRail19(0);activateSignals(sp.x,sp.z);camZoom=0;
@@ -6041,7 +6197,7 @@ function renderUI(sel){
  if(state==="modelChoices")html=modelChoices();
  if(state==="home"){html=homeUI();first='start'}
  if(state==='regionInfo'){html=regionUI();first='back'}
- if(state==='language'){html=panelUI('language',btn('lang-auto',icon('globe')+'Auto · '+esc(languages[deviceLang()]||deviceLang())+(!opts.lang?icon('check'):''),'wide')+languageRows28()+item('back','back','back','wide'),'languages');first='lang-'+lang}
+ if(state==='language'){html=panelUI('language',btn('lang-auto',icon('globe')+'Auto · '+langLabel28(deviceLang())+(!opts.lang?icon('check'):''),'wide')+languageRows28()+item('back','back','back','wide'),'languages');first='lang-'+lang}
  if(state==='settings'){
  let toggle=(a,k=a)=>btn(a,tr(a)+'<span class="check">'+(opts[k]?icon('check'):'○')+'</span>');
  html=panelUI('settings',quickPick25()+screen25()+adaptButtons21()+refreshButton22()+(!settingsReturn22&&/DriveLocalLite\//.test(navigator.userAgent)?btn('liteSource21',icon('globe')+L('Сайт игры · Lite','אתר המשחק · Lite','Game website · Lite')):'')+item('language','globe')+homeButton30()+(settingsReturn22?'':geoButton()+regionControl())+item('wheel')+assistButton28()+btn('keys18',keyTitle())+btn('log18',historyTitle())+mirrorToggle()+levelsBtn()+weatherBtn()+toggle('traffic')+toggle('left')+item('map','pin','area')+item('info','info','controls')+item('sound',opts.sound?'sound':'mute')+voiceSwitch()+'<p class="wide">'+about28()+'<br>'+tr('caution')+'</p>'+(world26?'<p class="wide">'+L('Стиль','סגנון','Style')+': '+styleName26()+' · GeoNames, CC BY 4.0</p>':'')+item('close','back','back','primary wide'));first='cam25-'+opts.cam
@@ -6070,7 +6226,7 @@ function renderUI(sel){
 btn('provider',icon('switch')+'<bdi>Overpass · '+providers[server].split('/')[0]+'</bdi>','wide')+'<p class="wide" dir="ltr">OpenStreetMap · Photon<br>'+map.lat.toFixed(4)+', '+map.lon.toFixed(4)+' &nbsp; · &nbsp; '+map.B.length+' ▥</p>'+item('close','back','back','wide'));first='load'
  }
  if(state==='pause'){
- html=panelUI('pause',item('menu','menu','menu','wide')+item('resume','resume','resume','primary wide')+levelRow28()+item('settings')+(canFull25()?item('full'):'')+adaptButtons21()+pauseTools21()+item('language','globe')+atlasBtn()+btn('gear',gearLabel()+' · '+(gearReverse()?'D':'R'))+mirrorToggle()+levelsBtn()+weatherBtn()+btn('view',icon('view')+tr('view')+' '+(opts.cam+1)+'/3')+item('sound',opts.sound?'sound':'mute')+voiceSwitch()+item('horn')+item('reset')+btn('lookLeft',icon('back')+L('Взгляд влево','מבט שמאלה','Look left'))+btn('lookRight',icon('arrow')+L('Взгляд вправо','מבט ימינה','Look right'))+item('info','info','controls')+mapButtons()+reportBtn()+studyBtn()+sightBtn()+btn('finishNow',icon('stop')+L('Завершить поездку','סיום הנסיעה','Finish drive'),'wide')+'<p class="wide">'+about28()+'<br>'+tr('caution')+'</p>');first='resume'
+ html=panelUI('pause',item('menu','menu','menu','wide')+item('resume','resume','resume','primary wide')+levelRow28()+item('settings')+(canFull25()?item('full'):'')+adaptButtons21()+pauseTools21()+item('language','globe')+atlasBtn()+btn('gear',gearLabel()+' · '+(gearReverse()?'D':'R'))+mirrorToggle()+levelsBtn()+weatherBtn()+btn('view',icon('view')+tr('view')+' '+(opts.cam+1)+'/3')+item('sound',opts.sound?'sound':'mute')+voiceSwitch()+item('horn')+item('reset')+btn('lookLeft',icon('back')+L('Взгляд влево','מבט שמאלה','Look left'))+btn('lookRight',icon('arrow')+L('Взгляд вправо','מבט ימינה','Look right'))+btn('info',icon('info')+L('Как управлять','איך נוהגים','How to drive'))+mapButtons()+reportBtn()+studyBtn()+sightBtn()+btn('finishNow',icon('stop')+L('Завершить поездку','סיום הנסיעה','Finish drive'),'wide')+'<p class="wide">'+about28()+'<br>'+tr('caution')+'</p>');first='resume'
  }
  if(state==='pause'&&park19){html=panelUI(parkingTitle19(),btn('end19',icon('back')+L('В меню','לתפריט','Home'),'wide')+item('resume','resume','resume','primary wide')+adaptButtons21(true)+item('reset')+btn('view',icon('view')+tr('view'))+tMenuBtn());first='resume'}
  if(state==='pause'&&drill30&&!park19){html=drillPause30();first='resume'}
@@ -7178,6 +7334,7 @@ let lampVariant=0,garageField=0,garageAngle=0;
 const makeList=()=>marques[opts.manufacturer],carSpec=()=>makeList()[opts.series+1],badge=()=>makeList()[0]+' '+carSpec()[0];
 const garageTitle=()=>L('Гараж','מוסך','Garage');
 function prepareCar(){
+ for(let v=1;v<4;v++){let r=rides28[v][rideKind28(v)];specs[v]=[r[5],r[6],r[7],r[8],r[9],r[10]]}
  if(!makeList())opts.manufacturer=0;if(!carSpec())opts.series=0;
  let [nm,m,y,length,width,height]=carSpec();
  opts.carYear=clamp(opts.carYear,y,carEnd());opts.carStyle=m;
@@ -7193,7 +7350,8 @@ function finishPlayerCar(){
 }
 function garageCamera(){
  let port=innerWidth<innerHeight,a=player.a+[.64,2.52,-1.17,-.18][garageAngle],r=port?max(8.1,4.69*innerHeight/innerWidth):max(7.7,13.65*innerHeight/innerWidth)*clamp(specs[0][5]/4.69,.94,1.18);
- camera.position.set(player.x-r*sin(a),player.y+2.17,player.z+r*cos(a));
+ if(opts.vehicle)r*=.55;
+ camera.position.set(player.x-r*sin(a),player.y+(opts.vehicle?1.6:2.17),player.z+r*cos(a));
  camera.lookAt(player.x,player.y+.79,player.z);camera.fov=port?73:39;
  camera.setViewOffset(innerWidth,innerHeight,port?0:-innerWidth*.211,port?innerHeight*.27:0,innerWidth,innerHeight)
 }
@@ -7207,7 +7365,18 @@ function garageValues(f){
  return lacquer.map((_,i)=>'<span class="swatch" style="background:'+inkColor(i)+'"></span>')
 }
 function gCurrent(f){return [opts.manufacturer,opts.series,carEnd()-opts.carYear,opts.paint][f]}
+// The two-wheeler garage: the kinds of the chosen vehicle, its colours and what it can do.
+function rideUI28(){
+ let v=opts.vehicle,k=rideKind28(v),r=rides28[v][k],a=rideAbout28[v][k],fact=(n,x)=>'<span>'+n+'</span><bdi>'+x+'</bdi>';
+ return '<div class="shade"></div><div class="garage ride28" dir="'+(rtl()?'rtl':'ltr')+'"><div class="gHeading"><h2>'+garageTitle()+' · '+tr(vehicles[v])+'</h2>'+circ('gView','view')+'</div>'+
+ '<div class="kinds28">'+rides28[v].map((q,i)=>btn('rkind'+i,'<bdi>'+rideName28(v,i)+'</bdi>'+(i===k?icon('check'):''),i===k?'on':'')).join('')+'</div>'+
+ '<div class="colors" dir="ltr">'+garageValues(3).map((c,i)=>btn('rtint'+i,c,i===(opts.tint??10)?'activePaint':'',garageNames()[3]+' '+(i+1))).join('')+'</div>'+
+ '<div class="facts28">'+fact(L('Мощность','הספק','Power'),ridePower28(v,k))+fact(L('Макс. скорость','מהירות מרבית','Top speed'),displaySpeed(r[4])+' '+speedUnit())+
+ (r[5]<r[4]?fact(L('В игре','במשחק','In the game'),displaySpeed(r[5])+' '+speedUnit()):'')+'<p>'+L(a[0],a[1],a[2])+'</p><p><b>'+L('Израиль','ישראל','Israel')+':</b> '+rideRule28(v,k)+'</p></div>'+
+ btn('gDone',icon('check')+' '+tr('back'),'go')+'</div>'
+}
 function garageUI(){
+ if(opts.vehicle)return rideUI28();
  let s=specs[0],choose=(f,idx)=>btn('gEdit'+f,'<span>'+garageNames()[f]+'</span><bdi>'+garageValues(f)[idx]+'</bdi>'+icon('next'),'gRow');
  return '<div class="shade"></div><div class="garage" dir="'+(rtl()?'rtl':'ltr')+'"><div class="gHeading"><h2>'+garageTitle()+' · '+carCounts+'</h2>'+circ('gView','view')+'</div>'+
  [0,1,2].map(i=>choose(i,gCurrent(i))).join('')+'<div class="colors" dir="ltr">'+garageValues(3).map((c,i)=>btn('paint'+i,c,i===opts.paint?'activePaint':'',garageNames()[3]+' '+(i+1))).join('')+'</div>'+
@@ -7233,6 +7402,7 @@ function carAction(a){
  }else if(a.startsWith('gEdit')){garageField=+a.slice(5);state='modelChoices';renderUI('gPick'+gCurrent(garageField))}
  else if(a.startsWith('gPick'))setTrim(garageField,+a.slice(5));
  else if(a.startsWith('paint'))setTrim(3,+a.slice(5));
+ else if(a.startsWith('rkind')||a.startsWith('rtint')){opts[a[1]==='k'?'ride'+opts.vehicle:'tint']=+a.slice(5);prepareCar();changeVehicle();state='garage';renderUI(a)}
  else if(a==='gView'){garageAngle=(garageAngle+1)%4;renderUI(a)}
  return true
 }
@@ -7435,6 +7605,13 @@ function paintAtlas(){
  let [x,,z]=s.S.p(s.S.w/2,0,0);
  c.fillStyle='#44e1be';c.beginPath();c.arc(X(x),Y(z),4.2,0,TAU);c.fill();textAt(X(x),Y(z)-9,s.title(),13,0,'#96ffe2')
  }}
+ if(k>.03)for(let p of places28()){
+ if(!p[1]||p[0]==='c'&&k<.36)continue;
+ let [x,z]=fromCoordinate(map,p[1],p[2]),u=X(x),v=Y(z);if(u<8||u>w-8||v<8||v>h-8)continue;
+ c.fillStyle=kinds28[p[0]][4];c.beginPath();c.arc(u,v,7.5,0,TAU);c.fill();c.strokeStyle='#fff';c.lineWidth=1.2;c.stroke();
+ c.fillStyle='#fff';c.font='bold 10px Arial';c.textAlign='center';c.fillText(kinds28[p[0]][3],u,v+3.5);
+ if(k>.06)textAt(u,v-12,L(p[3],p[4],p[5]),12,0,'#ffffff')
+ }
  if(map===BAT&&k>.42)for(let [name,type,addr,x,z] of directory){
  let u=X(x),v=Y(z),star=name==='King Shop'||name==='שופרסל דיל'&&addr.includes('אורט');
  if(u<3||u>w-3||v<3||v>h-3||!star&&k<1.12||!name)continue;
@@ -7555,7 +7732,7 @@ function surfaceChunk(ch,b,road,walk){
  let n=word(0),triCount=word(2),size=n<=256?1:2,start=4+n*4;
  function point(k){
  let at=size===1?r.charCodeAt(k):word(k),off=4+4*at;
- return [ch.x-48+(word(off)<<16>>16)/20,ch.z-48+(word(off+2)<<16>>16)/20]
+ let v=[ch.x-48+(word(off)<<16>>16)/20,ch.z-48+(word(off+2)<<16>>16)/20];return BAT.warp28?BAT.warp28(v[0],v[1]):v
  }
  let end=start+triCount*size;
  for(let k=start;k<end;k+=size){
@@ -7996,7 +8173,7 @@ function signalObjects(){
 function phaseAt(o,time){let f=((time+o.offset)%40+40)%40;return f<19.6?0:f<36.7?2:f<39?1:0}
 
 // All traffic follows directed road links. Route decisions are made before the front bumper reaches a node.
-const fleetSizes=[0,12,23,36,48,62,32];
+const fleetSizes=[0,12,23,36,48,62,62];
 opts.skill=clamp(round(Number(opts.skill)||2),1,6);
 let nextEvent=0,trafficStep=0;
 // Reserve space downstream before taking an exit. A queue on a neighbouring road must not spill onto the ring.
@@ -8185,7 +8362,7 @@ function setupTraffic(grow=false){
   purgeCars18();
  }
  if(!opts.traffic||trial||park19||map.ground30)return;
- if(!grow){seed=1753+opts.location;trafficStep=0;nextEvent=[0,90,51,27,16,8,Infinity][opts.skill];nextTraffic=.65;spawnCursor=0}
+ if(!grow){seed=1753+opts.location;trafficStep=0;nextEvent=[0,90,51,27,16,8,8][opts.skill];nextTraffic=.65;spawnCursor=0}
  let p=grow?{g:lastNear.g,t:lastNear.t,x:player.x,z:player.z}:starts[opts.location],limit=fleetSizes[opts.when21?density21(new Date(opts.when21)):opts.skill];
  function add(g,t,dir,truck=false){
  if(traffic.length>=limit||!g)return;
@@ -8212,7 +8389,7 @@ function setupTraffic(grow=false){
  }}
  if(p.g.rd.fast&&p.g.rd.route20){
  // Walk both directions along the actual carriageway before filling the surrounding roads.
- let gap=[0,42,30,22,16,12,15][opts.skill];
+ let gap=[0,42,30,22,16,12,12][opts.skill];
  function along(dist){
  let h=p.g,u=dist+p.t;
  for(let k=0;k<80&&(u<0||u>h.l);k++){
@@ -8255,12 +8432,12 @@ function circulate(){
 }
 function trafficChallenge(){
  let p=player,k=opts.skill;
- nextEvent=clock+[0,95,50,26,16,8,Infinity][k]*(.81+rand()*.36);
+ nextEvent=clock+[0,95,50,26,16,8,8][k]*(.81+rand()*.36);
  if(k===1)return;
  let items=traffic.filter(v=>v.on&&!v.g.circle&&!v.g.rd.fast&&!v.g.rd.ramp&&!v.stalled&&v.v>2&&v.g.l>24&&min(v.t,v.g.l-v.t)>9&&hypot(v.x-p.x,v.z-p.z)>15&&hypot(v.x-p.x,v.z-p.z)<110);
  let score=v=>hypot(v.x-p.x,v.z-p.z)+((v.x-p.x)*sin(p.a)-(v.z-p.z)*cos(p.a)<0?70:0)+(v.g.rd.name===lastNear.g.rd.name?0:26);
  items.sort((a,b)=>score(a)-score(b));
- for(let v of items.slice(0,k===5?2:1)){
+ for(let v of items.slice(0,k>4?2:1)){
  v.wait=clock+2+rand()*k;v.stalled=false;v.slow=1.65+rand()*1.4
  }
 }
@@ -8990,8 +9167,47 @@ function reflectBehind(){
  }ctx.restore()
  }
 }
+const levelNames28=()=>[L('Спокойно','רגוע','Quiet'),L('Обычный день','שגרה','Everyday'),L('Оживлённый город','עיר פעילה','Busy streets'),L('Час пик','שעת העומס','Rush hour'),L('Максимум','אתגר מרבי','Expert'),trialTitle()];
+// What a level really changes: the numbers here are the ones the traffic code uses.
+function levelFacts28(n){
+ let more=[
+  L('Без сюрпризов: машины не тормозят и не ломаются без причины.','בלי הפתעות: רכבים לא נעצרים בלי סיבה.','No surprises: cars do not stop or stall without a reason.'),
+  L('Примерно раз в 50 секунд какая-нибудь машина рядом притормаживает.','בערך כל 50 שניות רכב בסביבה מאט.','About every 50 seconds a car nearby slows down.'),
+  L('Притормаживают раз в 25 секунд. Больше автобусов. На шоссе из пробки лезут в вашу полосу.','האטה כל 25 שניות. יותר אוטובוסים. בכביש מהיר נדחפים לנתיב שלכם.','A slowdown every 25 seconds. More buses. On the highway cars push into your lane out of the queue.'),
+  L('Помеха раз в 15 секунд. На шоссе пробки. Изредка стоит сломанная машина. Чаще выбегают животные.','הפרעה כל 15 שניות. פקקים בכביש מהיר. לפעמים רכב תקוע. בעלי חיים חוצים יותר.','Trouble every 15 seconds. Highway jams. Now and then a stalled car. Animals run out more often.'),
+  L('Помеха раз в 8 секунд, сразу от двух машин. Сломанные машины встречаются чаще.','הפרעה כל 8 שניות, משני רכבים יחד. יותר רכבים תקועים.','Trouble every 8 seconds, from two cars at once. Stalled cars are more common.'),
+  L('Всё из 5-го уровня. Машина впереди резко тормозит без предупреждения. 101 опасная ситуация с разбором: выбегают люди, открываются двери, подрезают.','כל מה שברמה 5. הרכב לפניכם בולם בחדות בלי אזהרה. 101 מצבים מסוכנים עם הסבר: אנשים מתפרצים, דלתות נפתחות, חיתוכים.','All of level 5. The car ahead brakes hard without warning. 101 hazards with a debrief: people run out, doors open, cars cut in.')][n-1];
+ return [L('Машин в потоке: до ','רכבים בתנועה: עד ','Cars around: up to ')+fleetSizes[n],
+  L('Пешеходы на переходах без светофора: ','הולכי רגל במעברים בלי רמזור: ','Walkers at crossings without lights: ')+[20,40,60,80,100,100][n-1]+'%',
+  more,L('Штрафы за ошибки: ×','קנסות על טעויות: ×','Penalties for mistakes: ×')+(.6+.1*n).toFixed(1)]
+}
+// Outside a drive the card waits for OK, and the arrows move between levels. While driving
+// it is a strip at the top that leaves by itself, so it never covers the car.
+let card28;
+function closeLevel28(){
+ let c=card28;if(!c)return;card28=null;clearTimeout(c.t);c.box.remove();if(c.key){removeEventListener('keydown',c.key,true);$('#ui .selected')?.focus?.()}
+}
+function showLevel28(){
+ closeLevel28();
+ let n=opts.skill,live=state==='play',box=document.createElement('div'),b=(k,t,c='')=>'<button type="button" data-k="'+k+'" class="'+c+'">'+t+'</button>';
+ box.id='level28';box.dir=rtl()?'rtl':'ltr';box.className=live?'live':'';
+ box.innerHTML='<div><small>'+levelLabel22()+' '+n+' / 6</small><b>'+levelNames28()[n-1]+'</b><ul>'+levelFacts28(n).filter((t,i)=>!live||i%2===0).map(t=>'<li>'+t+'</li>').join('')+'</ul>'+
+  (live?'':'<nav dir="ltr">'+b('ArrowLeft','‹ '+max(1,n-1),n===1?'off':'')+b('Enter','OK','primary')+b('ArrowRight',min(6,n+1)+' ›',n===6?'off':'')+'</nav>')+'</div>';
+ document.body.appendChild(box);
+ let c=card28={box};
+ if(live){c.t=setTimeout(closeLevel28,9000);return}
+ let born=performance.now();
+ const turn=d=>{let m=clamp(opts.skill+d,1,6);if(m===opts.skill)return;level28(m);renderUI();showLevel28()};
+ c.key=e=>{let k=e.key;if(!['Enter',' ','Escape','Backspace','GoBack','BrowserBack','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(k==='ArrowLeft')turn(-1);else if(k==='ArrowRight')turn(1);else if(!k.startsWith('Arrow')&&!e.repeat&&performance.now()-born>350)closeLevel28()};
+ addEventListener('keydown',c.key,true);
+ for(let e of box.querySelectorAll('button'))e.onclick=()=>{let k=e.dataset.k;if(k==='Enter')closeLevel28();else turn(k==='ArrowLeft'?-1:1)};
+ box.onclick=e=>{if(e.target===box)closeLevel28()};
+ document.activeElement?.blur?.();
+}
 function difficultyUI(){
- let names=[L('Спокойно','רגוע','Quiet'),L('Обычный день','שגרה','Everyday'),L('Оживлённый город','עיר פעילה','Busy streets'),L('Час пик','שעת העומס','Rush hour'),L('Максимум','אתגר מרבי','Expert'),trialTitle()];
+ let names=levelNames28();
  let lines=[L('Мало машин и пешеходов','מעט כלי רכב והולכי רגל','Few vehicles and pedestrians'),L('Редкие замедления','האטות מדי פעם','Occasional slowdowns'),L('Больше переходов и очередей','יותר הולכי רגל ותורים','More crossing pedestrians and queues'),L('Плотный поток и остановки','תנועה צפופה ועצירות','Heavy traffic and stops'),L('Частые помехи и торможения','עיכובים ובלימות תכופות','Frequent hazards and braking'),L('101 ситуация на дороге с разбором','101 מצבים בכביש עם משוב','101 live road scenarios with feedback')];
  return panelUI(wheelLabel(),btn('when21',icon('calendar21')+calendar21(),'wide')+names.map((name,i)=>btn('skill'+(i+1),'<strong>'+(i+1)+'</strong><span>'+name+'<small>'+lines[i]+'</small></span><bdi class="check">'+(opts.skill===i+1?'✓ ':'')+(i===5?'⚡':fleetSizes[i+1])+'</bdi>','wide difficultyRow '+(opts.skill===i+1?'on':''))).join('')+journalButton22()+btn('trialGo',L('Отдельный полигон · 8 упражнений','מגרש סגור · 8 תרגילים','Closed course · 8 drills'),'wide')+'<p class="wide">'+L('Число справа — максимум машин в потоке. Выбор уровня включает движение.','המספר מציין את כמות כלי הרכב המרבית. בחירת רמה מפעילה תנועה.','The number is the traffic limit. Selecting a level enables traffic.')+'</p>')
 }
@@ -9069,8 +9285,8 @@ function featureAction(a){
  if(a==='mirror'){opts.mirror=!opts.mirror;save();if(state!=='play')renderUI('mirror');else reflectBehind();return true}
  if(a==='difficulty'){skillFrom=state;state='difficulty';renderUI();return true}
  if(state==='difficulty'){
- if(/^skill[1-6]$/.test(a)){level28(Number(a.slice(5)))}
- state=skillFrom;renderUI('difficulty');return true
+ let picked=/^skill[1-6]$/.test(a);if(picked){level28(Number(a.slice(5)))}
+ state=skillFrom;renderUI('difficulty');if(picked)showLevel28();return true
  }
  if(a==='examIntro'){testFrom=state;state='examIntro';renderUI();return true}
  if(state.startsWith('exam')){
@@ -9751,7 +9967,20 @@ function regionUI(){
  let group=[302,301,402,618,303,426].map(k=>'<img width="52" height="52" alt="'+k+'" src="'+iconCanvas(k,cc,miles()?30:50).toDataURL()+'">').join('');
  return panelUI(esc(nu),'<div class="wide weatherInfo"><strong>'+side+' · '+speedUnit()+'</strong><div class="regionIcons">'+group+'</div><small>'+txt+'</small></div>'+item('back','back','back','primary wide'))
 }
-function gpsInfo(){return '<small class="wide geoText">'+L('При старте GPS выбирает ближайшую дорогу. За пределами встроенной карты область передаётся в Overpass, последний район хранится на устройстве. Выбор точки вручную выключает автостарт GPS.','GPS בוחר כביש סמוך. מחוץ למפה המובנית האזור נשלח ל־Overpass ונשמר במכשיר. בחירת נקודה ידנית מכבה GPS אוטומטי.','Start on the nearest road by GPS. Beyond the built-in map the area goes to Overpass and the latest district is cached locally. Choosing a start manually turns auto GPS off.')+'</small>'}
+// A TV stays where it is, so its place is remembered. The APK asks before every request,
+// so while the saved place is fresh no request is made at all. A page cannot tell which
+// cable or router it is on, only the kind of link. The GPS button always asks afresh.
+async function gpsRead28(auto){
+ let m=get('gpsfix',{}),now=Date.now(),net=navigator.connection?.type||'',tv=auto&&isRemote21(),saved=m.lat!=null?[m.lat,m.lon]:null;
+ if(tv){
+  if(saved&&now-m.t<(m.net&&net&&m.net!==net?1:net==='ethernet'?30:7)*864e5)return saved;
+  if(m.no&&now-m.no<(m.code===1?7:1)*864e5){if(saved)return saved;throw{code:m.code}}
+ }
+ try{let p=await new Promise((yes,no)=>navigator.geolocation.getCurrentPosition(yes,no,{timeout:13000,maximumAge:0,enableHighAccuracy:true})),{latitude,longitude}=p.coords;
+  set('gpsfix',{lat:latitude,lon:longitude,t:now,net});return[latitude,longitude]}
+ catch(e){if(e.code){set('gpsfix',{...m,no:now,code:e.code});if(tv&&saved)return saved}throw e}
+}
+function gpsInfo(){return '<small class="wide geoText">'+L('При старте GPS выбирает ближайшую дорогу. За пределами встроенной карты область передаётся в Overpass, последний район хранится на устройстве. Выбор точки вручную выключает автостарт GPS. Телевизор помнит место неделю, по кабелю месяц, и всё это время не переспрашивает.','GPS בוחר כביש סמוך. מחוץ למפה המובנית האזור נשלח ל־Overpass ונשמר במכשיר. בחירת נקודה ידנית מכבה GPS אוטומטי. הטלוויזיה זוכרת את המיקום שבוע, בחיבור כבל חודש, ולא שואלת שוב בזמן הזה.','Start on the nearest road by GPS. Beyond the built-in map the area goes to Overpass and the latest district is cached locally. Choosing a start manually turns auto GPS off. A TV remembers its place for a week, a month on a cable, and does not ask again meanwhile.')+'</small>'}
 let geoTime=0,geoBusy=false,geoReady=false,regionFrom='home';
 function gateAction(a){
  if(geoBusy&&['sound','voice','full'].includes(a))return false;
@@ -10684,6 +10913,8 @@ function clean19(q){return q.toLowerCase().replace(/[-–'’"\s.,]+/g,'').repla
 async function searchPlace19(query){
  let k=clean19(query),a22=cityAlias22(k);if(a22)return a22;
  let local=k.replace(/батям|בתים|batyam|ישראל|israel|израиль/g,'').replace(/^(?:ул(?:ица)?|רחוב|street)/,'').replace(/(?:street|st)$/,'');
+ let big=places28().find(p=>p[1]&&[p[3],p[4],p[5],...(p[7]||'').split('|')].some(n=>n&&clean19(n)===k));
+ if(big)return [big[1],big[2],L(big[3],big[4],big[5]),'IL'];
  for(let [name,x,z,t,alt] of landmarks21){
  if(![...t,...alt].some(q=>clean19(q)===k||clean19(q)===local))continue;
  let r=nearest19({R:BAT.R.filter(r=>r[0]===name)},x,z);
@@ -12838,6 +13069,7 @@ function plan21(){
 }
 function details21(ch,b,group){
  cityDetails21(ch,b,group);
+ for(let m of ch.big28||[])bigSign28(m,group,b);
  for(let {x,z,t,g} of ch.hump21||[]){
   let w=g.rd.width-.3;
   for(let i=0;i<12;i++){
@@ -13437,7 +13669,7 @@ function pickCase21(n,dist){
  if(rd.ramp||g.circle||!lanes||rd.type===3||abs(pitchAt(g,t)-player.y)>2||abs(delta(a,player.a))>.23)return;
  let category=rd.fast?'H':rd.type===0&&rd.limit<=40?'R':lanes>1?'M':'C';
  let w=rd.width*2/rd.lanes,offset=clamp(n.q,-rd.width+w/2,rd.width-w/2),[x,z]=pos(g,t,offset*dir),[la,lo]=geo19(map,x,z);
- if(!trackClear19(x,z,6)||sites21.some(([i,j])=>hypot((la-i)*111190,(lo-j)*94420)<(dist>42?43:25)))return;
+ if(!trackClear19(x,z,6)||sites21.slice(opts.skill===6?-6:0).some(([i,j])=>hypot((la-i)*111190,(lo-j)*94420)<(opts.skill===6?18:dist>42?43:25)))return;
  if(hotSigns.some(o=>hypot(o.x-x,o.z-z)<8&&abs(o.y-player.y)<2.7)||traffic.some(v=>v.on&&hypot(v.x-x,v.z-z)<max(6.7,v.len+2.6)&&abs(v.y-player.y)<2.8))return;
  if(abs((x-player.x)*cos(player.a)+(z-player.z)*sin(player.a))>2.25)return;
  if(stop&&(g!==n.g||min(t,g.l-t)<11||rd.one||rd.lanes!==2||rd.type!==0||rd.local||rd.bus?.length||map.R[rd.id][9]&64))return;
@@ -13468,6 +13700,19 @@ function pickCase21(n,dist){
 function rememberCase21(h){
  if(!h.stop){recent21=recent21.filter(i=>i!==h.c[0]).concat(h.c[0]).slice(-96);set('cases-used21',recent21)}
  sites21.push([h.lat,h.lon]);sites21=sites21.slice(-30);set('sites-used21',sites21)
+}
+// Level 6 also uses what is already on the road: the car in front brakes hard without
+// warning, so nothing has to appear out of nowhere.
+function suddenStop28(s){
+ s.brakeAt??=clock+12;
+ if(opts.skill!==6||clock<s.brakeAt||player.v<4||run.assist21)return;
+ let p=player,sn=sin(p.a),cs=cos(p.a),best,near9=46;
+ for(let v of traffic){if(!v.on||v.v<3||v.g.circle||v.kind>=8||abs((v.y||0)-(p.y||0))>2)continue;
+  let x=v.x-p.x,z=v.z-p.z,f=x*sn-z*cs;
+  if(f>9&&f<near9&&abs(x*cs+z*sn)<1.7&&cos(v.a-p.a)>.9){best=v;near9=f}
+ }
+ if(!best)return;
+ s.brakeAt=clock+18+Math.random()*17;best.wait=clock+1.4+Math.random()*1.4;best.slow=0;best.stalled=false
 }
 function sceneStep21(h,dt){
  // Far ahead the scene only waits (a person at the kerb, a car rolling slowly) until the player is close.
@@ -13581,7 +13826,7 @@ function endCase21(h,hit){
  if(!h.stop){seen22.add(id);set('completed22',[...seen22]);set('review22-'+id,words)}
  if(hit&&impact){impact.tip=words;impact.e.tip=words}
  if(!hit){run.notice=4;run.recent=e}
- s.prevDist=run.dist;s.next=clock+(opts.skill===6?7+Math.random()*11:45+Math.random()*45);
+ s.prevDist=run.dist;s.next=clock+(opts.skill===6?5+Math.random()*7:45+Math.random()*45);
  if(!hit)leave30(h);
  clear21()
 }
@@ -13603,7 +13848,8 @@ function safety21(dt){
  if(run.tail>0)s.close+=dt;
  bumpStep21(p,s);
  if(active21){sceneStep21(active21,dt);return}
- if(opts.skill<4||v<(opts.skill===6?2:3)||p.v<0||run.assist21||clock<s.next||run.respawn>0||lastNear.g.rd.ramp||lastNear.g.circle||!opts.traffic||run.dist-s.prevDist<(opts.skill===6?38:220))return;
+ suddenStop28(s);
+ if(opts.skill<4||v<(opts.skill===6?2:3)||p.v<0||run.assist21||clock<s.next||run.respawn>0||lastNear.g.rd.ramp||lastNear.g.circle||!opts.traffic||run.dist-s.prevDist<(opts.skill===6?28:220))return;
  s.next=clock+(opts.skill===6?.58:1.25);
  if(opts.skill<6&&(clock<24||Math.random()>(opts.skill===4?.12:.22)))return;
  let D=max(16,v*(1.72+Math.random()*.7)+v*v/10+6),h;
@@ -13655,15 +13901,125 @@ function calUI21(){
 function address21(){
  return '<p class="wide">'+L('Введите адрес или место одной строкой. Например, Израиль, Бат-Ям, Шикма 42.','הקלידו כתובת או מקום, למשל ישראל, בת ים, השקמה 42.','Enter an address or place, e.g. Israel, Bat Yam, HaShikma 42.')+'</p>'
 }
+// Large places of Gush Dan: hospitals, universities, malls; health-fund clinics come from the Bat Yam places.
+// Coordinates are from each place's Wikipedia page. A row with latitude 0 is found online by its Hebrew
+// name or address the first time it is chosen, then remembered. Adding a place is adding one line.
+const big28=[
+ ['h',32.03528,34.76306,'Больница Вольфсон','בית חולים וולפסון','Wolfson Medical Center','','вольфсон|волфсон|וולפסון|wolfson'],
+ ['h',32.04715,34.84511,'Больница Шиба (Тель ха-Шомер)','שיבא תל השומר','Sheba Medical Center','','шиба|тельхашомер|שיבא|תלהשומר|sheba|telhashomer'],
+ ['h',32.08056,34.79,'Больница Ихилов','איכילוב','Ichilov (Sourasky)','','ихилов|איכילוב|ichilov'],
+ ['h',32.09,34.8675,'Больница Бейлинсон','בית חולים בילינסון','Beilinson (Rabin)','','бейлинсон|בילינסון|beilinson'],
+ ['h',32.085,34.8441,'Маайней ха-Ешуа','מעייני הישועה','Mayanei Hayeshua','','מעיניהישועה'],
+ ['h',0,0,'Ассута Рамат ха-Хаяль','אסותא רמת החייל','Assuta Ramat HaHayal','הברזל 20 תל אביב','ассута|אסותא|assuta'],
+ ['h',0,0,'Больница Шамир (Асаф ха-Рофе)','שמיר אסף הרופא','Shamir (Assaf Harofeh)','בית חולים שמיר אסף הרופא','асафхарофе|אסףהרופא'],
+ ['h',0,0,'Детская больница Шнайдер','בית חולים שניידר','Schneider Children’s Hospital','','шнайдер|שניידר|schneider'],
+ ['h',0,0,'Медцентр Герцлии','הרצליה מדיקל סנטר','Herzliya Medical Center'],
+ ['u',32.1125,34.805,'Тель-Авивский университет','אוניברסיטת תל אביב','Tel Aviv University','','tau'],
+ ['u',32.06778,34.8425,'Университет Бар-Илан','אוניברסיטת בר אילן','Bar-Ilan University','','барилан|בראילן|barilan'],
+ ['u',32.01432,34.77382,'Технологический институт Холона','מכון טכנולוגי חולון','Holon Institute of Technology','','hit'],
+ ['u',32.17658,34.83563,'Университет Райхмана','אוניברסיטת רייכמן','Reichman University','','райхман|רייכמן|reichman|idc'],
+ ['u',0,0,'Колледж Тель-Авив—Яффо','המכללה האקדמית תל אביב יפו','Academic College of Tel Aviv–Yaffo'],
+ ['u',0,0,'Колледж Афека','מכללת אפקה','Afeka College','','афека|אפקה|afeka'],
+ ['u',0,0,'Колледж Шенкар','שנקר','Shenkar College','שנקר רמת גן','шенкар|shenkar'],
+ ['u',0,0,'Колледж менеджмента, Ришон','המכללה למנהל ראשון לציון','College of Management'],
+ ['m',32.07462,34.79187,'Азриэли','עזריאלי תל אביב','Azrieli Center','','азриэли|азриели|עזריאלי|azrieli'],
+ ['m',32.0752,34.77484,'Дизенгоф-центр','דיזנגוף סנטר','Dizengoff Center'],
+ ['m',32.11222,34.79583,'Каньон Рамат-Авив','קניון רמת אביב','Ramat Aviv Mall'],
+ ['m',0,0,'Каньон Аялон','קניון איילון','Ayalon Mall'],
+ ['m',0,0,'ТЦ TLV Fashion Mall','קניון TLV','TLV Fashion Mall','TLV Fashion Mall תל אביב'],
+ ['m',0,0,'Каньон Гиватаим','קניון גבעתיים','Givatayim Mall'],
+ ['m',0,0,'Каньон Холон','קניון עזריאלי חולון','Azrieli Mall Holon'],
+ ['m',0,0,'Каньон ха-Захав, Ришон','קניון הזהב','HaZahav Mall','קניון הזהב ראשון לציון'],
+ ['m',0,0,'Каньон ха-Гадоль, Петах-Тиква','הקניון הגדול פתח תקווה','Ofer Grand Mall'],
+ ['m',0,0,'Каньон Шива а-Кохавим','קניון שבעת הכוכבים','Seven Stars Mall']
+];
+const kinds28={h:['Больницы','בתי חולים','Hospitals','H','#c8332d'],u:['Вузы','מכללות','Colleges','U','#5f48a8'],m:['ТЦ','קניונים','Malls','M','#a85f10'],c:['Поликлиники','מרפאות','Clinics','+','#167548']};
+const funds28={'כללית':['Клалит','Clalit'],'מכבי':['Маккаби','Maccabi'],'מאוחדת':['Меухедет','Meuhedet'],'לאומית':['Леумит','Leumit']};
+let cat28='',clinics28=null;
+function places28(){
+ if(!clinics28){
+  let rows=directory.filter(d=>d[1]==='clinic').map(d=>[d[3],d[4],Object.keys(funds28).find(f=>d[0].includes(f)),d[2]]).filter(d=>d[2]);
+  rows.push([1503,-606,'מכבי','כצנלסון 37']);
+  let named={R:BAT.R.filter(r=>r[1])};
+  clinics28=rows.map(([x,z,f,addr])=>{
+   let r=nearest19(named,x,z).r,[ru,en]=funds28[f],he=addr||r[1];
+   return ['c',...geo19(BAT,x,z),ru+' · '+(r[2]||r[0]),f+' · '+he,en+' · '+r[0]]
+  })
+ }
+ let found=get('big28',{});
+ return big28.map(p=>!p[1]&&found[p[5]]?[p[0],...found[p[5]],...p.slice(3)]:p).concat(clinics28)
+}
+function bigUI28(){
+ let [la,lo]=geo19(map,player.x,player.z);
+ let list=places28().map((p,i)=>({p,i,d:p[1]?hypot((p[1]-la)*111190,(p[2]-lo)*94420):1e9})).filter(q=>!cat28||q.p[0]===cat28).sort((a,b)=>a.d-b.d);
+ return panelUI(L('Крупные места','מקומות מרכזיים','Big places'),'<div class="wide cats28">'+
+  [['',L('Все','הכל','All')],...Object.entries(kinds28).map(([k,v])=>[k,L(...v.slice(0,3))])].map(([k,n])=>btn('bcat28-'+k,n,k===cat28?'active21':'')).join('')+'</div>'+
+  list.map(({p,i,d})=>btn('big28-'+i,'<b class="mark28" style="background:'+kinds28[p[0]][4]+'">'+kinds28[p[0]][3]+'</b><span>'+esc(L(p[3],p[4],p[5]))+'<small>'+(d<1e9?(d/1000).toFixed(1)+' '+L('км','ק״מ','km'):L('найдётся через интернет','יימצא ברשת','found online'))+'</small></span>','wide st21')).join('')+item('back','back','back','wide'))
+}
+async function pickBig28(i){
+ let p=places28()[i],k=++request21;
+ if(!p)return;
+ if(!p[1]){
+  notice(tr('load')+' …',0);
+  try{
+   let r=await searchPlace19(p[6]||p[4]);if(Array.isArray(r[0]))r=r.find(q=>q[3]==='IL')||r[0];
+   // Accept only an answer inside Gush Dan.
+   if(!(abs(r[0]-32.07)<.3&&abs(r[1]-34.83)<.25))throw 0;
+   let found=get('big28',{});found[p[5]]=[+r[0],+r[1]];set('big28',found);p=[p[0],+r[0],+r[1],...p.slice(3)]
+  }catch{if(k===request21&&state==='big28')notice(L('Не нашлось: нужен интернет. Можно отметить точку на карте.','לא נמצא: נדרש אינטרנט. אפשר לסמן במפה.','Not found: internet is needed. You can mark it on the map.'),3600);return}
+  if(k!==request21||state!=='big28')return
+ }
+ setGoal21([p[1],p[2],L(p[3],p[4],p[5]),'IL'])
+}
+// A name board on the kerb of the road that passes a large place.
+function planBig28(){
+ if(activeCountry()!=='IL')return;
+ for(let p of places28()){
+  if(!p[1])continue;
+  let [x,z]=fromCoordinate(map,p[1],p[2]),R=p[0]==='c'?70:260;
+  if(!around(wayGrid,x,z,R).length)continue;
+  let near28=[];
+  for(let g of around(wayGrid,x,z,R,true)){
+   if(g.circle||g.l<3)continue;
+   let t=clamp((x-g.A.x)*g.s-(z-g.A.z)*g.c,0,g.l),[a,b]=pos(g,t),d=hypot(a-x,b-z);
+   if(d<R)near28.push({g,t,d})
+  }
+  place:for(let {g,t} of near28.sort((a,b)=>a.d-b.d).slice(0,12)){
+   let side=g.rd.one?Math.sign(g.rd.one):Math.sign((x-g.A.x)*g.c+(z-g.A.z)*g.s)||1;
+   for(let shift of [0,-7,7,-15,15])for(let s of g.rd.one?[side]:[side,-side]){
+    if(t+shift<0||t+shift>g.l)continue;
+    let [u,v]=pos(g,t+shift,s*(g.rd.width+2.2)),y=pitchAt(g,t+shift);
+    if(y>3||roadMask20(u,v,y,1.3)||!trackClear19(u,v,1.6))continue;
+    (cell(u,v).big28??=[]).push({u,v,y,a:g.a,p});break place
+   }
+  }
+ }
+}
+function bigSign28(m,group,b){
+ let {u,v,y,a,p}=m,k=kinds28[p[0]],W=p[0]==='c'?2.2:3.6,H=W*.36,Y=y+2.9;
+ rod(b,0x768588,[u,y,v],[u,Y,v],.07,.06,6);
+ let tex=texture(512,184,c=>{
+  c.fillStyle='#14467f';c.fillRect(0,0,512,184);c.strokeStyle='#fff';c.lineWidth=7;c.strokeRect(6,6,500,172);
+  c.fillStyle='#fff';c.fillRect(22,44,96,96);c.fillStyle=k[4];c.textAlign='center';c.font='bold 80px Arial';c.fillText(k[3],70,121);
+  c.fillStyle='#fff';c.font='bold 50px Arial';c.fillText(p[4],314,82,356);c.fillStyle='#cfe4ff';c.font='bold 34px Arial';c.fillText(p[5],314,138,356)
+ });
+ let geo=new T.PlaneGeometry(W,H),mat=new T.MeshBasicMaterial({map:tex});
+ // Readable from both directions.
+ for(let turn of [0,1]){
+  let o=new T.Mesh(geo,mat),out=turn?-.02:.02;
+  o.position.set(u-sin(a)*out,Y+H/2,v+cos(a)*out);o.rotation.y=-a+turn*pi;o.userData.board=true;group.add(o)
+ }
+}
 const railBtn21=()=>btn('stations21',icon('train21')+rail21Label());
 function menu21(){
  if(state==='when21')return [calUI21(),'use21'];
  if(state==='stations21')return [panelUI(rail21Label(),'<p class="wide">'+L('В радиусе 235 м над путями · авто, пешком или без подтверждения в OSM. Вход может быть в стороне.','גשר מעל המסילה בטווח 235 מ׳ לפי OSM. הכניסה עשויה להיות במקום אחר.','OSM bridge over tracks within 235 m. Actual entrance may differ.')+'</p>'+
  stations21.map((s,i)=>btn('station21-'+i,'<span>'+esc(trainName21(s))+'<small>'+esc(s[2])+' · '+(s[5]&1?L('автомост','גשר כביש','road bridge'):'')+(s[5]===3?' + ':'')+(s[5]&2?L('пешеходный','גשר הולכי רגל','footbridge'):'')+(!s[5]?L('мост не подтверждён','לא אומת גשר','unconfirmed'):'')+(s[7]?L(' · без движения',' · ללא שירות',' · inactive'):'')+'</small></span>','st21')).join('')+item('back','back','back','wide')),'station21-0'];
+ if(state==='big28'){let h=bigUI28();return [h,(h.match(/data-action="(big28-\d+)"/)||[0,'back'])[1]]}
  if(state==='dest21')return [panelUI(where21(),address21()+
  '<input dir="auto" autocomplete="off" class="wide" type="text" id="query" data-action="text" placeholder="'+esc(L('Адрес, название или координаты','כתובת, שם או מיקום','Address, name or coordinates'))+'" value="'+esc(query21)+'">'+
  btn('load',icon('flag21')+L('Найти','חיפוש','Find'),'primary')+btn('say21',icon('voice')+L('Продиктовать','הכתבה','Dictate'))+
- options21.map((q,i)=>btn('pick21-'+i,icon('pin')+esc(q[2]),'wide')).join('')+btn('atlas',icon('move')+atlasName())+railBtn21()+
+ options21.map((q,i)=>btn('pick21-'+i,icon('pin')+esc(q[2]),'wide')).join('')+btn('big28',icon('pin')+L('Больницы, вузы, ТЦ, поликлиники','בתי חולים, מכללות, קניונים, מרפאות','Hospitals, colleges, malls, clinics'),'wide')+btn('atlas',icon('move')+atlasName())+railBtn21()+
  (goal21?btn('clear21',icon('cross')+L('Отменить маршрут','ביטול ניווט','Clear route'),'wide'):'')+
  '<p class="wide">'+L('Рядом · маршруты по связанным дорогам. Полный граф встроен для Гуш-Дана.','יעדים באזור על רשת הכבישים הזמינה. מפת גוש דן מובנית.','Local suggestions. Routing uses connected streets and the built-in Gush Dan network.')+'</p>'+
  starts.map((sp,i)=>btn('to21-'+i,esc(nameSpot(sp)))).join('')+item('back','back','back','wide')),options21.length?'pick21-0':'text'];
@@ -13721,7 +14077,14 @@ function menuAction21(a){
   }
   if(a==='pinDrive'&&atlasFrom==='map'&&near(atlas.x,atlas.z).d>215){let p=geo19(map,atlas.x,atlas.z);state='map';renderUI();loadMap(false,false,[...p,p.map(x=>x.toFixed(4)).join(', '),'']);return true}
  }
+ if(state==='big28'){
+  if(back){request21++;state='dest21';renderUI('big28')}
+  else if(a.startsWith('bcat28-')){cat28=a.slice(7);renderUI(a)}
+  else if(a.startsWith('big28-'))pickBig28(+a.slice(6));
+  return true
+ }
  if(state==='dest21'){
+  if(a==='big28'){request21++;state='big28';renderUI();return true}
   if(back){request21++;state=destFrom21;renderUI('dest21');back28();return true}
   if(a==='clear21'){setGoal21(null);return true}
   if(a==='load'){destination21();return true}
@@ -14054,7 +14417,7 @@ function pick25(a){
  if(m[1]==='cam'){opts.cam=n;save();dirty=true}
  else if(m[1]==='veh')swapVehicle25(n);
  else level28(n)
- renderUI(a);return true
+ renderUI(a);if(m[1]==='lvl')showLevel28();return true
 }
 // In the middle of a drive only the model is rebuilt: the player stays where he is.
 function swapVehicle25(n){
@@ -14146,7 +14509,7 @@ function mapUI21(){
  let active=opts.google21&&gmKey21?'embed':opts.wideMap?'wide':'mini';
  function pickMap(a,k,title){return btn(a,title+(active===k?' ✓':''),active===k?'active21':'')}
  return panelUI(mapTitle21()+' · Google Maps',
- pickMap('mini21','mini',L('Мини-карта','מפה קטנה','Mini-map'))+pickMap('gameMap21','wide',L('Карта игры рядом','מפת המשחק בצד','Large game map'))+
+ pickMap('mini21','mini',L('Мини-карта','מפה קטנה','Mini-map'))+pickMap('gameMap21','wide',L('Большая карта игры','מפת משחק גדולה','Large game map'))+
  btn('embedMap21','Google Maps '+L('рядом','בצד','alongside')+(active==='embed'?' ✓':''),'wide '+(active==='embed'?'active21':''))+
  btn('googlePoint','Google Maps ↗')+btn('street','Street View ↗')+
  btn('survey21',icon('pin')+L('Автосверка OSM','עדכון OSM אוטומטי','Auto-correct via OSM')+' · '+(opts.survey21?'✓':'○'),'wide')+
@@ -14360,10 +14723,10 @@ function launch22(){
  row(start+dest,'where22')+
  row(key('difficulty','wheel',levelLabel22()+' '+opts.skill+' / 6')+key('roadSix22',null,'6  ·  '+streetTitle22(),seen22.size+' / '+cases21.length+'   '+L('ситуаций','מצבים','hazards'),chosen(opts.skill===6))+key('when21','calendar21',opts.when21?opts.when21.slice(5).replace('T',' '):calendar21()),'level22')+
  row(vehicles.map((k,i)=>key('v'+i,k,tr(k),'',chosen(i===opts.vehicle))).join(''),'vehicle22')+
- row(key('model','car',opts.vehicle===0?badge():garageTitle(),'', 'model22')+key('controls21','stick22',touch?L('Руль','הגה','Wheel'):ctrlTitle21()),'config22')+
+ row(key('model',vehicles[opts.vehicle],opts.vehicle===0?badge():rideName28(),'', 'model22')+key('controls21','stick22',touch?L('Руль','הגה','Wheel'):ctrlTitle21()),'config22')+
  row(key('park19','park21',parkingTitle19())+key('study','lesson',studyTitle())+key('course30','wheel',courseShort30(),courseBadge30(),chosen(learner30())),'config22 learn30')+
  row(key('time22',null,formatTime(DRIVE_SECONDS),'',chosen(!opts.mode))+key('free22',null,'∞','',chosen(opts.mode)+' inf22')+btn('start',tr('drive')+icon('arrow'),'primary start22'),'run22')+
- '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.12.0</small>'+credit
+ '</main><div class="help foot22">'+(touch?'<span>'+L('Руль слева · Педали справа','היגוי משמאל · דוושות מימין','Steer left · Pedals right')+'</span>':'<span><kbd>↑ ↓</kbd>'+tr('gas')+' / '+tr('brake')+'</span><span><kbd>← →</kbd>'+tr('steer')+'</span><span><kbd>OK</kbd>'+tr('pause')+'</span>')+'</div><small class="version22">2.13.0</small>'+credit
 }
 syms.stick22='M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0';
 function dashKey22(dx,dy){
@@ -14374,7 +14737,7 @@ function dashKey22(dx,dy){
 }
 function refreshButton22(){
  let web=/^https?:$/.test(location.protocol)&&location.hostname!=='drivelocal.invalid'&&!/DriveLocal(Lite|TV|Mobile)\//.test(navigator.userAgent);
- return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.12.0','wide'):'<small class="wide">'+esc(title28(lang))+' 2.12.0</small>'
+ return web?btn('fresh22',icon('globe')+L('Загрузить заново с сайта','טעינה מחדש מהאתר','Reload from website')+' · 2.13.0','wide'):'<small class="wide">'+esc(title28(lang))+' 2.12.0</small>'
 }
 function tools22(a){
  if(pick25(a)||pick28(a)||profile28(a))return true;
@@ -14387,8 +14750,7 @@ function tools22(a){
  if(state==='home'){
   settingsReturn22='';
   if(a==='time22'||a==='free22'||a==='mode'){opts.mode=a==='mode'?1-opts.mode:+(a==='free22');save();renderUI(opts.mode?'free22':'time22');return true}
-  if(a==='roadSix22'){opts.skill=6;opts.traffic=true;save();setupTraffic();renderUI('start');notice(L('Уровень 6 · Начните обычную поездку','רמה 6 · התחילו בנסיעה רגילה','Level 6 · Start a normal drive'));return true}
-  if(a==='model'&&opts.vehicle){opts.vehicle=0;changeVehicle()}
+  if(a==='roadSix22'){opts.skill=6;opts.traffic=true;save();setupTraffic();renderUI('start');showLevel28();return true}
  }
  if(a==='settings'&&['play','pause'].includes(state)){
   settingsReturn22=state;if(state==='play')pause();state='settings';renderUI();return true
@@ -14693,7 +15055,7 @@ function planStreet22(add){
   add(x,z,data=>avenueTree(data,x,z,h,true,narrow))
  }
  for(let g of segments){
-  if(g.rd.fast||g.rd.ramp||g.circle||g.l<13||pitchAt(g,g.l/2)>.22)continue;
+  if(g.rd.fast||g.rd.ramp||g.circle||g.l<13||pitchAt(g,g.l/2)>.22||map===BAT&&g.rd.name==='Komemiyut')continue;
   if(/Ben[ -]Gurion|בן גוריון/i.test(g.rd.name+' '+g.rd.he)){
    for(let t=7;t<g.l-5;t+=16){
     let side=g.c>0?-1:1,[x,z]=pos(g,t,(edgeWidth(g,t,side)+1.82)*side),[la,lo]=geo19(map,x,z);
@@ -14871,7 +15233,7 @@ async function loadMap(gps,drive=false,chosen19=null){
  let token=++mapToken;notice((gps?'GPS · ':'')+tr('load')+' …',0);try{
  let query=($('#query')?.value||'').trim(),lat,lon,countryHint='',street19,num19,label=query,geo=query.match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);
  if(chosen19){[lat,lon,label,countryHint]=chosen19}
- else if(gps){let p=await new Promise((yes,no)=>navigator.geolocation.getCurrentPosition(yes,no,{timeout:13000,maximumAge:0,enableHighAccuracy:true}));lat=p.coords.latitude;lon=p.coords.longitude;label=lat.toFixed(3)+', '+lon.toFixed(3)}
+ else if(gps){[lat,lon]=await gpsRead28(drive);label=lat.toFixed(3)+', '+lon.toFixed(3)}
  else if(geo){lat=+geo[1];lon=+geo[2];label=lat.toFixed(3)+', '+lon.toFixed(3)}
  else if(query.length>=2){let q=await searchPlace19(query);if(token!==mapToken)return;
  if(Array.isArray(q[0])){search19=q;state="search19";renderUI("place19-0");return}
@@ -15352,7 +15714,8 @@ function pick28(a){
  }
  let m=/^lvl28-([1-6])$/.exec(a);if(!m)return false;
  level28(+m[1]);$('#pick28')?.remove();
- if(state==='pause')renderUI(a);else if(state==='play'){updateHUD();notice(levelLabel22()+' '+opts.skill+'/6')}
+ if(state==='pause')renderUI(a);else if(state==='play')updateHUD();
+ showLevel28();
  return true
 }
 // Standing or crawling on a clear road: a car pulls up behind and sounds its horn; then it costs points.
@@ -15462,8 +15825,8 @@ function money(usd){
 }
 // A light knock: the other driver gets out and walks over, insurance and a fine settle it, the drive goes on.
 let minor28=null;
-function minorCrash28(hit){
- const p=hit.p,t=hit.target,car=!t.hard,force=hit.closing,fault=!hit.neutral,cost=money(250+force*75),fine=money(60+force*12);
+function minorCrash28(hit,sv){
+ const p=hit.p,t=hit.target,car=!t.hard,force=hit.closing,fault=!hit.neutral,cost=money(250+force*75),fine=money(60+force*12*({ped:3,scoot:2.5,bike:2,moto:1.5,car:1})[sv.who]);
  impact=null;hero.body.rotation.x=0;cameraShake=0;clearKeys();
  let k={t0:performance.now(),hit,obj:null,run};
  if(car&&renderer){
@@ -15475,7 +15838,7 @@ function minorCrash28(hit){
  let box=document.createElement('div');box.id='minor28';box.dir=rtl()?'rtl':'ltr';
  let delta=hit.e.delta||0;
  box.innerHTML='<div><b>'+CT('minor')+'</b><p class="say">'+esc(CT(!car?'property':fault?'yours':'mine'))+'</p><p>'+esc(hit.why)+'</p><p class="sum">'+CT('damage')+': <bdi>'+cost+'</bdi><br>'+
-  (fault?CT('fine')+': <bdi>'+fine+'</bdi>':CT('theirs'))+(delta?' · <bdi>'+signed(delta)+'</bdi> '+CT('points'):'')+'</p><button type="button">'+CT('go')+'</button></div>';
+  (fault?CT('fine')+': <bdi>'+fine+'</bdi>':CT('theirs'))+(delta?' · <bdi>'+signed(delta)+'</bdi> '+CT('points'):'')+'</p><p><small>'+harmName28(sv.who)+': '+L('удар','פגיעה','impact')+' <bdi>'+displaySpeed(sv.v)+'</bdi>, '+L('полиция с','משטרה מ־','police from')+' <bdi>'+displaySpeed(sv.alone?sv.A:sv.P)+' '+speedUnit()+'</bdi></small></p><button type="button">'+CT('go')+'</button></div>';
  document.body.appendChild(box);
  const key=e=>{if(state!=='play')return;if(['Enter',' ','Escape','Backspace','GoBack','BrowserBack','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&performance.now()-k.t0>1200&&!e.key.startsWith('Arrow'))closeMinor28()}};
  k.key=key;k.box=box;minor28=k;addEventListener('keydown',key,true);
@@ -15525,7 +15888,11 @@ function usersUI28(){
 function meetUI28(){
  const m=meet28||(meet28={step:0,id:user28}),pickRow=list=>list.map(([a,t])=>btn(a,t,'wide')).join('');
  let title=L('Давайте познакомимся','בואו נכיר','Let us get to know you'),body,first;
- if(m.step===0){
+ if(m.step<0){
+  title=tr('language')+(lang==='en'?'':' · Language');
+  let top=[lang,...likely28().filter(k=>k!==lang)],row=k=>btn('mlang-'+k,langLabel28(k)+(lang===k?icon('check'):''),lang===k?'on':'');
+  body=top.map(row).join('')+'<hr class="wide">'+Object.keys(languages).filter(k=>!top.includes(k)).sort((a,b)=>languages[a].localeCompare(languages[b])).map(row).join('');first='mlang-'+lang
+ }else if(m.step===0){
   body='<p class="wide">'+L('Три-четыре вопроса, чтобы подобрать уровень и подсказки. Это можно пропустить.','כמה שאלות קצרות כדי להתאים את הרמה וההדרכה. אפשר לדלג.','A few questions to choose your level and coaching. You can skip them.')+'</p>'+intro30()+'<div class="wide acts30">'+
    pickRow([['meetYes28',L('Да, давайте','כן, קדימה','Yes, go on')],['meetSkip28',L('Пропустить','דילוג','Skip')]])+'</div>';first='meetYes28'
  }else if(m.step===1){
@@ -15543,8 +15910,10 @@ function meetUI28(){
   title=L('Чем вы обычно ездите?','במה אתה נוסע בדרך כלל?','What do you usually drive?');
   body=vehicles.map((k,i)=>btn('ride28-'+i,icon(k)+'<span>'+tr(k)+'</span>','wide')).join('');first='ride28-0'
  }
- return ['<div class="dialog"><section class="sheet" dir="'+(rtl()?'rtl':'ltr')+'"><div class="head"><h2>'+title+'</h2>'+circ('back','cross')+'</div><div class="list">'+body+'</div></section></div>'+credit,first]
+ return ['<div class="dialog"><section class="sheet" dir="'+(rtl()?'rtl':'ltr')+'"><div class="head"><h2>'+title+'</h2>'+circ('back','cross')+'</div><div class="list'+(m.step<0?' languages':'')+'">'+body+'</div></section></div>'+credit,first]
 }
+// A second driver's language must not stay with the one who was playing before.
+function restoreLang28(m){if(m?.was&&m.id!==user28){opts.lang=m.was[0];lang=m.was[1];save()}}
 function finishMeet28(){
  const m=meet28;meet28=null;
  let list=users28(),u=list.find(u=>u.id===m.id);if(!u)list.push(u={id:m.id,name:''});
@@ -15558,6 +15927,7 @@ function finishMeet28(){
   if(m.vehicle!=null)set28.vehicle=m.vehicle
  }
  if(m.id!==user28){
+  if(m.was){set28.lang=opts.lang;restoreLang28(m)}
   stash28(list);u.prefs={...list.find(x=>x.id===user28).prefs,...set28};
   set('users28',list);try{localStorage.setItem('drl2.user28',JSON.stringify(m.id))}catch(e){}
   Object.assign(opts,u.prefs);save();location.reload();return
@@ -15572,8 +15942,8 @@ function profile28(a){
  if(a==='users28'){if(state!=='home')return true;state='users28';renderUI();return true}
  if(state==='users28'){
   if(a==='back'||a==='close'){state='home';renderUI();return true}
-  if(a==='newUser28'){let id=1+Math.max(0,...users28().map(u=>u.id));meet28={step:1,id};state='meet28';renderUI();return true}
-  if(a==='meetAgain28'){meet28={step:1,id:user28,name:users28().find(u=>u.id===user28)?.name||''};state='meet28';renderUI();return true}
+  if(a==='newUser28'){let id=1+Math.max(0,...users28().map(u=>u.id));meet28={step:-1,id};state='meet28';renderUI();return true}
+  if(a==='meetAgain28'){meet28={step:-1,id:user28,name:users28().find(u=>u.id===user28)?.name||''};state='meet28';renderUI();return true}
   if(a==='dropUser28'&&user28){
    let list=users28().filter(u=>u.id!==user28);set('users28',list);
    try{for(let k of Object.keys(localStorage))if(k.startsWith('drl2.u'+user28+'.'))localStorage.removeItem(k);localStorage.setItem('drl2.user28','0')}catch(e){}
@@ -15585,10 +15955,12 @@ function profile28(a){
  }
  if(state!=='meet28'||!meet28)return false;
  const m=meet28,go=n=>{m.step=n;renderUI();return true};
+ if(a.startsWith('mlang-')){m.was??=[opts.lang,lang];lang=opts.lang=a.slice(6);save();endVoice();return go(m.id===user28&&!get('users28',null)?0:1)}
  if(a==='back'||a==='close'){
-  if(m.step>(m.id===user28&&!get('users28',null)?0:1))return go(m.step===5&&m.license!=='learn'?3:m.step-1);
+  // Only the very first start has the welcome step (0); other drivers go from the language to the name.
+  if(m.step>=0){let fresh=m.id===user28&&!get('users28',null);return go(m.step===5&&m.license!=='learn'?3:m.step===1&&!fresh?-1:m.step-1)}
   if(!get('users28',null))set('users28',[{id:user28,name:''}]);
-  meet28=null;state='home';renderUI();return true
+  restoreLang28(m);meet28=null;state='home';renderUI();return true
  }
  if(a==='meetYes28')return go(1);
  if(a==='meetSkip28'){m.name='';finishMeet28();return true}
@@ -15660,8 +16032,11 @@ function likely28(){
  return [...new Set([...(opts.langUse||[]),lang,...device,...country,'en'])].filter(k=>dict[k]).slice(0,5)
 }
 const usedLang28=k=>{opts.langUse=[k,...(opts.langUse||[]).filter(x=>x!==k)].slice(0,3)};
+// Every language is named in its own script and in English.
+const english28=Object.fromEntries('en:English|ru:Russian|he:Hebrew|es:Spanish|zh:Chinese|ar:Arabic|fr:French|pt:Portuguese|de:German|it:Italian|ja:Japanese|ko:Korean|hi:Hindi|tr:Turkish|id:Indonesian|vi:Vietnamese|pl:Polish|fa:Persian|bn:Bangla|ur:Urdu|th:Thai|sw:Swahili|ka:Georgian|uk:Ukrainian|ro:Romanian|nl:Dutch|el:Greek|cs:Czech|hu:Hungarian|sv:Swedish|da:Danish|no:Norwegian|fi:Finnish|bg:Bulgarian|sr:Serbian|hr:Croatian|sk:Slovak|lt:Lithuanian|lv:Latvian|et:Estonian|am:Amharic|hy:Armenian|az:Azerbaijani|kk:Kazakh|uz:Uzbek|ms:Malay|tl:Filipino|ta:Tamil|te:Telugu|mr:Marathi'.split('|').map(x=>x.split(':')));
+const langLabel28=k=>'<span class="lname"><bdi>'+(languages[k]||k)+'</bdi>'+(english28[k]&&english28[k]!==languages[k]?'<small dir="ltr">'+english28[k]+'</small>':'')+'</span>';
 function languageRows28(){
- let first=likely28(),row=k=>btn('lang-'+k,languages[k]+(lang===k?icon('check'):''),lang===k?'on':'');
+ let first=likely28(),row=k=>btn('lang-'+k,langLabel28(k)+(lang===k?icon('check'):''),lang===k?'on':'');
  return first.map(row).join('')+'<hr class="wide">'+Object.keys(languages).filter(k=>!first.includes(k)).sort((a,b)=>languages[a].localeCompare(languages[b])).map(row).join('')
 }
 // Languages without recorded clips are read by the device's own voice, when it has one.
@@ -16536,9 +16911,9 @@ function action30(a){
 }
 // The TV remote arrives through driveKey, not as key events, so the cards that wait for OK must be told as well.
 function overlayKey30(k,d,r){
- let o=minor28&&state==='play'?minor28:crash26;
+ let o=card28?.key?card28:minor28&&state==='play'?minor28:crash26;
  if(!d||!o?.key||!['Enter',' ','Escape','Backspace','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return false;
- if(o!==minor28&&k.startsWith('Arrow'))return false;
+ if(o!==card28&&o!==minor28&&k.startsWith('Arrow'))return false;
  o.key({key:k,repeat:r,preventDefault(){},stopImmediatePropagation(){}});return true
 }
 // Said once in a while when a high kerb holds the car, so the driver knows to back away.
@@ -16554,7 +16929,7 @@ async function boot(){
  for(let t of ['keydown','keyup'])addEventListener(t,hush,true);
  await paint(62);profile21();setupRenderer();resize();await paint(64);map=initial19();configureCountry();materials();await paint(68);
  for(let p of buildSteps28())await paint(p);
- await paint(97);present();await paint(99);fetchSky(true);if(!get('users28',null)){state='meet28';meet28={step:0,id:user28}}renderUI();updateSignals(0);updateTraffic(0);project();load28(100);
+ await paint(97);present();await paint(99);fetchSky(true);if(!get('users28',null)){state='meet28';meet28={step:-1,id:user28}}renderUI();updateSignals(0);updateTraffic(0);project();load28(100);
  for(let t of ['keydown','keyup'])removeEventListener(t,hush,true);
  $('#load').style.opacity=0;window.driveReady=true;requestAnimationFrame(frame)
 }
