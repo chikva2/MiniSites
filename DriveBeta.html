@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101c28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="application-name" content="DriveLocal">
 <meta name="drivelocal-shell" content="1">
-<meta name="drivelocal-version" content="3.2.0">
+<meta name="drivelocal-version" content="3.3.0">
 <title>Real Road</title>
 <!-- Embedded map data © OpenStreetMap contributors, available under the Open Database License (ODbL) v1.0. https://www.openstreetmap.org/copyright
 The data set, including all modifications, is embedded as gzip-compressed base64 JSON under id="bat-data". The atlas under metro19 uses 1 km gzip/base64 cells of roads (decimetres), blocks, signals, fuel and parks (metres). The packed index19 holds railways, places and fuel. Both with origin 32.0154,34.7386, 94420 m per longitude degree and 111200 m per latitude degree. Coordinates are [east,south] in metres from the lat/lon origin. R: roads [name, local, ru, oneWay, class, maxspeed, points, lanes, half width, road features, optional deck heights], B: buildings [floors,color,points], S: signals, C: shore, A: addresses, P: parks, Z: city outlines. Road-skin is derived from the above geometry. Edges are delta-encoded in 5 cm units. Directory entries include source identifiers and local coordinates. Data from Geofabrik, via OSM. Weather by Open-Meteo (CC BY 4.0).
@@ -1919,7 +1919,15 @@ function planSlips26(){
 // A right-turn slip and the two streets it cuts across enclose a triangle that is pavement on the ground, with a
 // painted wedge leading to it and an arrow in the slip. Without it the asphalt runs together into one wide patch.
 let isles31=[];
+// What was worked out from the streets alone is kept with the map: coming back to it skips the slow part.
+const plans32=new WeakMap();
+function planOf32(){
+ let stamp=map.R.length+':'+segments.length+':'+(opts.left?1:0),p=plans32.get(map);
+ if(!p||p.stamp!==stamp)plans32.set(map,p={stamp,runs:new Map(),isles:null});
+ return p
+}
 function planIsles31(){
+ let kept=planOf32();if(kept.isles){isles31=kept.isles.map(o=>({...o,chain:o.chain.map(i=>segments[i])}));return}
  isles31=[];
  const street=g=>!g.rd.fast&&!g.rd.ramp&&!g.rd.rail&&!g.rd.local;
  let cells=new Map();
@@ -2002,6 +2010,7 @@ function planIsles31(){
   let tip=ring[0];for(let v of ring)if(hypot(v[0]-N1.x,v[1]-N1.z)<hypot(tip[0]-N1.x,tip[1]-N1.z))tip=v;
   isles31.push({x:cx,z:cz,y,ring,tip,from:[N1.x,N1.z],chain,L,side:turn(first.a,chain.at(-1).a)<0?-1:1})
  }
+ kept.isles=isles31.map(o=>({...o,chain:o.chain.map(g=>segments.indexOf(g))}))
 }
 // A traced outline with its wobbles taken out: straight sides stay straight.
 function straighten31(ring,tol){
@@ -2408,7 +2417,7 @@ function buildScene(deferCars=false){for(let step of buildSteps28(deferCars));}
 // The same work in stages, so that the loading bar can move between them.
 function* buildSteps28(deferCars=false){
  if(world){visibleChunks.clear();scene.remove(world);world.traverse(o=>{if(o.userData.trafficShell||o.userData.pedRig)return;if(o.geometry)o.geometry.dispose();if(o.userData.board){o.material.map.dispose();o.material.dispose()}if(o.material?.transparent)o.material.dispose()})}
- world=new T.Group();scene.add(world);homes={};seed=398;roadData();protectDistrict();chooseWorld26();let savedPoint=get('chosenRoad',null);
+ world=new T.Group();scene.add(world);homes={};seed=398;roadData();protectDistrict();chooseWorld26();crowdTick32(true);let savedPoint=get('chosenRoad',null);
  if(savedPoint?.at===map.lat+','+map.lon&&!pinpoint)pinpoint=[savedPoint.x,savedPoint.z];
  starts=region();if(map!==BAT&&pinpoint&&savedPoint?.at===map.lat+','+map.lon){let sp=gpsSpot(...pinpoint);if(sp)starts.push({...sp,gps:false,picked:true})}
  if(!starts[opts.location])opts.location=0;
@@ -2784,7 +2793,7 @@ function taxiText26(obj,D){
 }
 // A three-wheeled cab: auto-rickshaw, tuk-tuk, keke or bajaj, with a driver and often passengers.
 function tuk26(b,v){
- let [,body,hood]=TUK26[activeCountry()]||TUK26.IN,dark=0x1d232b,skin=[0x8d5a3b,0xa8754f,0x6f4630,0xc28b64][v%4];
+ let [,body,hood]=TUK26[activeCountry()]||TUK26.IN,dark=0x1d232b,skin=tone32(v)[0];
  wheel(b,0,.23,-1.02,.23,.11,false);for(let d of [-1,1])wheel(b,d*.6,.23,.72,.23,.13,false);
  box(b,dark,0,.27,.1,1.02,.12,1.9);box(b,body,0,.38,.77,1.28,.52,.86);box(b,body,0,.38,-.86,.62,.5,.34);box(b,body,0,.38,-.98,.34,.34,.22);
  box(b,0xfff1c4,0,.72,-1.1,.17,.14,.05);
@@ -2825,7 +2834,7 @@ function rider(b,t,v=0,own=null){
   y=M?(sport?.82:tour?.98:step?.97:.896):S?1.113:road?.98:1.014,coat=own?0x23262c:[0x254663,0xc0392b,0x23262c,0x2e7d4f,0xe0b400,0xff642d,0x6b4b8a,0xd9dde2][(v*3+t)%8];
  const cc=activeCountry(),frame=own?own.color:[0xe04923,0x1c4e9c,0x171b21,0x2e8b57,0xc9ced4,0xf2b134,0x8e1b2c,0x5b2c83][(v+t*2)%8],frame2=shade(frame,1.14),
   pants=[0x344356,0x202428,0x6a5238,0x3c5a7a,0x55585c][(v*2+t)%5],pants2=shade(pants,.9),helmet=[0xf8efe6,0x171b21,0xd7232b,0x1c4e9c,0xf2c500,0x2e8b57][(v*5+2)%6],
-  skin=['IN','PK','BD','LK','NP'].includes(cc)?[0x8d5a3b,0xa8754f,0x7a4c33][v%3]:['NG','KE','TZ','UG','GH','ET','RW','CD','CM','SN','ML','AO','MZ','ZA'].includes(cc)?[0x6f4630,0x54341f,0x8a5a3c][v%3]:[0xc28b64,0xae7956,0xd9a47e,0x8a5a3c][v%4],
+  [skin,crown]=tone32(v*3+t),
   // In Israel a helmet is compulsory on an e-scooter and an e-bike.
   bare=!own&&!M&&v%3===2&&!(cc==='IL'&&(S||v%2===0));
  for(let z of [-L,L]){wheel(b,0,R,z,R,M?(step?.14:sport?.19:.213):S?(fast?.11:.075):mtb?.11:road?.04:.062,true,!M);if(!M)wheel(b,-.003,R,z,R,mtb?.1:.059,true,true)}
@@ -2861,7 +2870,7 @@ function rider(b,t,v=0,own=null){
  if(shared){box(b,frame,0,.19,0,.2,.06,L*1.6);box(b,frame,0,y+.02,-L+.03,.2,.16,.07);box(b,0x171b21,0,y+.16,-L+.05,.09,.02,.13)}
  if(fast){box(b,frame,0,.2,.04,.26,.07,L*1.5);globe(b,0xfff2b0,0,.62,-L-.04,.06,.05,.04);box(b,0xff251b,0,.3,L+.1,.14,.05,.03)}
  rod(b,coat,hip,neck,.155,.223,10);globe(b,0x273343,0,(hip[1]+ny)/2+.04,(hip[2]+neck[2])/2+.09,.168,.233,.095);globe(b,skin,0,ny+.095,neck[2]-.038,.128,.165,.147);
- if(bare)globe(b,[0x1c1614,0x5a3b22,0x2b2320][v%3],0,ny+.178,neck[2]-.02,.14,.11,.16,10,5);else globe(b,helmet,0,ny+.187,neck[2]-.061,.166,M?.196:.118,.192,13,6);
+ if(bare)globe(b,crown,0,ny+.178,neck[2]-.02,.14,.11,.16,10,5);else globe(b,helmet,0,ny+.187,neck[2]-.061,.166,M?.196:.118,.192,13,6);
  if(M)globe(b,0x182635,0,ny+.189,neck[2]-.175,.163,.09,.103);
  if(!own&&M&&k<3&&v%4===1){ // a courier's box
   let c=cc==='IL'?0x009de0:['IN','BD','PK'].includes(cc)?0xe23744:['ES','IT','PT','PE','AR','KE','UA','PL'].includes(cc)?0xffc244:0x15201c;
@@ -4352,7 +4361,160 @@ const walkStyles=(()=>{
  return out
 })();
 // Children take the looks of people who could pass for one.
-const KIDS31=walkStyles.map((v,i)=>i).filter(i=>{let f=SHAPES31[walkStyles[i].shape%48];return f.age!=='old'&&f.hair!=='bald'&&!f.beard&&f.head!=='hijab'&&f.carry!=='shopping'});
+const KIDS31=walkStyles.map((v,i)=>i).filter(i=>i%5===0&&[walkStyles[i].shape,walkStyles[i].shape%48].every(k=>{let f=SHAPES31[k];return f.age!=='old'&&f.hair!=='bald'&&!f.beard&&f.head!=='hijab'&&f.carry!=='shopping'}));
+// ----- People of each place (3.3): four skin tones, four hair colours, shares by country, city and district -----
+// The shares are set by hand for the look of the game. They are not census figures.
+const SKIN4=[0xf2cdae,0xd6a076,0xa66f4a,0x5c3a28],HAIR4=[0x17120f,0x4a3020,0xc8a25a,0x8e3b1e];
+// Percent. Skin: light, medium, brown, dark. Hair: black, brown, fair, red, for light and medium skin; brown and
+// dark skin goes with black hair, now and then dark brown.
+const MIX32={nordic:[[85,8,4,3],[8,40,46,6]],west:[[72,13,7,8],[18,52,24,6]],irish:[[87,6,3,4],[12,46,28,14]],
+ east:[[90,6,2,2],[16,56,25,3]],south:[[50,40,7,3],[50,42,6,2]],north:[[52,18,15,15],[30,46,19,5]],
+ latin:[[18,36,38,8],[72,24,3,1]],cone:[[62,28,7,3],[40,47,11,2]],carib:[[32,23,24,21],[70,23,6,1]],
+ arab:[[14,50,30,6],[78,19,2,1]],india:[[3,17,58,22],[95,3,1,1]],eastasia:[[64,32,2,2],[94,4,1,1]],
+ seasia:[[12,46,38,4],[94,4,1,1]],stan:[[28,54,16,2],[80,17,2,1]],caucasus:[[46,48,4,2],[70,27,2,1]],
+ africa:[[2,3,15,80],[94,4,1,1]],safrica:[[10,9,20,61],[50,35,13,2]],oceania:[[68,19,8,5],[25,50,19,6]],
+ israel:[[44,42,9,5],[50,42,6,2]],other:[[40,30,20,10],[55,35,8,2]]};
+const GROUP32=Object.fromEntries(('nordic:SE NO FI DK IS EE LV LT;west:GB FR NL BE DE CH AT LU;irish:IE;east:PL CZ SK HU SI HR RO BG RS BA MK AL ME XK MD UA BY RU;south:IT ES PT GR MT CY;north:US CA;latin:MX CO PE EC BO GT HN SV NI PA CR VE PY;cone:AR CL UY;carib:BR CU PR DO JM BS BB;arab:TR LB JO SY IR IQ EG MA DZ TN LY PS SD YE SA AE QA KW BH OM;india:IN PK BD LK NP AF MV BT;eastasia:CN JP KR TW HK MO MN;seasia:VN TH KH LA MM MY ID PH SG BN;stan:KZ KG UZ TJ TM AZ;caucasus:GE AM;africa:NG GH KE TZ UG ET RW CD CM SN ML AO MZ CI ZM ZW MG;safrica:ZA NA BW;oceania:AU NZ FJ NC PF MU;israel:IL').split(';').flatMap(s=>{let [g,l]=s.split(':');return l.split(' ').map(c=>[c,g])}));
+// Local and religious dress: percent of men / of women who wear it. The rest wear everyday clothes.
+const dress32=s=>Object.fromEntries((s||'').split(' ').filter(Boolean).map(t=>{let [k,v]=t.split(':');return [k,+v]}));
+const WEAR32=Object.fromEntries(('SA|thobe:65|abaya:78 hijab:14;AE|thobe:30 kurta:8|abaya:32 hijab:18 sari:5;QA|thobe:40 kurta:8|abaya:45 hijab:20;KW|thobe:45|abaya:32 hijab:25;BH|thobe:30|abaya:28 hijab:30;OM|thobe:45 turban:10|abaya:40 hijab:35;YE|thobe:30 turban:10|abaya:70 hijab:25;'
+ +'EG|robe:10|hijab:62 abaya:6;JO|thobe:6|hijab:58;PS|thobe:4|hijab:64;IQ|thobe:12|abaya:25 hijab:45;SY|thobe:5|hijab:52;LB||hijab:20;TR||hijab:40;IR||hijab:88 abaya:8;MA|robe:15|robe:25 hijab:40;DZ|robe:8|hijab:58;TN|robe:5|hijab:38;LY|robe:15|hijab:70;SD|thobe:55 turban:15|robe:60;'
+ +'ID||hijab:54;MY|kurta:6|hijab:50;BN|kurta:8|hijab:60;PK|kurta:65|kurta:50 hijab:24;BD|kurta:24 sarong:15|sari:38 kurta:22 hijab:22;IN|kurta:18 turban:5|sari:40 kurta:28;LK|sarong:16|sari:34;NP|kurta:10|sari:28 kurta:20;AF|kurta:55 turban:35|abaya:60 hijab:35;MV||hijab:55;BT|robe:35|robe:45;'
+ +'MM|sarong:45 monk:3|sarong:60;TH|monk:3|;KH|monk:3 conical:5|sarong:25 conical:6;LA|monk:3|sarong:35;VN|conical:8|conical:20;'
+ +'NG|print:30|print:45;GH|print:26|print:42;SN|robe:28|print:45 hijab:25;ML|robe:28 turban:10|print:45 hijab:20;CI|print:20|print:36;CM|print:18|print:30;CD|print:18|print:35;TZ|kurta:6|print:25 hijab:25;KE|print:8|print:18 hijab:10;UG|print:8|print:24;'
+ +'BO|turban:0|andean:30;PE||andean:10;EC||andean:8;JP|suit:30|suit:20;KR|suit:26|suit:18;HK|suit:22|suit:18;SG|suit:14 kurta:4|suit:10 hijab:10 sari:4;CN|suit:8|suit:6;TW|suit:10|suit:8;'
+ +'US|suit:9 kippah:2|suit:7 hijab:2;CA|suit:8 turban:3 kippah:1|suit:6 hijab:3;GB|suit:10 turban:2 kurta:3|suit:8 hijab:7 sari:2;FR|suit:8 kippah:1|suit:6 hijab:6;DE|suit:8|suit:6 hijab:6;BE|suit:8|suit:6 hijab:8;NL|suit:8|suit:6 hijab:6;CH|suit:12|suit:9 hijab:3;AT|suit:8|suit:6 hijab:4;'
+ +'IL|kippah:14 haredi:4 suit:2|snood:8 hijab:8').split(';').map(s=>{let [cc,m,f]=s.split('|');return [cc,{m:dress32(m),f:dress32(f)}]}));
+const PLAIN32='suit:5';
+// Israel town by town: name, latitude, longitude, radius (km), skin shares, men, women.
+const ISRAEL32=('Bat Yam|32.017|34.750|2|48,38,8,6|kippah:9 haredi:1|snood:4 hijab:1;Holon|32.012|34.780|2.4|44,43,9,4|kippah:13 haredi:2|snood:6 hijab:1;Jaffa|32.050|34.755|1.4|30,44,20,6|kippah:5 thobe:2|hijab:32;'
+ +'South Tel Aviv|32.057|34.778|1.1|26,24,12,38|kippah:6|hijab:5 snood:3;Tel Aviv|32.078|34.781|3.6|60,30,6,4|kippah:5 haredi:1 suit:8|snood:2 suit:6;Ramat Gan|32.077|34.815|2|48,40,9,3|kippah:18 haredi:3 suit:8|snood:10 suit:5;'
+ +'Bnei Brak|32.088|34.834|1.5|60,32,6,2|haredi:70 kippah:28|snood:88;Petah Tikva|32.089|34.886|3.5|44,40,10,6|kippah:22 haredi:5|snood:15 hijab:1;Herzliya|32.166|34.840|3|58,32,7,3|kippah:8 suit:6|snood:3;Raanana|32.183|34.875|3|58,32,7,3|kippah:24|snood:12;'
+ +'Rishon LeZion|31.964|34.800|4.5|46,39,10,5|kippah:11 haredi:1|snood:5;Rehovot|31.894|34.809|3|38,40,11,11|kippah:24 haredi:6|snood:16 hijab:2;Netanya|32.321|34.855|4|42,36,10,12|kippah:18 haredi:5|snood:12;'
+ +'Ashdod|31.802|34.645|5|46,36,10,8|kippah:18 haredi:14|snood:16;Ashkelon|31.668|34.571|4|40,40,11,9|kippah:16 haredi:3|snood:10;Beersheba|31.252|34.791|6|36,42,14,8|kippah:14 haredi:3 thobe:4|snood:9 hijab:8;'
+ +'Lod|31.951|34.892|2|30,42,18,10|kippah:14 haredi:3|snood:9 hijab:24;Ramla|31.928|34.868|2|30,42,20,8|kippah:14 haredi:2|snood:9 hijab:22;East Jerusalem|31.783|35.236|1.7|22,54,22,2|thobe:8|hijab:64;'
+ +'Mea Shearim|31.789|35.222|.8|62,32,5,1|haredi:88 kippah:10|snood:95;Jerusalem|31.773|35.205|8|42,42,13,3|haredi:22 kippah:30|snood:26 hijab:14;Haifa|32.800|34.990|7|54,34,9,3|kippah:8 haredi:3 suit:4|snood:6 hijab:10;'
+ +'Nazareth|32.701|35.300|3|26,56,17,1|thobe:3|hijab:42;Umm al-Fahm|32.518|35.153|3|22,56,21,1|thobe:4|hijab:72;Rahat|31.393|34.755|3|8,40,44,8|thobe:12|hijab:60 abaya:18;Eilat|29.557|34.950|5|44,40,12,4|kippah:8|snood:4')
+ .split(';').map(s=>{let [name,lat,lon,r,skin,m,f]=s.split('|');return {name,lat:+lat,lon:+lon,r:+r,skin:skin.split(',').map(Number),m:dress32(m),f:dress32(f)}});
+// Towns abroad whose streets are more mixed, or less, than their country.
+const TOWN32=Object.fromEntries(('London:54,17,13,16 Birmingham:50,24,13,13 Manchester:62,17,10,11 Paris:56,19,10,15 Marseille:46,32,13,9 Brussels:56,24,9,11 Antwerp:64,20,8,8 Amsterdam:64,18,8,10 Rotterdam:60,20,9,11 Berlin:76,16,4,4 '
+ +'New+York:40,22,18,20 Los+Angeles:36,32,22,10 San+Francisco:48,35,11,6 Chicago:42,18,14,26 Miami:32,36,18,14 Atlanta:36,9,13,42 Detroit:20,8,12,60 Baltimore:30,10,15,45 New+Orleans:32,9,17,42 Houston:36,24,20,20 Honolulu:26,48,20,6 '
+ +'Toronto:48,22,20,10 Vancouver:52,32,13,3 Dubai:14,32,42,12 Abu+Dhabi:15,34,40,11 Doha:12,30,44,14 Singapore:40,34,23,3 Kuala+Lumpur:22,44,32,2 Salvador:14,16,30,40 Rio+de+Janeiro:38,22,24,16 São+Paulo:52,23,16,9 '
+ +'Johannesburg:10,6,15,69 Cape+Town:18,14,40,28 Durban:10,22,20,48 Sydney:60,26,9,5 Melbourne:62,25,8,5 Auckland:52,24,19,5').split(' ').map(s=>{let [n,v]=s.split(':');return [n.replaceAll('+',' '),v.split(',').map(Number)]}));
+// Quarters known by their name.
+const QUARTER32=[[/chinatown|little tokyo/i,[62,32,3,3],[92,5,2,1]],[/little india/i,[6,18,62,14],[94,4,1,1]],[/harlem|brixton|little haiti/i,[14,12,22,52]],[/little havana/i,[30,42,18,10],[66,28,5,1]]];
+const hash32=s=>{let h=2166136261;for(let c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
+// Every district leans its own way; all four tones and colours stay present everywhere.
+function lean32(a,key,d,low){
+ let v=a.map((x,i)=>max(low,x*(1-d+2*d*(hash32(key+':'+i)%1000)/999))),t=v.reduce((s,x)=>s+x,0);
+ return v.map(x=>x*100/t)
+}
+const groupMix32=cc=>MIX32[GROUP32[cc]]||MIX32.other;
+const lands32=new Map();
+function countryPeople32(cc){
+ let p=lands32.get(cc);
+ if(!p){let [skin,hair]=groupMix32(cc),w=WEAR32[cc]||{m:dress32(PLAIN32),f:dress32(PLAIN32)};lands32.set(cc,p={skin,hair,m:w.m,f:w.f})}
+ return p
+}
+// place: {cc, town, quarter, style, cell}
+function people32(place){
+ let {cc,town='',quarter='',style='',cell=''}=place,base=countryPeople32(cc),skin=base.skin,hair=base.hair,m={...base.m},f={...base.f},key=cc+'|'+town+'|'+quarter+'|'+cell;
+ if(cc==='IL'){
+  let t=ISRAEL32.find(t=>t.name===town);
+  if(t){skin=t.skin;m={...t.m};f={...t.f};if(['Bat Yam','Ashdod','Haifa','Netanya'].includes(t.name))hair=[40,45,12,3]}
+ }else{
+  if(TOWN32[town])skin=TOWN32[town];
+  let q=QUARTER32.find(q=>q[0].test(quarter));if(q){skin=q[1];hair=q[2]||hair}
+  const scale=k=>{for(let o of [m,f])for(let d in o)if(d!=='suit')o[d]*=k};
+  if(style==='medina'||/medina|old city|walled city/i.test(quarter))scale(1.35);
+  if(style==='glass_cbd'||/financial|city of london|\bcbd\b|downtown|marunouchi/i.test(quarter)){scale(.7);m.suit=(m.suit||0)+22;f.suit=(f.suit||0)+16}
+ }
+ for(let o of [m,f]){
+  for(let d in o)o[d]*=1-.2+.4*(hash32(key+d)%1000)/999;
+  let t=Object.values(o).reduce((s,x)=>s+x,0);if(t>96)for(let d in o)o[d]*=96/t
+ }
+ return {key,skin:lean32(skin,key+'s',.25,2),hair:lean32(hair,key+'h',.25,1),m,f}
+}
+const share32=(a,u)=>{let s=0;for(let i=0;i<a.length-1;i++){s+=a[i];if(u*100<s)return i}return a.length-1};
+// Hair that goes with the skin.
+const hairFor32=(tone,p,u)=>tone>1?HAIR4[u<.93?0:1]:HAIR4[share32(p.hair,u)];
+// Drivers, riders and people at tables: a skin and a hair colour out of the shares of the place.
+function tone32(q,p=countryPeople32(activeCountry())){
+ let tone=share32(p.skin,(q*.8191725134+.31)%1);return [SKIN4[tone],hairFor32(tone,p,(q*.5497004779+.17)%1)]
+}
+// Colours of local dress: top, trousers (the skirt, or the warm layer over a robe), headcloth or wrap.
+const BRIGHT32=[0xd7263d,0xf3a32e,0x1f7a4d,0x2457c5,0x8a5cf6,0xffd23f,0xe0567f,0x158b94],DARK32=[0x1c2333,0x26282e,0x17191d,0x3a3f4a,0x2b3a55];
+const CLOTH32={thobe:[[0xf5f3ea,0xf2efe4,0xfaf9f3],[0x5a5148,0x2c3444,0x6c6e72],[0xf8f8f4,0xf8f8f4,0xc0392b]],
+ abaya:[[0x16161b,0x1d1b24,0x101014],[0x2a2430,0x1b2230,0x33282e],[0x16161b,0x2a2430,0x3a2a33,0x24303a]],
+ robe:[[0x8a6a4a,0x41566e,0xd9d2c0,0x6d3b45,0x4f6b46],DARK32,[0xf1ead8,0x41566e,0x6d3b45]],
+ sari:[BRIGHT32,BRIGHT32,BRIGHT32],kurta:[[0xf3f0e4,0xd4ecf4,0x95b550,0xf2c668,0x2e86ab,0x9a4d43,0x8d9ba8],[0xe9e4d8,0x304962,0x41464f],BRIGHT32],
+ print:[BRIGHT32,BRIGHT32,BRIGHT32],sarong:[null,[0x7b2d3a,0x2e4a7d,0x4f6b46,0x6b4f3a,0x1f6f73],null],turban:[null,null,[0xf2f0e8,0xd7263d,0x2457a6,0x1d1d22,0xf3a32e]],
+ hijab:[null,null,[0xc9ada7,0x214a65,0x4e3444,0x16161b,0xe9e4f0,0x9a4d43,0x158b94]],haredi:[[0x111115],[0x15151a],[0x111115]],
+ snood:[[0x425785,0x7c5b98,0x7a1f3d,0x384d48,0x2b3a55,0xc9ada7],[0x24334b,0x1a1a1d,0x3a3f4a],[0x425785,0x7a1f3d,0x16161b,0x6b4f3a]],
+ modest:[[0x425785,0x7c5b98,0xf2c668,0x158b94,0xfaf9f3],[0x24334b,0x1a1a1d,0x41566e],null],suit:[DARK32,DARK32,null],monk:[[0xe8791c],[0xc9600f],[0xe8791c]],
+ andean:[BRIGHT32,[0x7b2d3a,0x2e4a7d,0x4f6b46],[0xf2c668,0x9a4d43,0xd7263d]],conical:[null,null,null],kippah:[null,null,[0x17191d,0x1c2f6b,0xf4f4f0,0x3a3f4a]]};
+const MODEST32=['haredi','snood','modest'];
+// Full local dress stays itself in every weather; a warm layer goes over it in the cold.
+const WHOLE32=['thobe','abaya','robe','sari','kurta','print','andean','haredi','monk','suit'];
+function dressUp32(f,d){
+ if(d==='thobe'){f.top='robe';f.low='longskirt';f.head='ghutra';f.placket=true}
+ else if(d==='abaya'){f.top='robe';f.low='longskirt';f.head='hijab';f.hair='short'}
+ else if(d==='robe'){f.top='robe';f.low='longskirt';if(f.fem){f.head='hijab';f.hair='short'}else f.placket=true}
+ else if(d==='hijab'){f.head='hijab';f.hair='short';if(f.top==='dress'){f.top='robe';f.low='longskirt'}else{if(f.top==='tank'||f.top==='tee')f.top='sweater';if(f.low==='shorts'||f.low==='skirt')f.low='long'}}
+ else if(d==='sari'){f.top='tee';f.low='longskirt';f.drape=true}
+ else if(d==='kurta'){f.top='kurta';f.low='long';f.drape=f.fem}
+ else if(d==='print'){if(f.fem){f.top='robe';f.low='longskirt';f.head='wrap'}else{f.top='kurta';f.low='long'}}
+ else if(d==='sarong'){f.low='longskirt';if(f.top==='tank'||f.top==='dress')f.top='shirt'}
+ else if(d==='turban')f.head='turban';
+ else if(d==='kippah')f.head='kippah';
+ else if(d==='conical')f.head='conical';
+ else if(d==='haredi'){f.top='coat';f.low='long';f.head='blackhat';f.collar=true;f.beard=f.age!=='teen';f.sport=f.phones=false}
+ else if(d==='snood'){f.head='beanie';f.top='sweater';f.low='longskirt';f.sport=f.phones=false}
+ else if(d==='modest'){f.top='sweater';f.low='longskirt'}
+ else if(d==='suit'){f.top='jacket';f.low='long';f.collar=true;f.sport=false}
+ else if(d==='monk'){f.top='robe';f.low='longskirt';f.head=null;f.hair='buzz';f.beard=f.phones=false;f.carry=null}
+ else if(d==='andean'){f.top='sweater';f.low='longskirt';f.head='sunhat';f.drape=true}
+ f.stripes=false
+}
+// Colours each of the 3000 looks for one place. A look keeps its own draw, so shares change it only when they must.
+const BASE32=walkStyles.slice();
+function colour32(p){
+ for(let i=0;i<BASE32.length;i++){
+  let b=BASE32[i],v=b.slice(),f=SHAPES31[b.shape],q=k=>(i*k+.5)%1,tone=share32(p.skin,q(.8191725134));
+  v.shape=b.shape;v.girth=b.girth;v.i=i;v[2]=SKIN4[tone];
+  v[3]=f.age==='old'?GREY31[i%GREY31.length]:i%41===7?DYED31[i%DYED31.length]:hairFor32(tone,p,q(.6710436067));
+  // Every fifth look is kept for children: no adult dress, only what children wear in religious streets.
+  let d='';
+  if(i%5===0){
+   let u=q(.4301597)*100;
+   if(!f.fem&&u<min(92,(p.m.kippah||0)+(p.m.haredi||0)))d='kippah';else if(f.fem&&u<(p.f.snood||0))d='modest'
+  }else{
+   let u=q(.4301597)*100,s=0,o=f.fem?p.f:p.m;
+   for(let k in o){s+=min(o[k]*1.25,100);if(u<s){d=k;break}}
+  }
+  v.dress=d;
+  if(d){let c=CLOTH32[d]||[],pick=(a,k)=>a[(i*7+k)%a.length];
+   if(c[0])v[0]=pick(c[0],0);if(c[1])v[1]=pick(c[1],1);if(c[2])v[5]=pick(c[2],2);
+   if(d==='sari')v[5]=v[1];if(d==='print'&&!f.fem)v[1]=v[0];if(d==='suit')v[1]=v[0]}
+  walkStyles[i]=v
+ }
+}
+const crowd32={key:'',next:0,p:null};
+// Where the player is now. Looked at every few seconds; people already in view keep their own colours.
+function crowdTick32(force=false){
+ let now=Date.now();if(!force&&now<crowd32.next)return;crowd32.next=now+4000;
+ if(!map)return;
+ let cc=activeCountry(),at=player||{x:0,z:0},[lat,lon]=geo19(map,at.x,at.z),place={cc,cell:round(lat*90)+','+round(lon*75)};
+ if(cc==='IL'){
+  let zone=map===BAT?districtName(at.x,at.z):'',best=null,q=1;
+  if(!zone)for(let t of ISRAEL32){let d=hypot((lat-t.lat)*111.19,(lon-t.lon)*94.4)/t.r;if(d<q){q=d;best=t}}
+  place.town=zone||best?.name||''
+ }else if(world26){place.town=world26.city;place.quarter=world26.district;place.style=world26.style.key}
+ let key=[place.cc,place.town,place.quarter,place.style,place.cell].join('|');
+ if(key===crowd32.key)return;
+ crowd32.key=key;crowd32.p=people32(place);colour32(crowd32.p)
+}
+colour32(crowd32.p=people32({cc:'IL',town:'Bat Yam'}));
 // What the weather asks people to wear: h hot, m mild, c cool, x cold; r after it in the rain.
 let wear31='m';
 function wearNow31(){
@@ -4363,19 +4525,25 @@ function wearNow31(){
  }
  return (atmos.snow||t<9?'x':t<19?'c':t>26?'h':'m')+(atmos.rain?'r':'')
 }
-function attire31(k){
- let f={...SHAPES31[k]},w=wear31[0],cc=activeCountry();
- if(cc!=='IL'){if(f.head==='kippah')f.head=null;if(f.head==='hijab'&&!['AE','SA','EG','JO','TR','ID','MY','PK','BD','IR','MA'].includes(cc))f.head='sunhat'}
- if(w==='c'&&k%5<4||w==='x'){
-  if(f.top==='tee'||f.top==='tank')f.top=k%2?'hoodie':'sweater';else if(f.top==='shirt')f.top=k%2?'sweater':'jacket';else if(f.top==='dress')f.top='jacket';
-  if(f.low==='shorts')f.low=f.sport?'leggings':'long';else if(f.low==='skirt')f.low='longskirt'
+function attire31(k,dress=''){
+ let f={...SHAPES31[k]},w=wear31[0],whole=WHOLE32.includes(dress);
+ if(f.head==='kippah'||f.head==='hijab')f.head=null; // head coverings come from the district
+ if(dress)dressUp32(f,dress);
+ let modest=MODEST32.includes(dress)||f.head==='hijab';
+ if(!whole){
+  if(w==='c'&&k%5<4||w==='x'){
+   if(f.top==='tee'||f.top==='tank')f.top=k%2?'hoodie':'sweater';else if(f.top==='shirt')f.top=k%2?'sweater':'jacket';else if(f.top==='dress')f.top='jacket';
+   if(f.low==='shorts')f.low=f.sport?'leggings':'long';else if(f.low==='skirt')f.low='longskirt'
+  }
+  if(w==='x'){f.top='coat';if(!f.head&&k%3)f.head='beanie';f.scarf=k%2===0;if(f.low==='leggings'&&!f.sport)f.low='long'}
+  if(w==='h'&&!modest){if(['jacket','hoodie','sweater'].includes(f.top))f.top=k%3?'tee':'shirt';if(f.low==='long'&&k%3===0)f.low='shorts'}
+ }else if(w==='c'&&k%5<3||w==='x'){
+  if(dress==='haredi')f.scarf=w==='x';else if(dress==='suit'){if(w==='x'){f.top='coat';f.scarf=k%2===0}}else{f.over=true;f.scarf=w==='x'&&k%2===0}
  }
- if(w==='x'){f.top='coat';if(!f.head&&k%3)f.head='beanie';f.scarf=k%2===0;if(f.low==='leggings'&&!f.sport)f.low='long'}
- if(w==='h'){if(f.head!=='hijab'){if(['jacket','hoodie','sweater'].includes(f.top))f.top=k%3?'tee':'shirt';if(f.low==='long'&&k%3===0)f.low='shorts'}}
  if(wear31.endsWith('r')){
-  let u=k%10;
+  let u=k%10,own=dress||f.head==='hijab';
   if(u<5){f.carry='umbrella';f.phones=false}
-  else if(u<8&&f.head!=='hijab'){f.head='hood';if(f.top!=='coat')f.top='jacket'}
+  else if(u<8&&!own){f.head='hood';if(f.top!=='coat')f.top='jacket'}
   if(f.low==='shorts')f.low='long'
  }
  return f
@@ -4385,7 +4553,7 @@ const hurry31=look=>wear31.endsWith('r')&&walkStyles[look].shape%10>=8?1.65:1;
 // Colours are not built into the shapes. Each part carries a marker colour that the material turns into the person's own.
 const MARK31=[0x800000,0x008000,0x000080,0x808000,0x800080,0x008080],crowdMats=new Map();
 function crowdMat31(look){
- let m=crowdMats.get(look);if(m)return m;
+ let tint=walkStyles[look].slice(0,6).join(),m=crowdMats.get(tint);if(m)return m;
  let pal=walkStyles[look].slice(0,6).map(v=>new T.Vector3((v>>16&255)/255,(v>>8&255)/255,(v&255)/255));
  m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
  m.onBeforeCompile=sh=>{
@@ -4398,12 +4566,12 @@ function crowdMat31(look){
   #endif`)
  };
  m.customProgramCacheKey=()=>'crowd31';
- crowdMats.set(look,m);return m
+ if(crowdMats.size>700)crowdMats.clear();crowdMats.set(tint,m);return m
 }
-const shapeKey31=look=>walkStyles[look].shape+wear31+activeCountry();
+const shapeKey31=look=>walkStyles[look].shape+wear31+activeCountry()+walkStyles[look].dress;
 function shapeModel31(look){
  let key=shapeKey31(look),m=walkers3.get(key);
- if(!m)walkers3.set(key,m=makeBody31(MARK31,attire31(walkStyles[look].shape)));
+ if(!m)walkers3.set(key,m=makeBody31(MARK31,attire31(walkStyles[look].shape,walkStyles[look].dress)));
  return m
 }
 // A rescuer's uniform comes as colours; everyone else as the number of a look.
@@ -4428,8 +4596,8 @@ function makeBody31(colors,f,far=false){
   G=far?(b,c,x,y,z,w,h=w,l=w,n=7,rings=4)=>globe(b,c,x,y,z,w,h,l,max(5,round(n*.6)),max(3,round(rings*.65))):globe,
   R=far?(b,c,a,d,r,r2=r,n=6)=>rod(b,c,a,d,r,r2,min(n,4)):rod;
  let [coat,jean,skin,hair,shoe,bag]=colors,{top='jacket',low='long',head:hat=null,carry=null,glasses=null}=f,style=f.hair||'short',
-  zipped=top==='jacket'||top==='hoodie'||top==='coat',shortArm=top==='tee'||top==='dress',bare=top==='tank',skirt=low==='skirt'||low==='longskirt',
-  covered=hat==='hijab'||hat==='hood',sole=0xe3e3d9,ink=0x202635,zip=0xf0e9d7;
+  zipped=top==='jacket'&&!f.collar||top==='hoodie'||top==='coat',shortArm=(top==='tee'||top==='dress')&&!f.over,bare=top==='tank',skirt=low==='skirt'||low==='longskirt',
+  wrapped=hat==='hijab'||hat==='ghutra'||hat==='turban'||hat==='wrap',covered=wrapped||hat==='hood',sole=0xe3e3d9,ink=0x202635,zip=0xf0e9d7;
  let root=new T.Group(),hips=new T.Group();root.add(hips);
  const make=(p,b,x,y,z)=>{let v=mesh(b);v.position.set(x,y,z);p.add(v);return v};
  let b=buf();
@@ -4443,9 +4611,21 @@ function makeBody31(colors,f,far=false){
  // skirts and coats: the waist stays on the hips, the hem goes with each leg so that knees never cut through it
  // A long skirt is one bell; its wearer takes short steps inside it. Hems are a mesh of their own on the hips:
  // the chest leans and twists, and would swing them away from the legs.
- const cloth=top==='dress'?coat:jean,waist=buf();
+ const cloth=top==='dress'||top==='robe'?coat:jean,waist=buf();
  if(skirt)S(waist,cloth,low==='longskirt'?[[-.72,.245,.29],[-.4,.232,.265],[-.11,.218,.185],[.02,.19,.14],[.085,.155,.112]]:[[-.11,.186,.146],[.085,.155,.112]],14);
  if(top==='coat'){S(waist,shade(coat,.95),low==='longskirt'?[[-.13,.226,.193],[.02,.196,.146],[.16,.168,.127]]:[[-.07,.19,.139],[.02,.178,.132],[.16,.165,.124]],14);S(b,shade(coat,.8),[[.52,.12,.1],[.585,.11,.1],[.61,.085,.085]])}
+ if(top==='kurta')S(waist,coat,[[-.08,.19,.139],[.02,.178,.132],[.16,.165,.124]],14);
+ if(f.over){
+  S(b,jean,[[.06,.172,.127],[.184,.155,.119],[.31,.167,.119],[.412,.196,.141,0,-.009],[.484,.203,.124],[.54,.168,.104],[.572,.097,.088]],16);
+  R(b,coat,[0,.08,-.124],[0,.5,-.149],.022,.028,6)
+ }
+ if(f.collar){box(b,0xf6f6f2,0,.45,-.135,.05,.09,.012);for(let d of [-1,1])tri(b,0xf4fafc,[d*.008,.47,-.146],[d*.1,.55,-.09],[0,.545,-.118])}
+ if(f.placket)R(b,shade(coat,.8),[0,.53,-.108],[0,.3,-.147],.006);
+ if(f.drape){
+  R(b,bag,[-.15,.545,-.07],[.02,.33,-.15],.04,.052,7);R(b,bag,[.02,.33,-.15],[.155,.08,-.105],.052,.045,7);
+  R(b,bag,[-.15,.548,-.07],[-.135,.55,.095],.038,.038,7);R(b,bag,[-.135,.55,.095],[-.1,.06,.145],.045,.07,7);
+  if(low==='longskirt')S(waist,shade(bag,1.12),[[-.722,.249,.294],[-.665,.244,.287]],14)
+ }
  if(top==='shirt'){
   for(let i=0;i<5;i++)G(b,0xffffff,0,.21+.068*i,-.14,.008,.008,.006,5,3);
   for(let d of [-1,1])tri(b,0xf4fafc,[d*.01,.456,-.14],[d*.102,.546,-.083],[0,.535,-.112])
@@ -4490,7 +4670,7 @@ function makeBody31(colors,f,far=false){
  }
  R(b,shade(skin,.62),[-.021,.052,-.109],[.021,.052,-.109],.004,.004);
  if(f.beard){G(b,hair,0,.032,-.082,.062,.034,.042,9,5);R(b,hair,[-.036,.068,-.108],[.036,.068,-.108],.008,.008,5)}
- if(hat!=='hijab'){
+ if(!wrapped){
   if(style==='buzz')S(b,shade(hair,1.1),[[.17,.105,.112,0,.004],[.2,.104,.11,0,.006],[.232,.073,.082,0,.008],[.243,.03,.032]]);
   else if(style==='bald'){for(let d of [-1,1])G(b,hair,d*.094,.13,.03,.016,.038,.05,6,4);G(b,hair,0,.11,.078,.085,.035,.035,8,4)}
   else{
@@ -4510,6 +4690,14 @@ function makeBody31(colors,f,far=false){
  else if(hat==='sunhat'){S(b,bag,[[.19,.118,.128],[.235,.11,.118],[.272,.07,.078],[.28,.02,.02]]);S(b,shade(bag,1.12),[[.182,.2,.215],[.196,.19,.205],[.2,.11,.12]],14)}
  else if(hat==='beanie'){S(b,bag,[[.158,.114,.128],[.19,.118,.132],[.245,.1,.112],[.285,.055,.06],[.3,.012,.012]]);G(b,shade(bag,1.2),0,.31,0,.03,.03,.03,6,4)}
  else if(hat==='kippah')S(b,bag,[[.232,.082,.088,0,.03],[.256,.058,.062,0,.03],[.265,.018,.018,0,.03]]);
+ else if(hat==='turban'||hat==='wrap'){
+  let t=hat==='wrap'?.03:0;S(b,bag,[[.166,.118,.134,0,.008],[.204,.136,.152,0,.006],[.258+t,.112,.124,0,.004],[.296+t,.04,.046]],14);
+  R(b,shade(bag,.82),[-.11,.19,-.085],[.07,.262,-.105],.014,.014,6)
+ }else if(hat==='ghutra'){
+  S(b,bag,[[.184,.124,.138,0,.012],[.236,.11,.119,0,.008],[.272,.062,.068]],14);G(b,bag,0,.08,.082,.125,.175,.062,10,6);
+  for(let d of [-1,1])G(b,bag,d*.109,.075,.028,.022,.14,.08,8,5);S(b,0x17171c,[[.22,.121,.13,0,.009],[.24,.117,.126,0,.009]],14)
+ }else if(hat==='conical')S(b,0xd9c07e,[[.196,.24,.245],[.248,.135,.14],[.315,.012,.012]],16);
+ else if(hat==='blackhat'){S(b,0x121216,[[.212,.188,.194],[.228,.182,.188]],16);S(b,0x121216,[[.226,.112,.122],[.312,.099,.109],[.324,.03,.03]],14)}
  else if(covered){
   let c=hat==='hood'?coat:bag;
   S(b,c,[[.15,.118,.13,0,.022],[.2,.122,.134,0,.01],[.248,.094,.108,0,.004],[.272,.04,.05]],14);
@@ -4533,6 +4721,7 @@ function makeBody31(colors,f,far=false){
   G(b,thigh,0,-.415,0,.061*slim,.062,.067*slim,8,4);
   if(low==='skirt')S(b,cloth,[[-.3,.128,.146,-d*.015],[-.09,.108,.135,-d*.022],[.02,.09,.11,-d*.02]],12);
   if(top==='coat'&&low!=='longskirt')S(b,shade(coat,.95),[[-.22,.122,.152,-d*.012],[-.04,.108,.138,-d*.022],[.02,.092,.11,-d*.02]],12);
+  if(top==='kurta')S(b,shade(coat,.97),[[-.36,.108,.13,-d*.012],[-.1,.106,.136,-d*.022],[.02,.092,.11,-d*.02]],12);
   let leg=make(hips,b,.085*d,0,0);
   b=buf();S(b,calf,[[.018,.059,.063],[-.068,.067,.075,0,.008],[-.16,.06,.064,0,.014],[-.303,.044,.053],[-.389,.045,.051]].map(([y,x,z,a,c])=>[y,x*thin,z*thin,a,c]),10);
   if(low==='long')S(b,shade(jean,1.2),[[-.357,.05,.055],[-.389,.05,.056]],10);else if(low!=='leggings')S(b,0xf4f4f0,[[-.34,.047,.054],[-.39,.047,.053]],10);
@@ -4542,13 +4731,13 @@ function makeBody31(colors,f,far=false){
   S(b,shoe,[[-.049,.061,.131,0,-.062],[-.022,.06,.132,0,-.064],[.019,.05,.085,0,-.023],[.042,.048,.061]],12);
   for(let j=0;j<3;j++)R(b,bag,[-.035,.012-j*.008,-.08-.023*j],[.035,.012-j*.008,-.08-.023*j],.005,.005,4);
   make(shin,b,0,-.426,0);
-  const upper=bare?skin:coat,under=bare||shortArm?skin:coat;
+  const sleeve=f.over?jean:coat,upper=bare?skin:sleeve,under=bare||shortArm?skin:sleeve;
   b=buf();G(b,upper,0,0,0,.078,.08,.086,10,5);
   S(b,upper,[[.019,.071,.078],[-.062,.077,.079],[-.167,.065,.071],[-.199,.064,.068]],10);
   R(b,under,[0,-.152,0],[0,-.299,0],.06,.051,9);G(b,under,0,-.298,0,.051,.056,.054,8,5);
   let arm=make(chest,b,d*.189,.463,0);b=buf();
-  S(b,bare||shortArm?skin:shade(coat,.97),[[.014,.049,.051],[-.047,.054,.057],[-.158,.046,.045],[-.246,.037,.036]],9);
-  R(b,bare||shortArm?skin:shade(coat,.75),[0,-.221,0],[0,-.249,0],.04,.041);
+  S(b,bare||shortArm?skin:shade(sleeve,.97),[[.014,.049,.051],[-.047,.054,.057],[-.158,.046,.045],[-.246,.037,.036]],9);
+  R(b,bare||shortArm?skin:shade(sleeve,.75),[0,-.221,0],[0,-.249,0],.04,.041);
   if(d===-1)R(b,ink,[0,-.227,0],[0,-.248,0],.043,.043);
   G(b,skin,0,-.301,-.004,.032,.069,.046,9,5);G(b,skin,-d*.016,-.288,-.036,.024,.036,.021,7,5);
   if(d===1&&carry==='cane'){R(b,0x6b4a2f,[0,-.3,-.01],[.03,-.79,-.1],.016,.016,6);R(b,0x6b4a2f,[0,-.3,-.01],[0,-.29,-.07],.016,.016,6)}
@@ -4574,7 +4763,7 @@ function initWalker(o){
  o.walker=new T.Group();o.walker.visible=false;world.add(o.walker);o.here30=true
 }
 function dress(o){
- let model=o.far31?makeBody31(MARK31,attire31(o.far31-1),true):buildPerson(o.look),hip=model.children[0],body=hip.children[0],head=body.children[0],h=walkStyles[o.look][6],g=walkStyles[o.look].girth;
+ let model=o.far31?makeBody31(MARK31,attire31(o.far31-1,walkStyles[o.look].dress),true):buildPerson(o.look),hip=model.children[0],body=hip.children[0],head=body.children[0],h=walkStyles[o.look][6],g=walkStyles[o.look].girth;
  o.walker.add(model);model.scale.set(h*g,h,h*g);
  o.rig={model,wear:wear31,...model.userData.f31,hip,body,head,ponytail:head.children[0],limbs:[-1,1].map((d,i)=>{let leg=hip.children[1+i],knee=leg.children[0],shoulder=body.children[i+1];return {leg,knee,foot:knee.children[0],shoulder,elbow:shoulder.children[0]}})}
 }
@@ -5296,7 +5485,7 @@ function drawCPU(show,screen=cpu){
  if(o.walker&&o.walker.visible){
  let v=proj(o.walkX,.05,o.walkZ);
  add(v,()=>{
- let [x,y,,k]=v,[coat,pants,skin,hair,sole,bag,hgt]=walkStyles[o.look],col=(v,f=1)=>'#'+shade(v,f).toString(16).padStart(6,'0'),
+ let T32=o.v32?.i===o.look?o.v32:(o.v32=walkStyles[o.look]),dr=T32.dress,[x,y,,k]=v,[coat,pants,skin,hair,sole,bag,hgt]=T32,col=(v,f=1)=>'#'+shade(v,f).toString(16).padStart(6,'0'),
  phase=o.stride||0,amp=o.power||0,inj=o.impactAt!=null?clamp((impact?.person===o?impact.t:clock-o.impactAt)*4):0,hip=.916-.057*amp-.039*cos(phase*2)*amp-.22*inj,lean=.018+.034*amp+.29*inj,head=hip+.716;
  ctx.save();ctx.translate(x,y);ctx.scale(Math.sign(o.walkCode)*(o.turn>.5?-1:1)*k*hgt,-k*hgt);ctx.lineCap='round';
  ctx.fillStyle='rgba(15,24,39,.31)';ctx.beginPath();ctx.ellipse(.02,0,.49,.077,0,0,TAU);ctx.fill();
@@ -5319,7 +5508,18 @@ function drawCPU(show,screen=cpu){
  dot(lean+.137,head-.015,.023,col(skin));dot(lean+.101,head+.014,.012,'#111a24');
  dot(lean-.05,head+.042,.109,col(hair));line(lean-.029,head+.104,lean+.084,head+.088,.081,col(hair));
  if([0,2,5].includes(o.look))line(lean-.121,head+.056,lean-.193-.034*sin(phase*2)*amp,head-.141,.084,col(hair));
- if([1,6].includes(o.look)){line(lean-.065,head+.101,lean+.079,head+.101,.11,col(bag));line(lean,head+.076,lean+.189,head+.067,.032,col(bag,.86))}
+ if([1,6].includes(o.look)&&!dr){line(lean-.065,head+.101,lean+.079,head+.101,.11,col(bag));line(lean,head+.076,lean+.189,head+.067,.032,col(bag,.86))}
+ if(WHOLE32.includes(dr)&&dr!=='suit'&&dr!=='haredi'&&dr!=='kurta'||dr==='sarong'||dr==='modest'||dr==='snood'){
+  ctx.fillStyle=col(dr==='sari'||dr==='sarong'||dr==='andean'||dr==='modest'||dr==='snood'?pants:coat);ctx.beginPath();
+  ctx.moveTo(-.11,hip+.12);ctx.lineTo(.11,hip+.12);ctx.lineTo(.2,.15);ctx.lineTo(-.2,.15);ctx.closePath();ctx.fill()
+ }
+ if(dr==='sari')line(-.14,hip+.47,.13,hip+.08,.07,col(bag));
+ if(['abaya','hijab','ghutra','thobe','turban','snood'].includes(dr)){
+  line(lean-.06,head+.09,lean+.07,head+.09,.13,col(bag));
+  if(dr!=='turban'&&dr!=='snood')line(lean-.09,head+.06,lean-.1,head-.17,.11,col(bag,.94))
+ }
+ if(dr==='haredi'){line(lean-.16,head+.1,lean+.19,head+.1,.035,'#121216');line(lean-.02,head+.15,lean+.05,head+.15,.17,'#121216')}
+ if(dr==='kippah')line(lean-.06,head+.115,lean+.01,head+.125,.05,col(bag));
  side(1);ctx.restore()
  })
  }
@@ -5869,7 +6069,7 @@ function plan26(hit,amb){
  let door=beside(side*1.65,.2);people.push({kind:'police',from:walkFrom(cars[0].to,door,1.7),to:door,face:beside(0,.2),t0:2.4,dur:1.7,y});
  if(amb){
   cars.push({amb:true,from:at(48,q),to:at(14.6,q),t0:.9,dur:2.5,a,y});
-  let ped=hit.person,spot=ped?[ped.walkX-front[0]*.7+right[0]*.5,ped.walkZ-front[1]*.7+right[1]*.5]:beside(-side*1.7,-.3);
+  let ped=hit.person||(hit.target?.stroll?hit.target:null),spot=ped?[ped.walkX-front[0]*.7+right[0]*.5,ped.walkZ-front[1]*.7+right[1]*.5]:beside(-side*1.7,-.3);
   people.push({kind:'medic',from:walkFrom(cars[1].to,spot,3.1),to:spot,face:ped?[ped.walkX,ped.walkZ]:beside(0,-.3),t0:3.6,dur:1.8,y})
  }
  return {cars,people,dir,q,t,g,swing:(d-q)*dir*ahead<0?1:-1}
@@ -5877,6 +6077,12 @@ function plan26(hit,amb){
 function scene26(hit,{amb,court,jail,reason,note}){
  closeScene26();
  let k=plan26(hit,amb);k.T=0;k.hit=hit;k.hidden=[];crash26=k;
+ let walkers=hit.target?.stroll;
+ if(walkers){
+  // The one the car touched lies on the pavement.
+  let a=walkers.group.rotation.y,far=m=>hypot(walkers.x+m.position.x*cos(a)+m.position.z*sin(a)-hit.p.x,walkers.z-m.position.x*sin(a)+m.position.z*cos(a)-hit.p.z),m=walkers.mates.slice().sort((u,v)=>far(u)-far(v))[0];
+  k.fallen={m,walkers,x:m.rotation.x,y:m.position.y};m.rotation.x=-pi/2;m.position.y=.16
+ }
  // Passing cars that stand in the way of the police leave the picture.
  for(let v of traffic.concat(actors21())){
   if(v===hit.target||!v.on||!v.obj?.visible)continue;
@@ -5967,6 +6173,7 @@ function closeScene26(){
  for(let v of [...k.cars,...k.people])if(v.obj)scene.remove(v.obj);
  for(let o of k.hidden)o.visible=true;
  let ped=k.hit.person;if(ped){ped.impactAt=null;if(ped.rig)poseWalker(ped,ped.walkCode,clock,true)}
+ if(k.fallen){let {m,walkers,x,y}=k.fallen;m.rotation.x=x;m.position.y=y;walkers.on=walkers.group.visible=false}
  dirty=true
 }
 // The software view draws the same visitors as plain solids.
@@ -6055,7 +6262,7 @@ function collide(target){
  along=X*sin(p.a)-Z*cos(p.a),right=X*cos(p.a)+Z*sin(p.a),reverse=p.v<-.03,angle=cos(target.a-p.a),rear=!ped&&!reverse&&along< -1.45,
  cross=!ped&&(abs(angle)<.65||abs(right)>1.61&&abs(along)<3.2),head=!ped&&angle<-.65;
  let why,tip,topic;
- if(target.stroll){why=L('Наезд на пешехода на тротуаре.','פגיעה בהולך רגל על המדרכה.','You hit a person on the pavement.');tip=L('Тротуар для людей. Въезжать можно только во двор или на парковку, шагом и уступая всем.','המדרכה להולכי רגל. נכנסים רק לחניה או לחצר, בהליכה ונותנים קדימות לכולם.','The pavement belongs to people. Cross it only into a driveway, at walking pace, giving way.');topic='cross'}else if(target.hard){why=target.post22?L('Удар о тротуарный столбик.','פגיעה בעמודון מדרכה.','Hit a sidewalk bollard.'):target.column?L('Столкновение с колонной.','פגיעה בעמוד.','Pillar collision.'):L('Удар об ограждение.','פגיעה במעקה בטיחות.','Guardrail impact.');tip=L('Проверьте боковой интервал до начала поворота.','בדקו מרווח צד לפני הפנייה.','Check side clearance before turning.');topic='lane'}else if(target.kind===8){why=L('Контакт с трамваем','מגע ברכבת הקלה','Contact with a tram');tip=L('До путей проверьте сигналы и свободное место за рельсами.','בדקו את הרמזור ומקום פנוי אחרי המסילה.','Check signals and available space beyond the tracks.');topic='light'}else if(target.school30){
+ if(target.stroll){why=L('Наезд на пешехода на тротуаре.','פגיעה בהולך רגל על המדרכה.','You hit a person on the pavement.');tip=L('Тротуар для людей. Въезжать можно только во двор или на парковку, шагом и уступая всем.','המדרכה להולכי רגל. נכנסים רק לחניה או לחצר, בהליכה ונותנים קדימות לכולם.','The pavement belongs to people. Cross it only into a driveway, at walking pace, giving way.');topic='cross'}else if(target.hard){why=target.tree32?L('Машина врезалась в дерево.','הרכב פגע בעץ.','The car hit a tree.'):target.post22?L('Удар о тротуарный столбик.','פגיעה בעמודון מדרכה.','Hit a sidewalk bollard.'):target.column?L('Столкновение с колонной.','פגיעה בעמוד.','Pillar collision.'):L('Удар об ограждение.','פגיעה במעקה בטיחות.','Guardrail impact.');tip=L('Проверьте боковой интервал до начала поворота.','בדקו מרווח צד לפני הפנייה.','Check side clearance before turning.');topic='lane'}else if(target.kind===8){why=L('Контакт с трамваем','מגע ברכבת הקלה','Contact with a tram');tip=L('До путей проверьте сигналы и свободное место за рельсами.','בדקו את הרמזור ומקום פנוי אחרי המסילה.','Check signals and available space beyond the tracks.');topic='light'}else if(target.school30){
  why=L('Наезд на человека, вышедшего из-за стоящего транспорта.','פגיעה באדם שיצא מאחורי רכב עומד.','You hit a person stepping out from behind a stopped vehicle.');
  tip=L('Мимо стоящего автобуса или развозки проезжайте медленно: кто перед ними, вы не видите.','ליד אוטובוס או הסעה עומדים סעו לאט: את מי שלפניהם אינכם רואים.','Pass a stopped bus or school transport slowly: you cannot see who is in front of it.');topic='cross'
  }else if(target.parked){
@@ -6463,9 +6670,10 @@ function lesson(dt,prior){
  if(bypass21()||inTurn||p.v<0||inEntry20(p.x,p.z,0,true))wrong=false;
  let bad=p.curb?p.curb.amount>.5:(!inTurn&&n.d>bounds+.04)||dividerContact(p),fast=gradeSpeed(km,rd);
  if(fast){alerts.push([0,'speed']);run.slow+=dt}else run.slow=0;
- // The first five km/h over the sign are free; beyond them the price rises smoothly, again every six seconds.
- let excess=rd.marked?km-rd.limit-5:0;run.over28=excess>0?(run.over28||0)+dt:0;
- if(run.over28>=1.15&&clock>=(run.cd.speed||0)){let pen=soft28(44,excess,1.8*speedSlack28(rd));if(pen){run.cd.speed=clock+6;resultOf('speed',false,-pen)}}
+ // The yellow zone of the speedometer is free (speedSlack28). The price starts where it turns red, rises smoothly and
+ // is charged again every six seconds.
+ let excess=rd.marked?km-rd.limit-speedSlack28(rd):0;run.over28=excess>1e-6?(run.over28||0)+dt:0;
+ if(run.over28>=1.15&&clock>=(run.cd.speed||0)){let pen=max(1,soft28(44,excess,1.8*speedSlack28(rd)));if(pen){run.cd.speed=clock+6;resultOf('speed',false,-pen)}}
  run.wrong=wrong&&km>4&&!bad&&rd.type!==3?run.wrong+dt:0;
  if(run.wrong>.85){alerts.push([0,'wrong']);if(run.wrong>=1.8&&run.wrong-dt<1.8)ruleFault('wrong',18+soft28(20,km,40),4)}
  run.off=bad?run.off+dt:0;
@@ -6501,12 +6709,8 @@ function lesson(dt,prior){
  if(run.rail>.1){alerts.push([0,'rail']);if(run.rail>=.8&&run.rail-dt<.8)ruleFault('rail',14+soft28(14,km,40),6)}
  let hit=null,close=false,walker=abs(p.v)>.12&&strollHit30();
  if(walker){
-  if(km<=BUMP_KMH){
-   // A touch at walking pace: the car stops and the person steps away.
-   [p.x,p.z,p.a]=prior;p.v=0;
-   let X=walker.x-p.x,Z=walker.z-p.z,l=hypot(X,Z)||1;walker.x+=X/l*.5;walker.z+=Z/l*.5;
-   ruleFault('touch31',12,4)
-  }else if(run.respawn<=0){collide({walker:walker.group,walkX:walker.x,walkZ:walker.z,a:atan2(walker.ux,-walker.uz),y:walker.y,stroll:walker,v:0});return}
+  // Any touch of a person is an accident, also at walking pace: the police and an ambulance come.
+  if(run.respawn<=0){collide({walker:walker.group,walkX:walker.x,walkZ:walker.z,a:atan2(walker.ux,-walker.uz),y:walker.y,stroll:walker,v:0});return}
  }
  if(abs(p.y||0)<2.4)for(let u of nearRail19)if(overlap(u.x,u.z,u.a,7.56,2.55))hit=u;
  for(let o of liveWalks)if(abs((p.y||0)-o.y)<2.5&&o.crossing&&(overlap(o.walkX,o.walkZ,o.a,.5,.5)||mateSpots28(o).some(([X,Z])=>overlap(X,Z,o.a,.3,.3))))hit=o;
@@ -6516,7 +6720,7 @@ function lesson(dt,prior){
  if(d>0&&abs(x*cos(p.a)+z*sin(p.a))<1.6&&p.v>5&&d<p.v*.86&&p.v>v.v+.5){close=true;run.gap28=min(run.gap28??9,d/p.v)}
  if(!hit&&overlap(v.x,v.z,v.a,v.len*2,v.half*2))hit=v
  }
- if(!hit&&(map===BAT||map.ground30))for(let v of map===BAT?edgeCars.concat(garageCars,around(parkGrid,p.x,p.z,7)):edgeCars){
+ if(!hit&&(map===BAT||map.ground30||kerb32.count||poi32.cars))for(let v of map===BAT||kerb32.count||poi32.cars?edgeCars.concat(map===BAT?garageCars:[],around(parkGrid,p.x,p.z,7)):edgeCars){
  if(abs(v.x-p.x)>7||abs(v.z-p.z)>7)continue;
  let D=streetCar20(v.model,v.key==null?(v.color+v.model)%streetMix20[v.model].length:(v.key>>>5)%streetMix20[v.model].length);
  if(abs(p.y||0)<2.5&&overlap(v.x,v.z,v.a,D.L,D.W)&&!(prior&&inside26(v,D,prior))){hit=v;break}
@@ -6888,7 +7092,8 @@ function streetAt(x,z,angle=null,h=null){
  if(cost<k){k=cost;best={g,t,q:q*sign,d:sqrt(v),sign,a:g.a+(sign<0?pi:0),x:x-L,z:z-M,y}}
  }
  for(let g of pool)test(g);
- if(k>135){for(let g of around(wayGrid,x,z,104,true))test(g);if(k>104*104)for(let g of segments)test(g)}
+ // The rings hold every segment within their radius, and a cost is never below the squared distance.
+ if(k>135){for(let R of [104,320,960]){for(let g of around(wayGrid,x,z,R,true))test(g);if(k<=R*R)break}if(k>960*960)for(let g of segments)test(g)}
  return best
 }
 function edgeWidth(g,t,q){
@@ -7551,6 +7756,8 @@ function avenueTree(data,x,z,h=6,palm=false,narrow=false,seed){
  if(around(stopGrid,x,z,4).some(o=>hypot(o.x-x,o.z-z)<3)||map===BAT&&hypot(x-411,z-279.5)<6)return;
  if(!trackClear19(x,z,2.14)||!clearFromRoad(x,z,narrow?.235:1.03,undefined,true))return;
  let {b}=data,key=species26(x,z,seed);
+ // The trunk is solid: now that a car can go up on the pavement it must not pass through the tree.
+ if(!around(pillars20,x,z,1).some(o=>o.tree32&&hypot(o.x-x,o.z-z)<.3))binPoint(pillars20,x,z,{x,z,a:0,y:0,len:.2,half:.2,v:0,hard:true,tree32:true,post22:true});
  if(palm){let have=flora26().trees;key=have.some(t=>t[0]==='fanpalm')&&!have.some(t=>t[0]==='palm')?'fanpalm':'palm'}
  disc(b,0x71814e,x,-.019,z,narrow?.22:.63,narrow?.22:.56);
  if(key!=='palm')return plant26(data,x,z,narrow?h*.94:h,key,narrow);
@@ -8096,6 +8303,7 @@ function skyReadout(){
 }
 async function fetchSky(force=false){
  if(!player||!map)return;
+ crowdTick32(force);
  let now=Date.now();
  if(!force&&now<meteo.refresh)return;
  meteo.refresh=now+45000;
@@ -8272,6 +8480,7 @@ function paintAtlas(){
  $('#atlasRoad').textContent=nearby&&nearby.d<378?withNumber(nearby)+' · '+round(nearby.d)+' '+meter():L('Выберите улицу','בחרו רחוב','Pick a street')
 }
 function extraAction(a){
+ if(a==='places32'){opts.places32=opts.places32===false;save();renderUI();return true}
  if(a==='lookLeft'||a==='lookRight'){glance(a==='lookLeft'?-1:1);return true}
  if(a==='environment'){weatherFrom=state;state='environment';renderUI('sky'+opts.environment);return true}
  if(a==='levels'){levelFrom=state;state='levels';renderUI('level'+opts.instructor);return true}
@@ -8549,9 +8758,59 @@ function outdoorParking(){
  binPoint(parkGrid,x,z,{x,z,a,v:0,model,color,key,parked:true,kind:0,obj:{model},n:-1});bayTotal++
  }}
 }
+// ---- Night parking on the pavement (Israel) ----
+// From 17:00 to 09:00 (game time) cars stand on pavements that are wide enough to leave a way past them to the house
+// walls. By day they are gone. Built cell by cell around the player, so that nothing waits for the whole town.
+const NIGHT32=[17,9];
+let kerb32={grid:null,cells:new Map(),count:0};
+function kerbHours32(){let h=now30().getHours();return h>=NIGHT32[0]||h<NIGHT32[1]}
+function kerbCell32(i,j){
+ const list=[],cx=i*64+32,cz=j*64+32,houses=[];
+ for(let ch of localChunks(cx,cz,160))for(let h of ch.houses){let P=h?.[2];if(P?.length>2&&P.some(p=>abs(p[0]-cx)<60&&abs(p[1]-cz)<60))houses.push(P)}
+ const walled=(x,z)=>houses.some(P=>inPoly30(x,z,P));
+ for(let g of wayGrid.get(gridID(i,j))||[]){
+  let r=g.rd;
+  if(g.circle||r.fast||r.ramp||r.route20||r.bus?.length||r.local||r.type!==0||r.limit>50||g.l<22)continue;
+  for(let side of [1,-1])for(let t=9;t<=g.l-9;t+=5.7){
+   let q=side*(r.width+1.04),[x,z]=pos(g,t,q),key=(Math.imul(round(x*10),733)^Math.imul(round(z*10),3389))>>>0;
+   if(floor(x/64)!==i||floor(z/64)!==j||key%100>=46||abs(pitchAt(g,t))>.4)continue;
+   if(player&&hypot(x-player.x,z-player.z)<12)continue;
+   let a=g.a+(r.one||side>0?0:pi);
+   if(around(parkGrid,x,z,6).some(o=>hypot(o.x-x,o.z-z)<5.48)||around(signGrid,x,z,4).some(o=>hypot(o.x-x,o.z-z)<3.2)||around(stopGrid,x,z,10).some(o=>hypot(o.x-x,o.z-z)<9)||around(furnitureGrid,x,z,3).some(o=>hypot(o.x-x,o.z-z)<2.4)||onCafe30(x,z,1.4))continue;
+   let free=[-2.3,0,2.3].every(d=>{
+    // the wall check leaves 1.3 m to walk between the car and the house
+    let [X,Z]=pos(g,t+d,q),[U,V]=pos(g,t+d,side*(r.width+3.35));
+    return !walled(X,Z)&&!walled(U,V)&&clearFromRoad(X,Z,.2)&&trackClear19(X,Z,2.2)&&!zebra28(X,Z,1.2)&&!walkEnd28(X,Z,2)&&!junctionBusy(g,X,Z,2)
+   });
+   if(!free||!parkSafe20(x,z,a))continue;
+   let v={x,z,a,v:0,up:.145,model:key%3,color:paints[(key>>>5)%paints.length],key,parked:true,kind:0,obj:{model:key%3},n:-1,night32:true};
+   binPoint(parkGrid,x,z,v);list.push(v)
+  }
+ }
+ return list
+}
+function kerbNight32(x,z){
+ if(kerb32.grid!==parkGrid)kerb32={grid:parkGrid,cells:new Map(),count:0};
+ if(activeCountry()!=='IL'||trial||park19||!kerbHours32()){
+  if(!kerb32.cells.size)return;
+  for(let list of kerb32.cells.values())for(let v of list){let bin=parkGrid.get(gridID(floor(v.x/64),floor(v.z/64))),n=bin?bin.indexOf(v):-1;if(n>=0)bin.splice(n,1)}
+  kerb32.cells.clear();kerb32.count=0;parkX=-1e8;return
+ }
+ let first=!kerb32.cells.size,want=[];
+ for(let i=floor((x-170)/64);i<=floor((x+170)/64);i++)for(let j=floor((z-170)/64);j<=floor((z+170)/64);j++)
+  if(!kerb32.cells.has(gridID(i,j)))want.push([hypot(i*64+32-x,j*64+32-z),i,j]);
+ if(!want.length)return;
+ want.sort((a,b)=>a[0]-b[0]);
+ let until=performance.now()+(first?40:3);
+ for(let [,i,j] of want){
+  let list=kerbCell32(i,j);kerb32.cells.set(gridID(i,j),list);
+  if(list.length){kerb32.count+=list.length;parkX=-1e8}
+  if(performance.now()>until)break
+ }
+}
 let parkX=-1e8,parkZ=-1e8,parkLate=false;
 function displayStreetCars(x,z){
- if(!renderer||map!==BAT&&!lots20.length)return;parkTextures||=shadow(3.02,5.91);
+ if(!renderer||map!==BAT&&!lots20.length&&!kerb32.count&&!poi32.cars)return;parkTextures||=shadow(3.02,5.91);
  let R=opts.light?96:148;
  if(parkPool.length&&abs(x-parkX)+abs(z-parkZ)<3.1)return;parkX=x;parkZ=z;
  // cars under houses are half hidden: show them nearer only, and never instead of the cars along the street
@@ -8565,7 +8824,7 @@ function displayStreetCars(x,z){
  obj=new T.Mesh(geo,solid);obj.userData.trafficShell=true;
  let sh=parkTextures.clone();sh.userData.trafficShell=true;obj.add(sh);world.add(obj);parkPool.push(obj)
  }
- obj.visible=true;dress31(obj,geo);obj.position.set(v.x,.014,v.z);obj.rotation.y=-v.a;obj.children[0].visible=j<54
+ obj.visible=true;dress31(obj,geo);obj.position.set(v.x,.014+(v.up||0),v.z);obj.rotation.y=-v.a;obj.children[0].visible=j<54
  }
  for(;j<parkPool.length;j++)parkPool[j].visible=false;
  if(parkLate)parkX=Infinity;
@@ -9079,7 +9338,7 @@ function placeCar(v,g,t,d,p,initial){
  let q=trafficQ(g,d,v),[x,z]=pos(g,t,q),Y=pitchAt(g,t),a=g.a+(d<0?pi:0);
  if(hypot(p.x-x,p.z-z)<(initial?12:78)||traffic.some(u=>u!==v&&u.on&&hypot(x-u.x,z-u.z)<(v.kind||u.kind?10:7.8)))return false;
  if(around(parkGrid,x,z,6).some(o=>carBlock(x,z,a,Y,v.len,v.half,o,.24))||edgeCars.some(o=>carBlock(x,z,a,Y,v.len,v.half,o,.24)))return false;
- v.s28=v.signal28=undefined;Object.assign(v,{x,z,a,y:Y,plan:[],claim:null,track:0,admit:false,ticket:null,on:true,v:initial?2+rand()*2:4,goal:4,idle:0,stuck31:0,held31:false,wait:0,stalled:false,off:0,blink:0,stopped:new Set(),entered:-1,travel:0});
+ v.s28=v.signal28=undefined;Object.assign(v,{x,z,a,y:Y,plan:[],claim:null,track:0,admit:false,ticket:null,on:true,v:initial?2+rand()*2:4,goal:4,idle:0,stuck31:0,lost32:0,turn32:null,held31:false,wait:0,stalled:false,off:0,blink:0,stopped:new Set(),entered:-1,travel:0});
  setPath(v,g,t,d);
  if(!freeSpawn20(v)||traffic.some(o=>o!==v&&o.on&&carBlock(v.x,v.z,v.a,Y,v.len,v.half,o,.85))){v.on=false;v.obj.visible=false;return false}
  v.obj.position.set(v.x,Y,v.z);v.obj.rotation.y=-v.a;v.obj.visible=true;
@@ -9335,6 +9594,30 @@ function tryMerge18(v,p){
  add(x+mix(g.c*w,end[0]-v.to[0],u),z+mix(g.s*w,end[1]-v.to[1],u),a)}
  v.q=q;v.curve=points;v.arcLen=k;v.to=end
 }
+// The road ends here with no way on. A car does not stay there: on a two-way street it turns round, on a one-way
+// street it leaves the road, but only if somebody behind it is waiting (otherwise it just stands at the end).
+function noWay32(v,p,dt){
+ v.lost32=(v.lost32||0)+dt;
+ let g=v.g,d=v.dir,side=opts.left?1:-1;
+ if(g.rd.one||v.kind===6){
+  const waits=u=>hypot(u.x-v.x,u.z-v.z)<16&&abs(u.v)<.4&&(u.x-v.x)*sin(v.a)-(u.z-v.z)*cos(v.a)<0;
+  if(v.lost32>6&&(waits(p)||traffic.some(u=>u.on&&u!==v&&waits(u))))v.on=v.obj.visible=false;
+  return
+ }
+ if(v.lost32<2)return;
+ let T=v.turn32;
+ if(!T){
+  let [x,z]=pos(g,v.t,trafficQ(g,-d,v)),a=v.a+pi;
+  if(carBlock(x,z,a,v.y,v.len,v.half,p,.3)||traffic.some(u=>u.on&&u!==v&&carBlock(x,z,a,v.y,v.len,v.half,u,.2)))return;
+  T=v.turn32={k:0,x:(v.x+x)/2,z:(v.z+z)/2,rx:(v.x-x)/2,rz:(v.z-z)/2,a:v.a}
+ }
+ T.k=min(1,T.k+dt/2.4);
+ let turn=side*T.k*pi,r=hypot(T.rx,T.rz),b=atan2(T.rx,-T.rz)+turn;
+ v.x=T.x+r*sin(b);v.z=T.z-r*cos(b);v.a=T.a+turn;
+ lamps18(v,false,side);v.obj.position.set(v.x,v.y,v.z);v.obj.rotation.y=-v.a;v.s28=undefined;
+ if(T.k<1)return;
+ v.turn32=null;v.lost32=0;v.outAngle=v.a;v.plan=[];setPath(v,g,v.t,-d,[v.x,v.z])
+}
 function updateTraffic(dt){
  stepBusway(dt);
  if(!opts.traffic||trial||park19||map.ground30)return;
@@ -9346,6 +9629,7 @@ function updateTraffic(dt){
  if(!v.on)continue;
  let D=hypot(v.x-p.x,v.z-p.z);
  v.obj.visible=D<(opts.light?138:214);if(D>328||!dt)continue;
+ if(v.turn32){noWay32(v,p,dt);continue}
  if(plan){tryMerge18(v,p);v.goal=railSpeed19(v,targetSpeed(v,p))}
  let speed=v.v+clamp(v.goal-v.v,-dt*7.2,dt*2.41),step=speed*dt;
  let g=v.g,arc=min(v.arcLen,v.arcPos+step),end=arc>=v.arcLen-1e-8;
@@ -9371,7 +9655,7 @@ function updateTraffic(dt){
  v.arcPos=arc;v.x=x;v.z=z;v.y=y;v.a=a;v.t=t;v.v=speed;
  if(end){
  let next=v.plan.shift();
- if(!next){if(unseen30(v.x,v.z))v.on=v.obj.visible=false;else v.v=v.goal=0;continue}
+ if(!next){if(unseen30(v.x,v.z))v.on=v.obj.visible=false;else{v.v=v.goal=0;noWay32(v,p,dt)}continue}
  let [h,d]=next;
  if(g.circle!==h.circle){
  if(g.circle){g.circle.passed++;v.ticket=null;v.claim=null}
@@ -10027,7 +10311,7 @@ function levelFacts28(n){
   L('Притормаживают раз в 25 секунд. Больше автобусов. На шоссе из пробки лезут в вашу полосу.','האטה כל 25 שניות. יותר אוטובוסים. בכביש מהיר נדחפים לנתיב שלכם.','A slowdown every 25 seconds. More buses. On the highway cars push into your lane out of the queue.'),
   L('Помеха раз в 15 секунд. На шоссе пробки. Изредка стоит сломанная машина. Чаще выбегают животные.','הפרעה כל 15 שניות. פקקים בכביש מהיר. לפעמים רכב תקוע. בעלי חיים חוצים יותר.','Trouble every 15 seconds. Highway jams. Now and then a stalled car. Animals run out more often.'),
   L('Помеха раз в 8 секунд, сразу от двух машин. Сломанные машины встречаются чаще.','הפרעה כל 8 שניות, משני רכבים יחד. יותר רכבים תקועים.','Trouble every 8 seconds, from two cars at once. Stalled cars are more common.'),
-  L('Всё из 5-го уровня. Машина впереди резко тормозит без предупреждения. 101 опасная ситуация с разбором: выбегают люди, открываются двери, подрезают.','כל מה שברמה 5. הרכב לפניכם בולם בחדות בלי אזהרה. 101 מצבים מסוכנים עם הסבר: אנשים מתפרצים, דלתות נפתחות, חיתוכים.','All of level 5. The car ahead brakes hard without warning. 101 hazards with a debrief: people run out, doors open, cars cut in.')][n-1];
+  L('Всё из 5-го уровня. Машина впереди резко тормозит без предупреждения. Около 100 опасных ситуаций с разбором: выбегают люди, открываются двери, подрезают.','כל מה שברמה 5. הרכב לפניכם בולם בחדות בלי אזהרה. כ־100 מצבים מסוכנים עם הסבר: אנשים מתפרצים, דלתות נפתחות, חיתוכים.','All of level 5. The car ahead brakes hard without warning. About 100 hazards with a debrief: people run out, doors open, cars cut in.')][n-1];
  return [L('Машин в потоке: до ','רכבים בתנועה: עד ','Cars around: up to ')+fleetSizes[n],
   L('Пешеходы на переходах без светофора: ','הולכי רגל במעברים בלי רמזור: ','Walkers at crossings without lights: ')+[20,40,60,80,100,100][n-1]+'%',
   more,L('Штрафы за ошибки: ×','קנסות על טעויות: ×','Penalties for mistakes: ×')+(.6+.1*n).toFixed(1)]
@@ -11760,7 +12044,7 @@ function getTile19(key){
  if(lru19.has(key)){let t=lru19.get(key);lru19.delete(key);lru19.set(key,t);return t}
  let s=atob(tiles19[key]),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
  let result=JSON.parse(new TextDecoder().decode(fflate.gunzipSync(b)));
- if(lru19.size>=15)lru19.delete(lru19.keys().next().value);lru19.set(key,result);return result
+ if(lru19.size>=16)lru19.delete(lru19.keys().next().value);lru19.set(key,result);return result
 }
 function geo19(m,x,z){return [m.lat-z/111190,m.lon+x/(111190*cos(m.lat*pi/180))]}
 const xy19=(m,x,z)=>fromCoordinate(m,32.0154-z/111190,34.7386+x/94420);
@@ -12009,7 +12293,7 @@ function preloadDistrict(){
  if(clipped&&tail.dist<(map.bridge19&&lastNear.g.rd.estimate?1000:135))extend19(tail)
 }
 function preloadButtons(){
- return btn('preload',L('Загрузка на 1 км вперёд','טעינה ק״מ קדימה','Load 1 km ahead')+(opts.prefetch?' ✓':' ○'))+'<small class="wide geoText">'+L('После встроенной карты запросы по координатам района уходят в Overpass. ≈ означает учебную дорогу.','מחוץ למפה המובנית המיקום האזורי נשלח ל־Overpass. ≈ דרך לדוגמה.','Outside the built-in area sends district coordinates to Overpass. ≈ practice road.')+'</small>'
+ return btn('places32',L('Загружать стоянки, школы, синагоги из OpenStreetMap','להוריד חניונים, בתי ספר ובתי כנסת מ־OpenStreetMap','Download parking, schools, synagogues from OpenStreetMap')+(opts.places32!==false?' ✓':' ○'),'wide')+btn('preload',L('Загрузка на 1 км вперёд','טעינה ק״מ קדימה','Load 1 km ahead')+(opts.prefetch?' ✓':' ○'))+'<small class="wide geoText">'+L('После встроенной карты запросы по координатам района уходят в Overpass. ≈ означает учебную дорогу.','מחוץ למפה המובנית המיקום האזורי נשלח ל־Overpass. ≈ דרך לדוגמה.','Outside the built-in area sends district coordinates to Overpass. ≈ practice road.')+'</small>'
 }
 function prefetchAction(){opts.prefetch=!opts.prefetch;flight19=null;next19=0;save();renderUI('preload')}
 function selectMap19(a){
@@ -12214,7 +12498,7 @@ function platforms30Setup(){
 function figure30(b,x,y,z,a,k,sit,size=1,pose='',style=''){
  let c=cos(a),s=sin(a),P=(u,v,w)=>[x+(c*u+s*w)*size,y+v*size,z+(s*u-c*w)*size],
   coat=[0x254663,0xc0392b,0x23262c,0x2e7d4f,0xe0b400,0x6b4b8a,0xd9dde2,0x8a5a2b,0x3b7ea1,0xb5657d][k%10],pants=[0x2b3442,0x202428,0x6a5238,0x3c5a7a,0x55585c][k%5],
-  skin=[0xc28b64,0xae7956,0xd9a47e,0x8a5a3c][k%4],hair=style==='old'?[0xcfccc4,0xa9a9ab,0xe6e3dc][k%3]:[0x1c1614,0x5a3b22,0x2b2320,0x8a5a2b,0x3a2418][k%5],r=v=>v*size;
+  [skin,natural]=tone32(k,crowd32.p),hair=style==='old'?[0xcfccc4,0xa9a9ab,0xe6e3dc][k%3]:natural,r=v=>v*size;
  let hip=sit?.52:.92,neck=hip+.56;
  for(let d of [-1,1]){
   let top=P(d*.1,hip,0),knee=sit?P(d*.11,hip,.4):P(d*.11,.48,.02),foot=sit?P(d*.11,.07,.45):P(d*.12,.07,0);
@@ -12677,6 +12961,11 @@ function entry20(g,t,q,width,margin){
  return roadMask20(x,z,pitchAt(g,t),margin,g)||inEntry20(x,z,width)
 }
 function edgeRuns20(g,d,lo,hi){
+ let kept=planOf32().runs,key=g.A.x+','+g.A.z+','+g.B.x+','+g.B.z+','+d+','+lo+','+hi,hit=kept.get(key);
+ if(!hit)kept.set(key,hit=findRuns20(g,d,lo,hi));
+ return hit.map(v=>v.slice())
+}
+function findRuns20(g,d,lo,hi){
  let ramp=express20(g),w=g.rd.width,q=d*(w+(ramp?.34:.15)),start=null,out=[];
  let n=ceil((hi-lo)/.82),l=(hi-lo)/n;
  for(let j=0;j<=n;j++){
@@ -12818,10 +13107,10 @@ function curb20(p,n,dt,prior){
  }
  let direction=Math.sign(p.v),escaping=old.block&&direction===-old.block;
  if(amount>.5&&!escaping){
-  let crawl=1.45-(amount-.5)*2.18;
+  let crawl=2.2-(amount-.5)*1.2;
   p.v=direction*min(abs(p.v),max(crawl,abs(p.v)-(7+18*(amount-.5))*dt))
  }
- if(amount>=.87&&!escaping&&direction){
+ if(amount>=.87&&!escaping&&direction&&offPave32(p,n,direction,L,w)){
   // Under a house the blocked step is the wall of the bay, not a kerb: the car just stops, with no fault.
   let wall=driveways20(prior[0],prior[1]).some(u=>{let X=prior[0]-u.x,Z=prior[1]-u.z,f=X*u.s-Z*u.c;return f>1&&f<u.deep+1.9&&abs(X*u.c+Z*u.s)<u.w+.5});
   if(!old.block&&!wall)kerbTip30(p);
@@ -12830,6 +13119,13 @@ function curb20(p,n,dt,prior){
  }
  let ease=clamp(dt*13);
  p.curb={amount,M,block:amount>=.82?old.block:0,y:mix(old.y||0,min(.146,amount*.16),ease),bank:mix(old.bank||0,(r-l)*.008,ease),pitch:mix(old.pitch||0,(f-b)*.004,ease)}
+}
+// The pavement is open to the car. Where the next step would meet a wall, or leave the pavement for the ground far
+// from the road, the car stops.
+function offPave32(p,n,dir,L,w){
+ if(n.d-n.g.rd.width>4.4||driveways20(p.x,p.z).some(u=>{let X=p.x-u.x,Z=p.z-u.z,f=X*u.s-Z*u.c;return f>1&&f<u.deep+1.9&&abs(X*u.c+Z*u.s)<u.w+.5}))return true;
+ let s=sin(p.a),c=cos(p.a),t=dir*(L*.5+.15);
+ return [-.5,0,.5].some(k=>inHouse32(p.x+t*s+k*w*c,p.z-t*c+k*w*s))
 }
 function driveways20(x,z,r=0){
  return entries20.get(gridID(floor(x/64),floor(z/64)))||[]
@@ -13601,8 +13897,8 @@ function parse32(text){
 // The body: cross-sections along the length, then the lamps and grille laid on the nose and tail that came out.
 // A person in a seat, seen through a window: shirt, head and hair; hands reach to the steering wheel.
 function sitter31(b,x,y,head,z,q,small=false,fine=false,hands=null){
- let shirt=[0x2f6db5,0xb8433a,0x2f8f5b,0xe4e4e4,0xd39a2c,0x6b4f9e,0x33373f][q%7],skin=[0xd9a47e,0xc28b64,0xae7956,0xe2b595][(q>>1)%4],
-  hair=[0x2b211a,0x4a3423,0x15120f,0x8a6a45,0xb9b4ac][(q>>2)%5],r=small?.082:.096;
+ let shirt=[0x2f6db5,0xb8433a,0x2f8f5b,0xe4e4e4,0xd39a2c,0x6b4f9e,0x33373f][q%7],[skin,natural]=tone32(q),
+  hair=q%9===4?0xb9b4ac:natural,r=small?.082:.096;
  box(b,shirt,x,y,z,small?.28:.39,max(.1,head-y-.11),.19);
  globe(b,skin,x,head,z-.012,r,r*1.16,r*1.04,fine?8:6,fine?4:3);
  globe(b,hair,x,head+r*.5,z+.022,r*1.08,r*.82,r*1.08,fine?8:6,fine?4:3);
@@ -14645,8 +14941,178 @@ function guide21(){
  }
  return p.msg='↑ '+fmt(remain)+'  ·  '+goal21[2]
 }
+// ---- Places on the map: large parking lots, supermarkets, schools, kindergartens, houses of worship ----
+// Built-in Bat Yam records work offline. Everything else comes from OpenStreetMap (Overpass) for the squares around
+// the car, only what is mapped there, and is kept for a month. Nothing is invented.
+const PLACE32={P:['#2f78c4','Стоянка','חניון','Parking'],M:['#e0742c','Супермаркет','סופרמרקט','Supermarket'],S:['#8a58c8','Школа','בית ספר','School'],
+ K:['#d5588c','Детский сад','גן ילדים','Kindergarten'],W:['#24906e','Храм','בית תפילה','Place of worship']};
+const FAITH32={jewish:['Синагога','בית כנסת','Synagogue'],christian:['Церковь','כנסייה','Church'],muslim:['Мечеть','מסגד','Mosque']};
+let poi32={cells:new Map(),busy:false,next:0,cache:null,key:'',list:[],world:null,signs:new Map(),lots:new Set(),cars:0,at:0};
+const poiName32=o=>L(o.ru||o.name,o.he||o.name,o.en||o.name)||'';
+const poiKind32=o=>L(...(o.t==='W'&&FAITH32[o.faith]||PLACE32[o.t].slice(1)));
+function poiParse32(data){
+ const out=[];
+ for(let e of data?.elements||[]){
+  let tag=e.tags||{},t=tag.shop==='supermarket'?'M':{parking:'P',school:'S',kindergarten:'K',place_of_worship:'W'}[tag.amenity];
+  if(!t)continue;
+  let ring=(e.geometry||e.members?.find(m=>m.role==='outer'&&m.geometry)?.geometry)?.map(p=>[+p.lat.toFixed(6),+p.lon.toFixed(6)]),b=e.bounds;
+  let lat=e.lat??(b?(b.minlat+b.maxlat)/2:ring?.[0][0]),lon=e.lon??(b?(b.minlon+b.maxlon)/2:ring?.[0][1]);
+  if(!isFinite(lat)||!isFinite(lon))continue;
+  let o={t,lat:+lat.toFixed(6),lon:+lon.toFixed(6),name:tag.name||'',he:tag['name:he']||'',ru:tag['name:ru']||'',en:tag['name:en']||'',faith:tag.religion||''};
+  if(t==='P'){
+   // Only large open lots: not garages under or over the ground, street bays or private yards.
+   if(/underground|multi-storey|rooftop|street_side|lane|on_street/.test(tag.parking||'')||/private|no/.test(tag.access||''))continue;
+   let area=0;
+   if(ring&&ring.length>3){let k=Math.cos(o.lat*Math.PI/180)*111190;for(let i=0,j=ring.length-1;i<ring.length;j=i++)area+=(ring[j][1]-ring[i][1])*k*((ring[j][0]+ring[i][0])/2-o.lat)*111190;area=Math.abs(area)}
+   if(area<400&&!(+tag.capacity>=20))continue;
+   if(area>=400)o.ring=ring;
+  }
+  out.push(o)
+ }
+ return out
+}
+function poiBuiltIn32(){
+ if(map!==BAT)return [];
+ const kinds={supermarket:'M',school:'S',college:'S',kindergarten:'K',childcare:'K',place_of_worship:'W',synagogue:'W'};
+ return directory.filter(q=>kinds[q[1]]).map(q=>{let [lat,lon]=geo19(BAT,q[3],q[4]);
+  return {t:kinds[q[1]],lat,lon,name:q[0]||'',he:'',ru:'',en:q[7]||'',faith:q[1]==='synagogue'||/בית כנסת/.test(q[0])?'jewish':'',built:true}})
+}
+// The places of the current map with their positions on it.
+function placesHere32(){
+ let key=(map?.lat||0)+','+(map?.lon||0)+'/'+poi32.cells.size;
+ if(poi32.key!==key){
+  let list=poiBuiltIn32();
+  for(let cell of poi32.cells.values())for(let o of cell)
+   if(!list.some(q=>q.t===o.t&&Math.abs(q.lat-o.lat)<.0003&&Math.abs(q.lon-o.lon)<.0004))list.push(o);
+  for(let o of list){[o.x,o.z]=fromCoordinate(map,o.lat,o.lon);o.P=o.ring?.map(([a,b])=>fromCoordinate(map,a,b))}
+  poi32.list=list;poi32.key=key
+ }
+ return poi32.list
+}
+async function poiFetch32(id,i,j){
+ let s=i*.02,w=j*.025,area='('+[s,w,s+.02,w+.025].map(n=>n.toFixed(4)).join(',')+')';
+ let q='[out:json][timeout:20];(nwr["amenity"~"^(parking|school|kindergarten|place_of_worship)$"]'+area+';nwr["shop"="supermarket"]'+area+';);out body geom qt;';
+ poi32.busy=true;
+ try{
+  let data=await fetchJSON('https://'+providers[server]+'/api/interpreter?data='+encodeURIComponent(q).replaceAll('(','%28').replaceAll(')','%29'),22000);
+  if(!Array.isArray(data?.elements)||data.remark)throw Error('incomplete');
+  let list=poiParse32(data);poi32.cells.set(id,list);poi32.next=performance.now()+4000;
+  poi32.cache[id]={time:Date.now(),list:list.map(({x,z,P,...o})=>o)};
+  // Keep the newest squares only; the browser's store is small.
+  let ids=Object.keys(poi32.cache).sort((a,b)=>poi32.cache[b].time-poi32.cache[a].time);
+  for(let [n,old] of ids.entries())if(n>=12||JSON.stringify(poi32.cache).length>900000&&n>=4)delete poi32.cache[old];
+  set('poi32',poi32.cache)
+ }catch(e){console.info('OSM places',e.message);poi32.next=performance.now()+60000}
+ poi32.busy=false
+}
+// One square at a time: the one under the car first, then those around it.
+function poiLoad32(x,z){
+ if(opts.places32===false||poi32.busy||performance.now()<poi32.next||!map)return;
+ poi32.cache||=get('poi32',{})||{};
+ let [la,lo]=geo19(map,x,z),ci=Math.floor(la/.02),cj=Math.floor(lo/.025);
+ for(let [di,dj] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+  let i=ci+di,j=cj+dj,id=i+'_'+j;if(poi32.cells.has(id))continue;
+  let kept=poi32.cache[id];
+  if(kept&&Date.now()-kept.time<30*86400000){poi32.cells.set(id,kept.list.map(o=>({...o})));return}
+  if(navigator.onLine===false){if(kept)poi32.cells.set(id,kept.list.map(o=>({...o})));continue}
+  poiFetch32(id,i,j);return
+ }
+}
+// A small drawn sign for each kind, the same on the map and on the street.
+function poiIcon32(c,o,u,v,r){
+ c.save();c.translate(u,v);c.scale(r/10,r/10);
+ c.fillStyle=PLACE32[o.t][0];c.strokeStyle='#ffffff';c.lineWidth=1.8;c.beginPath();c.arc(0,0,10,0,Math.PI*2);c.fill();c.stroke();
+ c.fillStyle=c.strokeStyle='#ffffff';c.lineWidth=1.7;c.lineCap=c.lineJoin='round';
+ const line=(...q)=>{c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)c.lineTo(q[i],q[i+1]);c.stroke()},dot=(a,b,s)=>{c.beginPath();c.arc(a,b,s,0,Math.PI*2);c.fill()};
+ if(o.t==='P'){c.font='bold 14px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('P',0,1)}
+ else if(o.t==='M'){line(-6,-5,-4,-5,-2,2,4,2,6,-3,-3.4,-3);dot(-1,5,1.3);dot(3,5,1.3)}
+ else if(o.t==='S'){line(-6,-2,0,-5,6,-2,0,1,-6,-2);line(-3,0,-3,4,0,5.5,3,4,3,0)}
+ else if(o.t==='K'){dot(0,1,4);dot(-3.6,-3.6,2);dot(3.6,-3.6,2)}
+ else if(o.faith==='christian'){line(0,-6,0,6);line(-4,-2,4,-2)}
+ else if(o.faith==='muslim'){c.beginPath();c.arc(0,0,5.4,.6,Math.PI*2-.6);c.arc(2.2,0,3.9,Math.PI*2-.82,.82,true);c.fill()}
+ else if(o.faith==='jewish'){line(0,-6.4,5.5,3.2,-5.5,3.2,0,-6.4);line(0,6.4,5.5,-3.2,-5.5,-3.2,0,6.4)}
+ else{line(-6,-1,0,-6,6,-1);line(-4,-1,-4,5,4,5,4,-1)}
+ c.restore()
+}
+function placesDraw32(c,X,Y,k,full){
+ if(full&&k<.09)return;
+ let width=full?c.canvas.width:0,height=full?c.canvas.height:0,p=player;
+ for(let o of placesHere32()){
+  if(!full&&(Math.abs(o.x-p.x)>190||Math.abs(o.z-p.z)>190))continue;
+  let u=X(o.x),v=Y(o.z);
+  if(full&&(u<-80||u>width+80||v<-80||v>height+80))continue;
+  if(o.P){c.beginPath();for(let [a,b] of o.P)c.lineTo(X(a),Y(b));c.closePath();c.fillStyle='rgba(72,140,205,.42)';c.fill();c.strokeStyle='#8fc4f5';c.lineWidth=1.2;c.stroke()}
+  // Far out only the big things show; kindergartens and houses of worship join as the map comes nearer.
+  if(full&&k<.45&&(o.t==='K'||o.t==='W'))continue;
+  poiIcon32(c,o,u,v,full?Math.max(5,Math.min(10,4+k*4)):6);
+  if(full&&k>1.7){let text=poiName32(o)||poiKind32(o);c.font='bold 11px Arial';c.textAlign='center';c.textBaseline='alphabetic';c.lineWidth=3;c.strokeStyle='#0b1b2b';c.strokeText(text,u,v+21,170);c.fillStyle='#ffffff';c.fillText(text,u,v+21,170)}
+ }
+}
+// ---- the same places seen from the car ----
+const inRing32=(x,z,P)=>inPoly30(x,z,P);
+function poiSign32(o){
+ let hit=near(o.x,o.z);if(!hit||hit.d>55)return null;
+ let g=hit.g;if(g.rd.fast||g.rd.ramp||g.circle||g.l<14||Math.abs(pitchAt(g,hit.t))>.4)return null;
+ let side=(o.x-g.A.x)*g.c+(o.z-g.A.z)*g.s>0?1:-1;
+ for(let shift of [0,4,-4,8,-8]){
+  let t=Math.max(5,Math.min(g.l-5,hit.t+shift)),[x,z]=pos(g,t,side*(g.rd.width+.95));
+  if(!clearFromRoad(x,z,.5)||inHouse32(x,z)||zebra28(x,z,3)||around(signGrid,x,z,14).some(s=>s.kind==='light'&&Math.hypot(s.x-x,s.z-z)<14)||[...poi32.signs.values()].some(s=>s&&Math.hypot(s.userData.x-x,s.userData.z-z)<9))continue;
+  let group=new T.Group(),pole=new T.Mesh(new T.BoxGeometry(.08,2.3,.08),new T.MeshBasicMaterial({color:0x7d868e}));
+  pole.position.set(x,1.15,z);group.add(pole);
+  for(let face of [0,Math.PI])signPlane(group,x-Math.sin(g.a+face)*.06,2.62,z+Math.cos(g.a+face)*.06,g.a+face,1.75,.66,(c,w,h)=>{
+   c.fillStyle='#f6f4ec';c.fillRect(0,0,w,h);c.fillStyle=PLACE32[o.t][0];c.fillRect(0,0,w,10);
+   poiIcon32(c,o,w-52,h/2+4,38);c.fillStyle='#14222f';c.textAlign='center';c.textBaseline='middle';
+   c.font='bold 46px Arial';c.fillText(poiName32(o)||poiKind32(o),(w-100)/2,h*.4,w-122);
+   c.fillStyle='#4a5864';c.font='32px Arial';c.fillText(poiKind32(o),(w-100)/2,h*.77,w-122)
+  },512,192);
+  group.userData={x,z,o};return group
+ }
+ return null
+}
+function poiLot32(o){
+ let P=o.P;if(!P||P.length<4||poi32.lots.has(o))return;poi32.lots.add(o);
+ if(Math.abs(near(o.x,o.z)?.y||0)>.4)return;
+ let shape=new T.Shape(P.map(([x,z])=>new T.Vector2(x,-z))),ground=new T.Mesh(new T.ShapeGeometry(shape),new T.MeshBasicMaterial({color:0x5b636b,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));
+ ground.rotation.x=-Math.PI/2;ground.position.y=.012;poi32.group.add(ground);
+ // Rows along the longest side: cars nose to nose, an aisle between the pairs.
+ let edge=P.slice(1).map((b,i)=>[P[i],b]).sort((a,b)=>Math.hypot(b[1][0]-b[0][0],b[1][1]-b[0][1])-Math.hypot(a[1][0]-a[0][0],a[1][1]-a[0][1]))[0];
+ let a=Math.atan2(edge[1][0]-edge[0][0],edge[0][1]-edge[1][1]),ux=Math.sin(a),uz=-Math.cos(a),vx=Math.cos(a),vz=Math.sin(a);
+ let U=P.map(([x,z])=>(x-o.x)*ux+(z-o.z)*uz),V=P.map(([x,z])=>(x-o.x)*vx+(z-o.z)*vz),count=0,lines=[];
+ for(let v=Math.min(...V)+2.7,row=0;v<Math.max(...V)-2.4&&count<90;v+=row%2?10.4:4.9,row++)
+  for(let u=Math.min(...U)+1.6;u<Math.max(...U)-1.3&&count<90;u+=2.75){
+   let x=o.x+ux*u+vx*v,z=o.z+uz*u+vz*v,dir=a+Math.PI/2;
+   let corners=[[-1.25,-2.35],[-1.25,2.35],[1.25,-2.35],[1.25,2.35]].map(([e,d])=>[x+ux*e+vx*d,z+uz*e+vz*d]);
+   if(!corners.every(([X,Z])=>inRing32(X,Z,P))||corners.some(([X,Z])=>roadMask20(X,Z,0,.2)||inHouse32(X,Z)))continue;
+   for(let e of [-1.35,1.35])lines.push(x+ux*e-vx*2.3,.03,z+uz*e-vz*2.3,x+ux*e+vx*2.3,.03,z+uz*e+vz*2.3);
+   let key=(Math.imul(Math.round(x*10),733)^Math.imul(Math.round(z*10),3389))>>>0;
+   if(key%100>=62||around(parkGrid,x,z,6).some(q=>Math.hypot(q.x-x,q.z-z)<2.5))continue;
+   binPoint(parkGrid,x,z,{x,z,a:dir,v:0,model:key%3,color:paints[(key>>>5)%paints.length],key,parked:true,kind:0,obj:{model:key%3},n:-1,lot32:true});count++
+  }
+ if(lines.length){let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(lines,3));poi32.group.add(new T.LineSegments(geo,new T.LineBasicMaterial({color:0xe8e6dc})))}
+ if(count){poi32.cars+=count;parkX=-1e8}
+}
+function poiDrop32(group){
+ group.traverse(m=>{m.geometry?.dispose();if(m.material){m.material.map?.dispose();m.material.dispose()}});group.parent?.remove(group)
+}
+function poiTick32(x,z){
+ if(!map||park19||trial||state!=='play'&&state!=='pause')return;
+ poiLoad32(x,z);
+ if(!renderer||!world)return;
+ if(poi32.world!==world){poi32.world=world;poi32.signs=new Map();poi32.lots=new Set();poi32.cars=0;poi32.group=new T.Group();world.add(poi32.group);poi32.at=0}
+ if(performance.now()<poi32.at)return;poi32.at=performance.now()+400;
+ let list=placesHere32();
+ for(let [o,sign] of poi32.signs)if(!list.includes(o)||Math.hypot(o.x-x,o.z-z)>210){if(sign)poiDrop32(sign);poi32.signs.delete(o)}
+ let made=0;
+ for(let o of list){
+  let d=Math.hypot(o.x-x,o.z-z);
+  if(o.P&&d<260)poiLot32(o);
+  else if(o.t!=='P'&&d<150&&!poi32.signs.has(o)&&poi32.signs.size<24){
+   let sign=poiSign32(o);poi32.signs.set(o,sign);if(sign){poi32.group.add(sign);if(++made>1)break}
+  }
+ }
+}
 function mapExtras21(c,X,Y,k,full=false){
- if(park19||trial)return;c.save();c.lineCap='round';
+ if(park19||trial)return;placesDraw32(c,X,Y,k,full);c.save();c.lineCap='round';
  if(wayrail21.length){
   c.strokeStyle='#af9d78';c.lineWidth=full?2:2.45;c.beginPath();
   if(full){for(let [x,z]of mainline21[0]){let [u,v]=xy19(map,x,z);c.lineTo(X(u),Y(v))}}
@@ -16423,7 +16889,7 @@ function launch22(){
  }else if(page==='learn'){
   body=head(learnTitle23())+
   row(key('study','lesson',studyTitle())+key('course30','wheel',courseShort30(),courseBadge30(),chosen(learner30())),'config22 learn30')+
-  row(key('park19','park21',parkingTitle19())+key('roadSix22','lesson',L('101 ситуация','101 מצבים','101 hazards'),seen22.size+' / '+cases21.length,chosen(opts.skill===6)),'config22 learn30')+
+  row(key('park19','park21',parkingTitle19())+key('roadSix22','lesson',L('Опасные ситуации','מצבי סכנה','Hazard situations'),seen22.size+' / '+cases21.length,chosen(opts.skill===6)),'config22 learn30')+
   row(back,'config22 nav23')
  }else if(page==='daily'){
   let day=today23(),spot=starts[dailySpot23(day)];
@@ -17226,7 +17692,7 @@ function frame(ms){
  driveStamp=ms;if(!pace)acc=0;wall*=pace;dt*=pace;
  let ratio=dt>0?wall/dt:1;
  acc=min(acc+dt,.2);while(acc>=1/60&&state==='play'){acc-=1/60;try{simulate(1/60,ratio/60)}catch(e){console.error(e)}}
- project();dirty=false;if(ms-tick>44){tick=ms;preloadDistrict();surveyTick21(ms);updateHUD();audioLevel()}
+ project();dirty=false;if(ms-tick>44){tick=ms;preloadDistrict();surveyTick21(ms);kerbNight32(player.x,player.z);poiTick32(player.x,player.z);updateHUD();audioLevel()}
  }else if(state==='cinema'){lastRender=0;filmTick(cinema.stamp===null?0:clamp(wall,0,.35));cinema.stamp=ms
  }else{
  lastRender=0;if(state==='wheel'&&ms-tick>100){showCalibration();tick=ms}
@@ -17886,7 +18352,7 @@ function back28(){if(quick28){quick28=false;if(state==='pause')resume()}}
 // Crowds. A person beside the main walkers is one mesh that swaps between a few baked poses.
 const frames28=new Map(),CHILD28=.63,TAU28=Math.PI*2;
 function walkFrames28(look){
- let shape=walkStyles[look].shape%48,key=shape+wear31+activeCountry(),set=frames28.get(key);if(set)return set;set=[];
+ let shape=walkStyles[look].shape%48,key=shape+wear31+activeCountry()+walkStyles[look].dress,set=frames28.get(key);if(set)return set;set=[];
  let o={look,far31:shape+1,walkLo:0,walkHi:40,fullWidth:40,walkSpeed:1.2,a:0,c:1,s:0,cx:0,cz:0,y:0,leash19:false,walker:new T.Group()};
  for(let k=0;k<9;k++){
   // Eight steps of one stride in mid-walk, then standing.
@@ -18149,7 +18615,7 @@ function sideAction30(a){
 }
 // ----- Beginner course: what a screen can teach; every lesson has teaching, questions, practice and repetition -----
 // In countries that drive in miles the lesson texts name the same figures as the speedometer and the signs.
-const inMiles30=s=>!miles()?s:String(s).replace(/(?<![\d.,])(15|20|25|30|40|50|60)(?![\d.,]?\d)(?!\s*(?:минут|minutes|דקות))/g,(m,v)=>displaySpeed(+v)).replace(/км\/ч/g,'миль/ч').replace(/km\/h/g,'mph').replace(/קמ״ש/g,'מייל לשעה');
+const inMiles30=s=>!miles()?s:String(s).replace(/(?<![\d.,])(15|20|25|30|40|50|60)(?![\d.,]?\d)(?!\s*(?:минут|мин(?![а-яё])|секунд|сек(?![а-яё])|с(?![а-яё])|час|м(?![а-яё\/])|метр|мг|мл|%|вопрос|балл|очк|лет(?![а-яё])|дн|штат|миль|minutes?|min(?![a-z])|seconds?|sec(?![a-z])|s(?![a-z])|hours?|m(?![a-z\/])|met(?:er|re)|mg|ml|questions?|points?|years?|days?|states?|mph|דק|שניות|השניות|שעות|מטר|מ׳|מ״ג|מ״ל|שאלות|נקודות|שנים|ימים|מדינות|המדינות|מייל))/g,(m,v)=>displaySpeed(+v)).replace(/км\/ч/g,'миль/ч').replace(/km\/h/g,'mph').replace(/קמ״ש/g,'מייל לשעה');
 const L30=(...a)=>inMiles30(L(...a));
 var drill30=null,page30={id:'start',q:0,slips:0,order:null,picked:-1,result:null};
 const DAYS30=[1,3,7,21];
@@ -18295,7 +18761,7 @@ const COURSE30=[
    else if(s.max<limit*.8)slip30('under'+D.i,L30('Участок '+limit+': разгонитесь хотя бы до '+round(limit*.8)+'.','בקטע של '+limit+' האיצו לפחות ל־'+round(limit*.8)+'.','The '+limit+' stretch: reach at least '+round(limit*.8)+'.'),1);
    else add30('sections');
    D.i++;return}
-  s.max=max(s.max,k);if(p.z<s.a-14&&k>limit+5)s.over=true;
+  s.max=max(s.max,k);if(p.z<s.a-14&&k>limit+speedSlack28({limit}))s.over=true;
   if(k>=limit*.75&&k<=limit+3)add30('within',p.v*dt);
   for(let h of D.humps)if(!h.done&&p.z<=h.z+1){h.done=true;if(k<=21)add30('hump');else slip30('hump'+h.z,L30('Быстро через неровность: '+round(k)+' км/ч.','מהר מדי על הפס: '+round(k)+' קמ״ש.','Too fast over the hump: '+round(k)+' km/h.'),1)}
   D.gapText=L30('Предел','מגבלה','Limit')+' '+limit;
@@ -18901,7 +19367,7 @@ function overlayKey30(k,d,r){
 // Said once in a while when a high kerb holds the car, so the driver knows to back away.
 function kerbTip30(p){
  if(clock<(p.curbTip||0))return;p.curbTip=clock+9;
- notice(L('Бордюр не пускает вперёд: сдайте назад.','שפת המדרכה חוסמת: סעו לאחור.','The kerb is holding you: reverse away.'),3200)
+ notice(L('Дальше не проехать: сдайте назад.','אין מעבר: סעו לאחור.','No way through: reverse away.'),3200)
 }
 async function boot(){
  if(navigator.userAgent.includes('DriveLocalMobile')||navigator.maxTouchPoints&&!/Android.*TV|GoogleTV|DriveLocalTV/.test(navigator.userAgent))document.body.classList.add('mobile');
@@ -18917,4 +19383,687 @@ async function boot(){
 }
 setTimeout(boot,20);
 
-</script></body></html>
+</script><script type="text/markdown" id="dev-guide">
+# Real Road (DriveLocal): основной документ для разработки
+
+Этот документ встроен в сам `DriveLocal.html`: блок `<script type="text/markdown" id="dev-guide">` в конце файла. Браузер его не выполняет и не показывает; игрокам он не виден (но виден тому, кто читает исходный код страницы). Цель: добавлять новое и не ломать то, что уже работает.
+
+Что написать ИИ: «Прочитай блок dev-guide в конце DriveLocal.html и действуй по разделу 1. Новая задача: …»
+
+Содержание:
+1. Правила для ИИ
+2. Базовая версия
+3. Что нельзя сломать технически
+4. Порядок добавления функции
+5. Проверка после любой правки
+6. Повторяющиеся проблемы
+7. 50 главных требований
+8. Все требования
+9. Приложения: не переданное и не подтверждённое
+
+## 1. Правила для ИИ
+
+1. Прочитай разделы 1–7 целиком и пункты раздела 8, которые касаются задачи, до того как менять код.
+2. Меняй только то, о чём просят. Поведение по умолчанию без просьбы не меняй.
+3. Ничего не удаляй из работающего без прямой просьбы. Замена старой реализации новой — не удаление функции: функция должна остаться.
+4. Приоритет при противоречии: новая просьба пользователя, затем требование с большим номером #, затем с меньшим, затем Часть 1. Если пункт из 50 расходится с полным списком, верен полный список.
+5. Если новая просьба противоречит старому требованию и неясно, отменяет ли она его, спроси до правки. Отменённое отмечай.
+6. Пункты с пометкой «ОТМЕНЕНО» и зачёркнутый текст не выполняй.
+7. Не называй сделанным то, что не проверил. Пиши «не проверено».
+8. Объяснения пиши по-русски и коротко. Отдавай один `DriveLocal.html` (APK — только если он менялся), без набора дополнительных файлов (#180). Что изменено — перечисли в ответе.
+9. Этот документ хранится внутри `DriveLocal.html`. При каждом новом требовании добавь его в раздел 8 со следующим номером, обнови разделы 2 и 9 и положи новую версию документа обратно в блок dev-guide. Игрокам документ не показывать (#179).
+
+## 2. Базовая версия
+
+| Что | Значение |
+| --- | --- |
+| Игра | `DriveLocal.html`, версия 3.3.0 (этот файл; номер в `meta drivelocal-version`) |
+| Предыдущая версия 3.2.0 | 20 438 043 байта, SHA-256 `b3ee462236f479c75b49e58c2eb057f383132239e411ec2267ee528cd9101937` |
+| Приложение | `DriveLocal-Lite-v2.2.2.apk`, 33 349 байт (в 3.3.0 не менялось) |
+| SHA-256 APK | `fa8fbf791368be8d3e86bf858e1ee7ecd806fe3bf1717d99b67a86d2660f979a` |
+| Адрес игры | https://chikva2.github.io/MiniSites/Drive.html |
+| Адрес тестовой версии | https://chikva2.github.io/MiniSites/DriveBeta.html |
+| Устройства | Google TV, телефон, планшет, ПК; пульт, клавиатура, сенсор, USB-руль |
+
+3.3.0 не прогонялась по всем требованиям этого документа и не проверялась на настоящем телевизоре и телефоне (см. приложение Б).
+
+Если у пользователя несколько копий игры, спроси, какая сейчас главная: у игры уже была вторая ветка, сделанная другим ИИ.
+
+APK подписывается собственным ключом, отправленным пользователю отдельно. APK с другим ключом не установится поверх старого. Ключ и пароль не вписывать в документы, код и чат.
+
+## 3. Что нельзя сломать технически
+
+Проверено по коду игры и приложения Lite 2.2.2. Сам этот документ содержит четыре проверочные строки: ищи их в коде вне блока dev-guide.
+
+| Договорённость | Что будет, если нарушить |
+| --- | --- |
+| В странице есть строки `content="DriveLocal"`, `window.driveKey`, `window.driveState`, `</html>` | Lite отвергнет скачанную страницу |
+| Страница не больше 96 МБ | Lite отвергнет скачанную страницу |
+| `window.driveKey(клавиша, нажата, повтор)` и `window.driveState()` остаются функциями; после загрузки `window.driveReady=true`; в главном меню `driveState()` возвращает `'home'` | Не будут работать пульт и «Назад», приложение сочтёт, что игра не запустилась |
+| `<meta name="drivelocal-version" content="3.3.0">` стоит в первых 6000 символов, формат x.y.z, в каждом выпуске номер растёт | Не предложится тестовая версия |
+| Загрузчик тестовой версии остаётся самым первым скриптом | DriveBeta.html не откроется из игры |
+| В приложении страница живёт на `drivelocal.invalid`; кнопка «Сайт игры» ведёт на `https://drivelocal.invalid/source` | Из приложения нельзя будет сменить адрес сайта |
+| Ключи сохранения начинаются с `drl2.`, у профилей `drl2.u<номер>.`; формат не менять без переноса данных | Пропадут настройки, профили и прогресс |
+| Тестовая копия хранится в IndexedDB `drive32`, запись `beta` | Тестовая версия не запустится |
+| Два рендера: WebGL и запасной без WebGL | На части телевизоров будет пустой экран |
+| Большие встроенные блоки данных (карта `bat-data`, звуки, шрифты, картинка) не переформатировать | Пропадут карта, звуки или шрифты |
+
+**Особенности файла.** Он около 20 МБ: не переписывай его целиком и не выводи целиком в контекст. Ищи по строкам; не запускай регулярные выражения без ограничений по всему файлу, они зависают. Около 530 из 1030 функций имеют номер версии в имени, у 29 есть два-три поколения: перед правкой найди все поколения и выясни, какое вызывается.
+
+## 4. Порядок добавления функции
+
+1. Выписать из раздела 8 и из 50 пунктов всё, что задевает задача.
+2. До правки снять поведение: кадры и проверки из раздела 5 на исходном файле.
+3. Изменить минимум кода. Старую реализацию заменять, а не накрывать новым слоем.
+4. Прогнать раздел 5 на новом файле и сравнить с пунктом 2.
+5. Отчитаться: что изменено; по каждому задетому требованию «прошло», «не прошло» или «не проверено»; что не проверялось на настоящем устройстве.
+6. Выпустить как `DriveBeta.html`. Главной (`Drive.html`) делать только после подтверждения пользователя и сохранить прошлую версию.
+7. Дописать новое требование в раздел 8 со следующим номером.
+
+## 5. Проверка после любой правки
+
+Это перечень того, что проверять, а не подтверждение, что всё это сейчас проходит.
+
+### Общий прогон
+
+1. Страница открывается без ошибок в консоли; загрузка доходит до конца.
+2. Первый запуск: язык, камера, транспорт, уровень.
+3. Старт поездки на каждом из 4 видов транспорта; 3 камеры и зеркала.
+4. Уровни 1–6: поездка не меньше нескольких минут на 1, 4 и 6.
+5. Управление: стрелки, OK и «Назад» (пульт); сенсорные руль и педали; клавиатура.
+6. Пауза, выход в меню, смена пункта назначения, повтор поездки.
+7. Один урок, пробный экзамен, парковочное упражнение, гараж.
+8. Смена языка (русский и иврит) и страны с левосторонним движением.
+9. Без WebGL.
+10. Портрет 390 × 844, альбом телефона, ПК, размер телевизора.
+11. Настройки и профили, сохранённые до правки, на месте.
+12. Четыре строки из раздела 3 есть в новом файле; номер версии поднят.
+13. Документ dev-guide на месте, обновлён и не виден на экране.
+14. Днём и ночью (время в игре): ночью машины на широких тротуарах, днём их нет; они не на проезжей части и не в стенах.
+15. Заезд на тротуар: машина заезжает, в стену не проходит; касание человека — полиция и скорая.
+16. Карта: значки стоянок, супермаркетов, школ, садиков и мест молитвы; без интернета карта работает.
+17. Люди: районы с разным составом (Бней-Брак, Тель-Авив, Реховот, другая страна), дождь и холод.
+18. Возврат в Бат-Ям из другого района: ограждения и островки те же.
+
+### Контрольные места
+
+1. Шикма 45 → море → обратно: припаркованные машины на месте.
+2. Бар-Йехуда / Бар-Илан: не застревает.
+3. Йосефталь / Каценельсон, на восток: нет столбов.
+4. Йосефталь около 92: нет людей в траве.
+5. Бар-Йехуда 26 и 32: заезд и выезд с парковки.
+6. Мост Дов Хоз и съезды с Йосефталь на Аялон: цельный настил, постепенные слияния.
+7. Бальфур / Йехуда ха-Леви: переходы есть.
+8. Ротшильд → Ацмаут и Исраэль Бен-Цион / Бар-Илан: нет дуг.
+9. Выезд с Аялона на Комемиют (Бат-Ям): ведёт правильно.
+
+## 6. Повторяющиеся проблемы
+
+Причины — моя оценка. Пометка «разбор 3.1.0» значит, что причина найдена в разборе из вашего файла.
+
+| Проблема | Возвращалась в версиях | Почему возвращается | Пункты из раздела 7 |
+| --- | --- | --- | --- |
+| Надписи и зеркала закрывают приборы, светофоры | 2.3, 2.5, 2.8, 3.1, 3.2 (#13, #36, #55, #156, #168, #176) | Каждая плашка ставится сама по себе, общих запретных зон нет | 6, 17, 18 |
+| Пешеходы на дороге, в траве, сквозь машину | 2.7, 2.8, 2.10, 2.11, 2.14, 3.1, 3.2 (#50, #66, #85, #95, #116, #150, #174) | Запрет действует при появлении человека, но не во время ходьбы (разбор 3.1.0) | 38, 39 |
+| Аялон: съезды, полосы, мосты | 2.5, 2.7, 2.8, 2.10, 3.1, 3.2 (#37, #47, #48, #62, #91, #153, #154, #172, #175) | Чинится названный съезд, а не правило для всех | 2, 34, 35 |
+| Зависания и застревания | 2.4, 2.8, 2.12, 2.13, 3.0, 3.1 (#26, #33, #59, #100, #108, #133, #146) | Нет долгого автопрогона и замера кадров перед выпуском | 9–13 |
+| Окно адреса, повторная загрузка APK | 2.4, 2.8, 2.10, 2.11 (#27, #63, #93, #94) | Нет одного правила, когда окно имеет право появиться | 14, 15 |
+| Столбы и дуги на перекрёстках | 3.1, 3.2 (#147, #149, #164, #173) | Столб ставится по неверной ширине суженной дороги (разбор 3.1.0) | 29, 30 |
+| Машины не похожи на оригиналы | 2.3, 2.7, 2.9, 2.12, 2.14, 3.1 (#8, #40, #75, #99, #127, #141) | Правятся параметры без сравнения с фото с того же ракурса | 48 |
+| Не заехать под дом | 2.6, 3.1, 3.2 (#39, #143, #171) | Нужные дома отсутствовали в списке парковок (разбор 3.1.0) | 47 |
+| Новая правка ломает или убирает старое | 2.4, 3.0, 3.2 (#32, #137, #170, #177) | Старые требования не проверяются после изменения | 1, 5 |
+| Очки ведут себя нелогично | 2.5, 2.9 (#35, #73, #77) | Несколько счётчиков, связь между ними неочевидна | 41 |
+
+**Отдельный урок (#155 → #176).** В 3.1.0 вы просили зеркала ниже, а на вашем экране это не было сделано. Проверять нужно именно то, что просили, а не соседнее свойство вроде «не перекрывается». Отсюда пункт 6.
+
+## 7. 50 главных требований
+
+### А. Как вносить изменения
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 1 | Новая функция не меняет поведение по умолчанию без просьбы | Чистый запуск: то же управление, камера, коробка, экран | #137, #30 |
+| 2 | Исправление — правило для всей карты и всех устройств | Названное место и ещё минимум три похожих | #178 |
+| 3 | Чинить причину: заменять старый код, а не добавлять слой поверх | Нет двух путей, делающих одно и то же | ваш принцип |
+| 4 | Минимальный патч: только прошенное, с перечнем изменений | В патче нет посторонних правок | ваш принцип |
+| 5 | Ранее сделанное не пропадает | Прогон этого списка и контрольных мест | #32 |
+| 6 | «Сделано» только после проверки на названном месте и в том же виде экрана | Кадры «до» и «после» | #155, #176 |
+| 7 | Сначала DriveBeta.html, главной — после вашего подтверждения; прошлую можно вернуть | Бета предлагается, стабильная не меняется | #134, #162 |
+| 8 | Противоречие со старым требованием не решать молча | Старое явно помечено отменённым | этот список |
+
+### Б. Стабильность и скорость
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 9 | Нет зависаний у перекрёстков и где-либо | Долгий автопрогон; ни одного кадра дольше 1 с (порог предлагаю я) | #26, #133 |
+| 10 | Машину нельзя запереть; затор рассасывается за 30 с | Бар-Йехуда / Бар-Илан, перезапуск помогает | #33, #146 |
+| 11 | Загрузка идёт плавно, не стоит на 82% и 97% | ТВ, телефон, ПК; первый и повторный старт | #100, #108 |
+| 12 | Замирание ТВ не вызывает аварию | Искусственная пауза 3 с без штрафа | #59 |
+| 13 | Новые объекты не замедляют игру | Время кадра до и после в одной сцене на слабом ТВ | #17, #101 |
+| 14 | Окно адреса только при настоящем сбое; обновление молча | Три запуска подряд, без сети, с новой версией | #27, #63, #93 |
+| 15 | APK не застревает; «Назад» и перезагрузка работают | Запуск APK без сети и с неверным адресом | #94 |
+
+### В. Экран и камера
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 16 | Своя машина в камере 1 видна целиком всегда | Автобус сзади, дерево, знак, мост | #6 |
+| 17 | Ничто не закрывает светофор, знаки и другие тексты | Все плашки включены, перекрёсток со светофором | #55, #156, #168 |
+| 18 | Зеркала не закрывают карту, спидометр, знак; в видах 1 и 3 стоят низко | Портрет и альбом | #13, #36, #176 |
+| 19 | Плашка улицы и номера дома сбоку; в левосторонних странах зеркально | Израиль и Англия | #24, #161, #170 |
+| 20 | Полный экран только по кнопке; на ТВ кнопки нет | Чистый запуск на телефоне и ТВ | #11, #30 |
+| 21 | Выбранные пульт и клавиатура видны на телефоне | Переключить тип управления | #28 |
+| 22 | При первом запуске язык, камера, транспорт, уровень; в паузе первым «выйти в меню» | Чистый запуск | #12, #78, #107 |
+
+### Г. Управление
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 23 | ТВ: всё стрелками, OK и «Назад»; помощь рулём не мешает перестроению | Пройти меню и поездку без мыши и цифр | P03, #58 |
+| 24 | Сенсор: руль, педали и P; руль и педаль одновременно; газ по силе нажатия | Два пальца на телефоне | #65, #96, #97, W11 |
+| 25 | По умолчанию автомат, ручная коробка по желанию | Чистый запуск | #137, #138 |
+| 26 | Есть медленный ход вперёд и назад | Парковка под домом кнопками | #171 |
+| 27 | Руль сам возвращается при газе; водить на телефоне и ТВ легко | Поворот и выход из него | #98, #139 |
+| 28 | Обновление не стирает настройки, профили и прогресс | Обновить поверх прошлой версии | T07, #60 |
+
+### Д. Дороги, перекрёстки, шоссе
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 29 | Нет столбов и ограждений на проезжей части | Обход всех перекрёстков | #149, #173 |
+| 30 | На углах треугольный тротуар и стрелки, без дуг; правые повороты широкие | Ротшильд → Ацмаут и похожие | #115, #147, #164 |
+| 31 | Разметка прямая, минимум две полосы; нельзя случайно попасть на встречную | Проехать прямо через перекрёстки | #151, #152 |
+| 32 | Переходы у светофоров и кругов на месте; круги по-израильски; без диагоналей | Бальфур / Йехуда ха-Леви | #92, #169, #177 |
+| 33 | Боты не едут на красный; перед зелёным перекрёсток свободен; пешеходы уважают ваш зелёный | Несколько циклов светофора | #144, #145, #148 |
+| 34 | Аялон: минимум 4 полосы, без перекрёстков и людей, с ограждениями | Весь участок в обе стороны | I01, #175 |
+| 35 | Слияния постепенные, мосты цельные | Дов Хоз, съезды с Йосефталь | #153, #154, #172 |
+| 36 | Знаки и стрелки не в стенах, читаются, с обратной стороны не видны | Шоссе и въезды с запретом | #54, #118, #157 |
+| 37 | Автобусные полосы как на ваших фото; автобусы не на однополосных односторонних | Бальфур, Аялон | #15, #20, #91 |
+
+### Е. Пешеходы и трафик
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 38 | Люди и собаки не стоят и не гуляют по дороге и узким разделителям; не возникают и не исчезают на глазах | Наблюдать идущих, а не только новых | #66, #85, #174 |
+| 39 | Никто не проходит сквозь машину; люди отходят и пугаются быстрой | Подъехать к переходу медленно и быстро | #50, #95, #116 |
+| 40 | Машины перестраиваются плавно с поворотниками; припаркованные не пропадают | Шикма 45 → море → обратно | #10, #57 |
+
+### Ж. Очки, аварии, обучение
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 41 | Старт с 0; 100 только после 10 чистых минут; штраф сразу виден и зависит от силы и критичности | Проезд на красный, неровность | #73, #76, #77, #80 |
+| 42 | Лёгкий удар — страховка и штраф; серьёзный — полиция, скорая, суд | Оба удара | #29, #71 |
+| 43 | В уроке одно сообщение за раз, ясно что и когда делать, есть выход; честно сказано, что инструктора это заменяет лишь частично | Пройти каждый урок | #81, #120, #123, #124 |
+| 44 | 6-й уровень сложный, сцены реалистичны и действительно появляются | Долгая поездка на уровне 6 | #102, #136, #159, H06 |
+
+### З. Мир, машины, выпуск
+
+| № | Требование | Как проверить | Откуда |
+| --- | --- | --- | --- |
+| 45 | Язык сам не меняется; тексты и голос на выбранном языке | Сменить город и страну | #31, #71 |
+| 46 | Ваши дома, остановки и станции соответствуют фото и не теряются | Сравнить с фото | #7, #39, #128 |
+| 47 | Под каждый дом с парковкой можно заехать и выехать | Бар-Йехуда 26 и 32 | #39, #171 |
+| 48 | Машины похожи на оригиналы; правка одной модели не портит другие | Фото и кадр с одного ракурса | #8, #99, #127, #141 |
+| 49 | Сторона движения, знаки, вывески — по стране; правки для Израиля не ломают другие | Израиль, США, Англия | #44, #83, C18, K20 |
+| 50 | Один HTML и редко меняющийся APK Lite без потери скорости | Браузер и Lite на одной версии | W01, W03, W04 |
+
+## 8. Все требования
+
+- **Часть 1** восстановлена: что просили у другого ИИ до версии 2.2.0 (из вашего файла истории, номера P01–K21, и из файла игры, N01–N02).
+- **Часть 2** — требования из переписки со мной, 2.2.0 → 3.3.0, номера #1–#189. Это сжатый пересказ.
+- *(→ #n)* значит: действует, позже расширено или повторено в #n. *(вопрос)* — просили объяснить, а не менять.
+
+### Часть 1. Предполагаемые требования к другому ИИ, до 2.2.0
+
+#### 1.0–1.0.2: первая версия
+
+- **P01** Один сайт в одном HTML-файле. Та же игра работает на ПК, телефоне и Google TV (через приложение-оболочку).
+- **P02** ~~Выдать три файла: HTML, полный APK и короткий APK Lite, загружающий игру по адресу.~~ **ОТМЕНЕНО → W01**
+- **P03** Пульты Sony, Samsung и приставок, включая израильские пульты без цифровых кнопок.
+- **P04** USB-руль и педали, если устройство и браузер их видят.
+- **P05** ~~Около 20 языков~~, обязательно русский и иврит; предлагать язык устройства. **ОТМЕНЕНО (количество) → #68, #79**
+- **P06** Узнаваемая трёхмерная сцена своего района по уличным панорамам.
+- **P07** Четыре вида транспорта: автомобиль, мотоцикл, велосипед, электросамокат.
+- **P08** Местные правила: столкновения, красный сигнал, своевременная остановка, вежливое вождение. Объяснять каждое начисление и списание.
+- **P09** Другие водители ведут себя как люди: гудят, мешают, глохнет грузовик; после устранения помехи поток едет дальше.
+- **P10** ~~Убрать деревья, мешающие обзору~~; позже вернуть местную растительность с правильной посадкой. **ОТМЕНЕНО (убирать деревья) → K13, K14, #6**
+- **P11** При первом запуске предложить белый автомобиль; потом приоритет у сохранённой машины.
+
+#### 1.1–1.4.1: места, уроки, голос
+
+- **L01** Машины современнее и с разными силуэтами; при ДТП показать момент удара.
+- **L02** Уроки и теоретические вопросы с правильными и ошибочными примерами, ~~около 300 вопросов~~. **ОТМЕНЕНО (количество) → T05**
+- **L03** Старт на ха-Шикма, 45 в Бат-Яме или по GPS; ручной старт при отказе в GPS.
+- **L04** ~~Около десяти видов израильских домов (старый фонд, девяностые, офисы, обновлённые TAMA-38).~~ **ОТМЕНЕНО → K09**
+- **L05** ~~Пять минут~~ непрерывной поездки без вопросов посреди манёвра; подробности после остановки. **ОТМЕНЕНО (фиксированная длительность) → K05**
+- **L06** Очки за удачные действия и ошибки; итог и карта событий с временем, местом, действием и объяснением. *(→ #35, #73)*
+- **L07** Повтор всей поездки или одного эпизода; спросить, как надо было действовать, затем показать ответ.
+- **L08** Запоминать слабые места и подбирать упражнения, отдельно по водителям.
+- **L09** Походка людей без скольжения и зависаний.
+- **L10** Ха-Шикма 34 в стиле 1990-х, № 32 в процессе TAMA, № 25 в стиле 1970–80-х.
+- **L11** Припаркованные машины с обеих сторон жилых улиц с проездом между ними.
+- **L12** Уточнить ха-Шикма 45, 41, 36 и Бальфур около 135; типовые пятиэтажки с трисим распространить на похожие кварталы.
+- **L13** Голосовая коррекция в поездке на выбранном языке и отдельная кнопка выключения голоса. *(→ #60)*
+
+#### 1.5–1.7: улицы, трафик, экзамен
+
+- **C01** Расширить Шикму между припаркованными машинами; на Бальфур учесть отрезки по две полосы в каждую сторону. *(→ #15)*
+- **C02** Маршрут по Шикме: школа слева у № 29, парк Эшколь справа напротив № 28, затем «Клалит» у № 21; сохранить проходы в оградах.
+- **C03** Названия улиц с двух сторон перед перекрёстком; номера домов и текущая улица. *(→ #24, #170)*
+- **C04** Рулит игрок, без обязательного автоматического поворота. *(→ #58)*
+- **C05** Менять язык и уровень подсказок прямо в поездке.
+- **C06** Время суток и погода выбранного города плюс ручной выбор.
+- **C07** От Комемиют к Ицхак Саде различать башни 2, 4, 6; воссоздать Бар-Йехуда 32 (стиль 1990-х) и Керен ха-Йесод 10.
+- **C08** Школа ОРТ Исраэль справа по Бен-Гуриону на юг, «Дарка» слева у № 16; Бар-Илан × Бар-Йехуда — Т-образный перекрёсток.
+- **C09** Разные магазины и вывески, включая King Shop и Шуферсаль Диль. *(→ #110)*
+- **C10** Исправить парковку на односторонних улицах; убрать ложный STOP и светофор на Шикма × Йехуда ха-Леви.
+- **C11** Салонное зеркало и камера заднего вида при R с возвратом к выбранному виду при D.
+- **C12** Меньше бессмысленных аварий на перекрёстках и кругах; одновременный въезд, когда траектории не пересекаются.
+- **C13** Пробный экзамен по теории и ~~уровни сложности 1–5~~; длительность и трафик выбираются отдельно. **ОТМЕНЕНО (5 уровней) → T11, #102**
+- **C14** Правильные въезд и выезд с круга, поворотные полосы, переходы; израильские знаки с правой стороны. *(→ #169)*
+- **C15** ~~Бальфур до Ицхак Саде: ограждение с цветочницами и разделитель вдоль Ицхак Саде.~~ **ОТМЕНЕНО → #15**
+- **C16** ~~Считать превышение только выше +10 км/ч.~~ **ОТМЕНЕНО → I14**
+- **C17** Сверять дороги с уличными видами и сохранять локальные поправки.
+- **C18** Правила, сторона движения, единицы, знаки и вывески — по стране дороги; язык меню не зависит от этого.
+
+#### 1.8: знаки, ночь, данные
+
+- **T01** Хранить машины, дома, дороги, разметку, парковки, знаки и ограждения компактно: общие формы плюс локальные отличия, а не фотографии.
+- **T02** Правильные габариты, дистанции и сигналы автобусов, грузовиков, мотоциклов, самокатов.
+- **T03** Согласованные светофоры для пешеходов и машин; дать закончить переход. *(→ #145, #148)*
+- **T04** Ночь: фонари, фары, задние огни, зеркала, освещённый асфальт.
+- **T05** 700 теоретических заданий (300 основных, 400 с картинками); пробный экзамен из 30 вопросов. (В 2.2.0 это 40 минут и проходной балл 26.)
+- **T06** Каталог знаков с поиском по номеру и названию (например, 303); одинаковые знаки в сцене, справочнике и экзамене.
+- **T07** Основная логика в HTML; Lite сохраняет настройки и историю при обновлениях.
+- **T08** Переназначение кнопок пульта; история поездок.
+- **T09** Синие и зелёные щиты Аялона с названием съезда, направлением и отсчётом 700, 300 и 80 м.
+- **T10** Аялон: жёлтая специальная полоса, автобусный режим, 3+; никаких зданий на полотне. *(→ #56, #175)*
+- **T11** Отдельный 6-й уровень с редкими сложными ситуациями. *(→ I11)*
+
+#### 1.9–2.0: карта, Красная линия, Аялон
+
+- **G01** Карта без обязательной платной подписки и ключа: GPS, координаты, страна, город, улица, дом, объект.
+- **G02** Расшириться за Бат-Ям (включая Холон и Рамат-ха-Шарон); подгружать следующий район без сброса. *(→ K03)*
+- **G03** Красная линия от Бат-Яма через Нисенбаум, Йосефталь, Герцль, Ротшильд, Иерусалимский бульвар и Яффо в Тель-Авив, дальше в Рамат-Ган, Бней-Брак и Петах-Тикву; отдельно от железной дороги вдоль Аялона.
+- **G04** Пути, названия, направления, платформы и подземные участки; подземные поезда не рисовать на поверхности.
+- **G05** Узнаваемые АЗС Sonol, Delek, Mika, Paz и магазины Yellow.
+- **G06** Мусоровозы, прокатные самокаты, кошки, ~~бродячие собаки, много голубей и ворон~~. **ОТМЕНЕНО (собаки в Израиле, количество птиц) → #43**
+- **G07** Зеркала и задняя камера в городских манёврах; выезд в поток после парковки без перезапуска.
+- **G08** Ха-Шикма: работы у № 42, недостроенный № 47, жилой № 49.
+- **G09** Бар-Йехуда 26 — новый белый шестиэтажный дом с тёмным стеклом балконов; № 28 сероватый; № 42 белый с бордовыми полосами после TAMA.
+- **G10** Ицхак Саде 8: новая башня выше 30 этажей, видна между домами 4 и 6.
+- **G11** Исправить съезды Аялона, стены, экраны, опоры и отбойники у Йосефталь, Дов Хоз и Вольфсон.
+- **G12** Движущийся поезд вдоль Аялона; пути не превращаются в парк или парковку.
+- **G13** Автобус поворачивает вокруг задней оси; проверять весь кузов и место на выходе.
+- **G14** Зелёные опоры, белые уличные таблички с зелёным текстом, названия на иврите, арабском и английском.
+- **G15** Освещение и физическая реакция на бордюр, перила и ограждения; настройка эффектов; возможность сдать назад остаётся.
+- **G16** Въезд под дома на колоннах, по 4–5 мест с каждой стороны там, где подходит план (Галанти; общий въезд Бар-Йехуда 34/36). *(→ #39, #171)*
+
+#### 2.1: пакет из 16 пунктов
+
+- **I01** Никаких обычных перекрёстков на главном ходу Аялона; поперечные улицы проходят сверху.
+- **I02** Парковка на Google TV без одновременного нажатия «налево» и «назад».
+- **I03** При 2 → 3 и 3 → 4 полосах сохранять старые линии и расширять полотно сбоку; при сужении наоборот.
+- **I04** Семь машин по фото: Tesla Model 3 2021 и 2024, Model Y 2022 и Juniper, Tucson 2020 и 2026, Mazda 3 2007 (поколение 2003–2007). *(→ #40, #99)*
+- **I05** Настоящая парковочная площадка с машинами: перпендикулярная и параллельная, несколько сложностей, быстрый выход; парковка и в обычной поездке.
+- **I06** Явный выбор начала поездки: страна, город, улица, адрес, достопримечательность; до старта видеть точку, направление и доступность карты.
+- **I07** Навигатор как Waze или Google с голосовым вводом цели; выбор даты и часа, чтобы часы пик задавали поток вместо уровня 1–5.
+- **I08** Найти железнодорожные станции Израиля: названия, точки на карте, тип доступа, мосты, станции вне Аялона.
+- **I09** Переделать меню для ТВ, ПК и телефона: быстрый старт и группы — место, время, транспорт, обучение, настройки. *(→ #114)*
+- **I10** Переименовать полный режим подсказок в «Учитель вождения» везде и на всех языках.
+- **I11** 100 опасных ситуаций на 6-м уровне на обычных дорогах (вместо 8), изученных в интернете, в случайном порядке, каждая с объяснением.
+- **I12** Уровни 4–5: изредка заглохшая машина на узкой улице, требующая нестандартного объезда.
+- **I13** Боковые зеркала с обеих сторон.
+- **I14** Жёлтая зона превышения без штрафа: +10 до 60 км/ч, +15 свыше 60 до 70, +19 свыше 70.
+- **I15** Оценивать правила, плавность поворотов, разгона и торможения, влияние на других; штраф за испуг пешехода; иногда предлагать уровень выше.
+- **I16** Лежачие полицейские в жилых улицах без автобусов, с видимым эффектом и штрафом за скорость. *(→ #76, #142)*
+
+#### После 2.1: уточнения
+
+- **H01** Оценка надёжности 0–100 за всю поездку с учётом резких смен направления и реакции людей и машин. *(→ #35, #73)*
+- **H02** Различать настоящий мост, развязку, въезд, съезд и простое пересечение линий на карте.
+- **H03** Юг Аялона: проверить Моше Даян (Ришон), Комемиют (Бат-Ям), Йосефталь, Дов Хоз (со стороны Керен Каемет), Вольфсон, Цомет Холон; не добавлять автоматически четыре рампы.
+- **H04** Проверить Ла-Гвардию, Ицхак Саде (мост без выхода), ха-Шалом/Азриэли, Арлозоров/Жаботински, Роках, Глилот в сторону Герцлии.
+- **H05** Сплошной настил над игроком, высокие стены, боковые опоры; поезд и машины на мосту не сталкиваются с нижним потоком. *(→ #172)*
+- **H06** Опасности 6-го уровня действительно появляются в свободной поездке.
+- **H07** С Ацмаут налево на Иерусалим (на восток) — по одной полосе в каждую сторону; направо (на запад) одностороннее.
+- **H08** Низкие дома «Маккаби» на Кдушей Каир и Кацнельсон 37.
+- **H09** После № 37 по нечётной стороне Кацнельсон (около № 41) — пять белых 30-этажных башен.
+- **H10** Уточнить адреса, площадь и контуры ТЦ «Бат-Ямон» (Нисенбаум около 33) и «Каньон Бат-Ям» (Йосефталь 92).
+- **H11** Лавочки у правого поворота с Бальфур на Ротшильд и больше скамеек в городе.
+- **H12** Никаких неподвижно стоящих посреди улицы людей и собак. *(→ #66, #150)*
+
+#### Браузер, Lite и сенсор
+
+- **W01** Один постоянный обычный HTML на GitHub Pages; открывается и браузером, и оболочкой.
+- **W02** Удобный ввод адреса сайта; новый HTML подхватывается без нового APK; рабочая копия переживает плохую связь. *(→ #27, #63, #93)*
+- **W03** APK меняется только изредка (Android, разрешения, протокол пульта).
+- **W04** Lite не замедляет игру; после загрузки так же быстро, как полный APK.
+- **W05** Google Maps параллельно поездке с текущим положением.
+- **W06** На ходу искать отличия дороги от панорам Google (деревья, светофоры, знаки, скамейки, форма и цвет фасадов).
+- **W07** Запоминать и применять исправления по месту, направлению, стороне и типу объекта.
+- **W08** Автоматически подстраивать качество под устройство и реальное время кадра.
+- **W09** Сохранять удачное качество на устройстве; корректировать при нагреве, пробках и дожде, не меняя физику.
+- **W10** ~~Круговой аналоговый джойстик на телефоне и планшете.~~ **ОТМЕНЕНО → #96**
+- **W11** Раздельные газ, тормоз и D/N/R; руление и педаль одновременно. *(→ #97)*
+- **W12** Выбор «сенсор или пульт» в настройках; ТВ управляется одиночными кнопками, без виртуальной мыши.
+
+#### Переход к 2.2.0: машины, дома, улицы
+
+- **K01** Подробные формы 100 популярных машин: кузов, габариты, окна, двери, крыша, колёса, оптика.
+- **K02** 1 000 моделей, 100 настроены индивидуально, ~~каждая описана 250 параметрами по 16 бит~~. **ОТМЕНЕНО (бюджет параметров) → #17**
+- **K03** Не меньше 1 км готовой дороги впереди, лучше 1–2 км с вероятными поворотами.
+- **K04** Максимум 130 км/ч у машины и мотоцикла; у велосипеда и самоката прежние пределы. *(→ #88, #103)*
+- **K05** Бесконечность влияет только на длительность; с ней можно стартовать и выбрать любой транспорт.
+- **K06** Микроавтобусы и маршрутки разного размера.
+- **K07** В Израиле крупные синие автобусы Dan с надписью אוטובוס חשמלי, примерно один из десяти Dan малый. *(→ #166)*
+- **K08** Зелёные Egged на подходящих маршрутах, без обязательной пометки об электротяге. *(→ #165)*
+- **K09** 100 вариантов домов вместо примерно 11, включая клиники, офисы, башни, дома на колоннах.
+- **K10** Иерархия страна → город → район → исключение для конкретного дома; часть уровней по странам необязательна.
+- **K11** Около 10 байт локальных признаков на дом поверх геометрии.
+- **K12** Смесь старого фонда и новых башен TAMA-38; кондиционеры, жалюзи, офисные вывески. *(→ #52)*
+- **K13** Пальмы на набережной Бен-Гурион и на подходящих разделителях; различать деревья, кусты, цветы, круги.
+- **K14** Камера № 1 всегда показывает машину целиком, даже за автобусом, деревом, знаком или светофором. *(→ #6)*
+- **K15** На узкой односторонней улице иногда открывается дверь машины и выходит человек.
+- **K16** Редкая сцена на Комемиют у ха-Невиим: человек с брошюрами и книжками, кипа, пейсы, иногда чёрный костюм.
+- **K17** Продавцы флагов Израиля на Бальфур до Ицхак Саде; иногда цветы и листовки.
+- **K18** Настройки открываются в поездке; при смене языка все строки меняются сразу.
+- **K19** Местные названия улиц в Манхэттене; никаких оставшихся надписей и магазинов на иврите.
+- **K20** Вывески на местном языке (в США и Англии английские, в арабских странах арабские и так далее).
+- **K21** Сохранить уже работавший автоматический дождь в Нью-Йорке.
+
+#### Есть в файле 2.2.0, но не записано в вашем файле
+
+- **N01** Работает на ТВ без WebGL (упрощённый запасной рендер) и предлагает лёгкую графику.
+- **N02** Гараж: 51 марка и 1 000 моделей, выбор года и 12 цветов.
+
+### Часть 2. Ваши требования ко мне, 2.2.0 → 3.3.0
+
+#### Подготовка: видео
+
+- **#1** Почему видео на 300 МБ исчерпало квоту другого ИИ на 36 часов? *(вопрос)*
+- **#2** Достать из видео фотокадры (zip, 1–3 в секунду); важен вид машин, домов и дорожных знаков.
+- **#3** Сохранить и передать геозоны и локации из видео.
+- **#4** Оценить идею: сетки кадров с тайм-кодами, GPS, JSON с зонами, разбор в отдельном чате. *(вопрос)*
+- **#5** Оценить план из 4 шагов: проверка GPS, кадр раз в 5 или 15 с, points.csv и zones.json, средний чат готовит конфигурацию для большого. *(вопрос)*
+
+#### Исправление камеры
+
+- **#6** В камере № 1 (сзади) ваша машина видна всегда: дерево, знак, светофор, остановка, большой автобус сзади и что угодно не должны её закрывать.
+
+#### 2.3.0
+
+- **#7** Израильские автобусные остановки, как на ваших фото.
+- **#8** Mazda 3, Tesla 3, Tesla Y 2022 и Juniper, Tucson ближе к оригиналам; сказать, сколько параметров описывает машину и хватает ли их.
+- **#9** Поезда Красной линии белые или светло-серые; на автобусах Dan на иврите написано, что они электрические.
+- **#10** Припаркованные машины на ха-Шикма и Бар-Йехуда не пропадают после поездки Шикма 45 → море и обратно; объяснить, почему пропадали.
+- **#11** Кнопка полного экрана на телефоне, планшете и ПК (не на ТВ); игровой режим без уведомлений (в браузере, не в APK). *(→ #30)*
+- **#12** Первые настройки по порядку: камера, транспорт (машина, мотоцикл, самокат, велосипед), уровень. *(→ #60, #107)*
+- **#13** В портретном режиме правое зеркало не закрывает спидометр. *(→ #36)*
+- **#14** Газ и тормоз на сенсоре с регулируемой силой, ~~в виде круга с шариком: выше значит сильнее~~. **ОТМЕНЕНО (круг) → #96**
+- **#15** Бальфур от Йосефталь до Ицхак Саде: посередине две автобусные полосы, а не парк; остановки лицом к дальнему тротуару.
+- **#16** APK по умолчанию открывает https://chikva2.github.io/MiniSites/Drive.html; объяснить, где ТВ держит HTML (диск или память).
+- **#17** Переделать генератор машин; сказать, сколько параметров нужно на самом деле (250 намного больше нужного). Приложенные чужие идеи: решать самому и не комментировать их.
+- **#18** Как эффективно строить карты и правдоподобные 3D-виды любого города и стоит ли выносить их в отдельно загружаемые файлы. *(вопрос)*
+- **#19** Широкие бульвары не пустые: деревья, дорожки, трава, частые скамейки, местами велодорожки, площадки, тренажёры, пруды с рыбками, пинг-понг; по израильским правилам.
+- **#20** Автобусы не ездят по однополосным односторонним улицам; проверить правила.
+- **#21** Найти израильские правила о дорогах, парках, знаках, автобусах и транспорте и применить везде.
+- **#22** Авария показывает наказание: полиция, иногда скорая, суд, решётка в облачке, звуки «сдувания». ~~Любая авария заканчивает игру с 0 очков.~~ **ОТМЕНЕНО (любая авария) → #29, #71**
+- **#23** За нарушения снимаются очки. *(→ #76, #80)*
+- **#24** Улица и номер дома справа, все кнопки настроек слева; ~~на двусторонней номера только справа, на односторонней с обеих сторон~~. **ОТМЕНЕНО (расположение номеров) → #161**
+- **#25** Почему в Ришон-ле-Ционе нет названий улиц и почему они не загружены заранее? *(вопрос)*
+
+#### 2.4.0
+
+- **#26** Критично: никаких зависаний при подъезде к перекрёсткам и где-либо ещё.
+- **#27** Адрес сайта не показывается при запуске, если всё работает; только в настройках или при сбое.
+- **#28** Критично: выбранные пульт и клавиатура видны на экране смартфона.
+- **#29** Авария показывается на месте: скорая при необходимости, полиция, затем мультяшное облачко с судом и тюрьмой; лёгкий удар о стоящую машину на нескольких км/ч — только штраф.
+- **#30** По умолчанию без полного экрана на телефоне и планшете.
+- **#31** Язык меню не меняется при смене города или страны.
+- **#32** Быть внимательнее: исправить добавленные баги и не добавлять новые.
+- **#33** Не застревать на перекрёстке Бар-Йехуда / Бар-Илан, где не помогал даже перезапуск.
+- **#34** В неизраильских городах совсем другие дома: проверить 50 типичных стилей районов и составить список для 1 000 районов мира (дома, дороги, светофоры).
+
+#### 2.5.0
+
+- **#35** Очки 0–100 растут со временем вождения и зависят от уровня, а не только падают от 100. *(→ #73)*
+- **#36** На телефоне зеркала не накрывают карту, спидометр и знак скорости.
+- **#37** Съезды с мостов на Аялон по 9 фото: станция с обеих сторон моста, указатели Аялона, нормальный съезд налево вниз со светофором, постепенное слияние; образец для всех таких мест.
+
+#### 2.6.0
+
+- **#38** Сколько параметров задаёт форму машины и насколько их можно увеличить? *(вопрос)*
+- **#39** По фото: Бар-Йехуда 32, 34, дома между 34 и 36 и школа напротив (на Ицхак Саде, с задними входами). В старых домах на колоннах по 4, иногда 5 машин с каждой стороны, ~~и въезд посередине как стандарт для Израиля~~. **ОТМЕНЕНО (только центральный въезд) → #171**
+
+#### 2.7.0
+
+- **#40** Tesla Model 3 2021 по 5 фото.
+- **#41** Деревья и растения, в том числе стриженые кусты, по стилям и районам.
+- **#42** Автобусы и машины разные по странам: цвета, трёхколёсные, зависимость от уровня доходов.
+- **#43** Бездомные кошки и собаки по странам и районам (в Израиле кошки есть, собак нет); меньше голубей и ворон; кошки и котята разных цветов могут перебегать дорогу.
+- **#44** Правила, знаки и тесты ПДД по странам без повторов: общее один раз, местное отдельно.
+- **#45** Как хранятся особенности районов и карты, в каких файлах, что на сервере? *(вопрос)*
+- **#46** Где на ТВ лежит программа и что когда подгружается? *(вопрос)*
+- **#47** Исправить правый поворот с Йосефталь на Аялон и все похожие.
+- **#48** Исправить выезд с Аялона на Комемиют (Бат-Ям) и все похожие.
+- **#49** Мотоциклы, самокаты, велосипеды и водители разных цветов и в разной одежде.
+- **#50** Пешеходы пугаются быстрой машины у перехода и убегают по-разному; анимация и штраф.
+- **#51** Такси по странам и районам.
+
+#### 2.8.0
+
+- **#52** 80% домов в Бат-Яме старые; в других городах своя доля по районам.
+- **#53** Третий уровень предупреждения о скорости «супер-красный», сильнее реакция пешеходов.
+- **#54** Обратная сторона знака «въезд запрещён» — просто металл.
+- **#55** Надпись о красном свете не закрывает светофор и другие тексты. *(→ #156, #168)*
+- **#56** Аялон на север от Ришона до выезда ха-Шалом: крайняя левая полоса жёлтая, для общественного транспорта. *(→ #91, #175)*
+- **#57** Машины впереди перестраиваются и поворачивают плавно, с поворотниками, без прыжков.
+- **#58** Из-за медленного пульта ТВ игра помогает рулить примерно на 50%, не мешая перестроению.
+- **#59** ТВ замирает на секунды: простое решение, чтобы не было несправедливых аварий.
+- **#60** Спрашивать возраст, права и транспорт; без прав — голосовой инструктор и лёгкий уровень (ученик может выбрать подробнее), с правами — без подсказок; подсказки не слишком частые и подстраиваются под водителя; несколько профилей на устройстве для семьи.
+- **#61** Уровень вождения виден сверху и меняется во время игры.
+- **#62** ~~На Аялоне минимум 3 полосы~~; на левых съездах с моста минимум 2; никакой внезапной узкой полосы. **ОТМЕНЕНО (3 полосы) → #175**
+- **#63** APK обновляет молча; спрашивает, только если ничего не скачалось.
+- **#64** Разделитель между рельсами и полосой машин на Йосефталь и везде, кроме перекрёстков.
+- **#65** Чем дольше держат вперёд или назад, тем сильнее газ или тормоз.
+- **#66** После перехода пешеходы идут дальше по тротуару и не стоят посреди дороги без островка.
+- **#67** Во время остановки можно сменить пункт назначения.
+
+#### 2.9.0
+
+- **#68** Привлекательное название (бесплатно, реалистично, безопасно, учит правилам) и логотип на каждом языке; больше языков.
+- **#69** Полоса загрузки с настоящим прогрессом. *(→ #100, #108)*
+- **#70** У медиков и полиции после аварии есть ноги.
+- **#71** Тяжесть аварии: лёгкий удар сзади — страховка и штраф в валюте страны; серьёзная — полиция, скорая, суд, тюрьма; тексты на языке игры.
+- **#72** Стоящей машине сзади сигналят; стояние и слишком медленная езда стоят очков.
+- **#73** Старт с 0 очков; 100 только после 10 минут без штрафов.
+- **#74** Намного больше пешеходов, семьи и друзья вместе.
+- **#75** Все машины менее угловатые; позже точнее самые популярные. *(→ #99)*
+- **#76** Штраф за лежачего полицейского и все остальные растёт плавно, по силе нарушения.
+- **#77** Проезд на красный действительно снижает очки.
+- **#78** «Остановить и выйти в главное меню» — первый пункт паузы.
+- **#79** Добавить грузинский; сначала 3–5 самых нужных языков.
+- **#80** Штраф зависит и от критичности ошибки.
+- **#81** Честно сказать, чему игра учит и чему нет (скорость, инерция, боковое зрение); инструктора заменяет только отчасти.
+- **#82** Точные базы теории для США, Китая и Европы: общие и местные правила, штаты и провинции; крупные страны точнее, остальные приблизительно.
+- **#83** Левостороннее движение и предупреждение при переключении на такую страну.
+- **#84** Уроки для тех, кто без прав (в Израиле 28): только то, чему можно научить в игре, с практикой и повторением; приложенные идеи оценить самому.
+
+#### 2.10.0
+
+- **#85** Пешеходы не ходят по проезжей части, не появляются и не исчезают на глазах, не идут обратно; кафе с людьми на тротуарах.
+- **#86** Парки со скамейками, прилавками, столиками, пенсионерами; вне школьных часов маленькие дети с родителями.
+- **#87** Остановки Красной линии по фото во всех городах, у каждой 4 стойки с сиденьями и валидаторы; поезда длинные.
+- **#88** Правила для велосипедов и самокатов: где можно ездить, законная скорость, физические возможности.
+- **#89** Ицхак Саде 33: параллельная и перпендикулярная парковка, за ней маленький парк с площадкой.
+- **#90** Объяснения и уроки с инфографикой и понятными рисунками.
+- **#91** Аялон на север и юг: левая автобусная полоса на обычном асфальте с разметкой и жёлтыми столбиками около 50 см, по фото.
+- **#92** Убрать диагональные полосы перехода на Йосефталь у каньона Бат-Яма.
+- **#93** ТВ не должен всплывать окном с адресом для повторной загрузки; объяснить, почему всплывал.
+
+#### 2.11.0
+
+- **#94** APK не застревает на экране с адресом сайта.
+- **#95** Люди не проходят сквозь машину.
+- **#96** На сенсоре настоящий на вид руль и настоящие педали.
+- **#97** Кнопка P (паркинг).
+- **#98** Управление на ТВ, телефоне и ПК как настоящая симуляция: руль крутят, держат или отпускают, и он сам возвращается при газе.
+
+#### 2.12.0
+
+- **#99** По 17 картинкам обновить Tucson 2020, Mazda 3 2007 и 2010, Model Y Juniper, популярные модели из топ-списков и похожие на них.
+- **#100** Полоса загрузки растёт плавно по времени ожидания (на ТВ 25–30 с, долго стояла на 82%).
+- **#101** Уменьшат ли изменения машин зависания из-за числа треугольников? *(вопрос)*
+
+#### 2.13.0
+
+- **#102** Всплывающее пояснение каждого уровня; 6-й по-настоящему сложный.
+- **#103** Несколько видов велосипедов, мотоциклов и самокатов с мощностью, максимальной скоростью и цветом.
+- **#104** Для двухколёсных полицию и скорую вызывают при меньшем ударе; линейные формулы вместо «да/нет».
+- **#105** ТВ запоминает место и спрашивает не чаще раза в день или в неделю, особенно в той же сети.
+- **#106** Подробные идеи по улучшению меню. *(вопрос)*
+- **#107** Язык выбирается при первом запуске; названия на родном и английском.
+- **#108** Загрузка не застревает на 97%.
+- **#109** Все крупные объекты Гуш-Дана: университеты, торговые центры, больницы, поликлиники.
+- **#110** Магазины только на улицах, где они разрешены (Бальфур и Ротшильд да, Бар-Йехуда нет, Бар-Илан частично), без лишних затрат и с расширяемостью.
+- **#111** Откуда места Бат-Яма, все ли они на карте, масштабируется ли это? *(вопрос)*
+- **#112** Что такое «Карта игры рядом»? *(вопрос)*
+- **#113** Комемиют (Бат-Ям): разделитель около 0,5 м, без парка внутри.
+
+#### 2.14.0
+
+- **#114** Сделать идеи меню А, Б, В, Г; из паузы выход в главное меню.
+- **#115** Радиусы углов правых поворотов везде примерно на 50% больше.
+- **#116** Пешеходы инстинктивно отходят от машины.
+- **#117** ~~Переключение передач ручной коробки из меню на сенсоре.~~ **ОТМЕНЕНО → #137, #138**
+- **#118** Знаки скорости на шоссе не утоплены в стены.
+- **#119** Пешеходы на перекрёстке поворачивают, а не разворачиваются.
+- **#120** Уроки: зеркало заднего вида, выход из урока, не хвалить и поправлять одновременно, без показа уровней.
+- **#121** Урок 1: от 3 до 5 повторений по уровню водителя.
+- **#122** Урок 2: держать полосу на скорости не меньше 75% разрешённой хотя бы на половине отрезка; 500 м вместо 300.
+- **#123** Урок 3: видны знаки скорости, предупреждение о замедлении заранее, разгон на каждом отрезке, 500 м, больше повторений, изгибы в последних 200 м.
+- **#124** Урок 4: понятно, когда поворачивать; поворотник держится до поворота, клавиши работают при русской раскладке; 5 поворотов со случайными подвохами в 3–5-м (велосипед или самокат справа, проверка зеркала).
+- **#125** Урок 6: держать дистанцию не меньше 75% времени и не отставать дальше 6–7 с; 60 с, последние 20 с под дождём. *(→ #140)*
+- **#126** Машина в гараже крутится на 360°.
+- **#127** Исправить модели машин по 6 картинкам.
+- **#128** Станция Йосефталь (Бат-Ям) по 5 фото, как видно при езде на восток к Аялону.
+
+#### 3.0.0
+
+- **#129** Реклама уроков поощряющая и позитивная.
+- **#130** Tesla Cybercab только золотой, Cybertruck только серебристый.
+- **#131** Общие замечания по урокам применить и к остальным урокам.
+- **#132** Назвать версию 3.0.0.
+- **#133** Избежать задержек и застреваний: оптимизации и идеи.
+- **#134** Две версии на GitHub: тестовая, после вашего подтверждения становится главной — для всех устройств или только ТВ, телефона, ПК.
+- **#135** Можно ли один файл на GitHub скачивать частями по мере надобности? *(вопрос)*
+- **#136** Дети не видны за автобусом или школьным микроавтобусом и выбегают при объезде (уровень 6, возможно 5).
+- **#137** По умолчанию автоматическая коробка; ручное переключение никогда не обязательно.
+- **#138** Ручная коробка по желанию, отдельным пунктом в настройках управления.
+- **#139** На телефоне и ТВ водить должно быть проще.
+- **#140** Урок 6 в дождь: дистанция 3 с вместо 2, и верхняя граница тоже больше.
+
+#### 3.1.0
+
+- **#141** Исправить передок Tesla Model 3 2021.
+- **#142** Лежачие полицейские как в Израиле.
+- **#143** Машины могут заезжать на парковки под домами на колоннах. *(→ #171)*
+- **#144** Реалистичная сцена с жёлтым автобусом (детям есть куда идти); ловушка на 6-м уровне (реже на 5-м): не выезжать на занятый перекрёсток даже на зелёный.
+- **#145** Другие машины никогда не едут на красный; когда загорается зелёный, перекрёсток уже свободен.
+- **#146** Затор на перекрёстке рассасывается не дольше 30 секунд.
+- **#147** Убрать уродливые дуги на Исраэль Бен-Цион / Бар-Илан (по фото) и везде.
+- **#148** Пешеходы не идут, когда машине зелёный прямо или налево; уступать только при повороте направо.
+- **#149** Убрать столбы посреди дорог и дуги (Йосефталь угол Каценельсон и везде). *(→ #173)*
+- **#150** Убрать людей с узких бульваров (Йосефталь около 92 и везде). *(→ #174)*
+- **#151** Разметка перед перекрёстком не кривая; минимум две полосы.
+- **#152** За перекрёстком нельзя случайно оказаться на встречной.
+- **#153** С Йосефталь на Аялон юг: треугольный тротуар вместо ограждений, полосы сливаются намного постепеннее.
+- **#154** Съезд на Аялон север: 3 полосы и треугольный тротуар; дальше 4–5 полос, затем 3, 2 и 1 к выезду Дов Хоз; так везде.
+- **#155** В видах 1 и 3 в горизонтальном режиме: зеркала ниже, управление ближе к центру, скорость и ограничение выше. *(→ #176)*
+- **#156** Крупные предупреждения не закрывают светофоры и знаки. *(→ #168)*
+- **#157** Стрелки над светофорами в Израиле и других странах, где они есть; экономно по памяти.
+- **#158** В холод люди одеты теплее, в дождь капюшоны, зонты или бегут.
+- **#159** Уровень 6: ребёнок или подросток на самокате быстро подъезжает к переходу.
+- **#160** Самокаты и велосипеды ездят по дорожкам парков, только там, где они есть на картах.
+- **#161** Номера домов: на каждой стороне улицы только своя чётность; в левосторонних странах всё зеркально.
+- **#162** Тестовая версия DriveBeta.html: если новее, предлагать при старте и из главного меню.
+- **#163** В окнах машин видны сиденья, зеркало и люди.
+- **#164** Ротшильд на Ацмаут: треугольный тротуар и стрелки вместо дуги; нигде без таких «загогулин».
+- **#165** Добавить автобусы «Супербус» (סופרבוס).
+- **#166** Автобусы Dan и Egged оставить, Dan большинство.
+- **#167** Разнообразие пешеходов (одежда, причёски, цвет волос и кожи, спортивность, возраст) в 20–300 раз больше.
+- **#168** Никакая надпись никогда не закрывает светофор.
+- **#169** Круги как в Израиле: переходы со всех сторон, знак круга, синий круг с белой диагональной стрелкой вниз.
+
+#### 3.2.0
+
+- **#170** Вернуть плашку с улицей вбок.
+- **#171** Парковка под домами должна быть реально возможна (Бар-Йехуда 26 и 32 и все такие): въезд с боков, с одной стороны или через центр; медленный ход кнопками; больше места.
+- **#172** Мосты над Аялоном цельные, не разорванные на две части (Дов Хоз).
+- **#173** Убрать столбы, всё ещё стоящие посреди дороги на Йосефталь / Каценельсон в сторону востока.
+- **#174** Меньше людей у Йосефталь 92; никто не «плывёт» в траве.
+- **#175** Аялон везде минимум 4 полосы: левая жёлтая, не меньше двух обычных, одна на ближайший выезд; без людей; ограждения на месте.
+- **#176** Зеркала ниже в видах 1 и 3 (#155 не было сделано).
+- **#177** Вернуть пешеходные переходы у светофоров (например, Бальфур / Йеуда ха-Леви).
+- **#178** Каждое типовое исправление применять везде, где нужно.
+
+#### 3.3.0
+
+- **#179** Этот документ хранить внутри HTML, скрытым от игроков, и дополнять при каждом новом требовании.
+- **#180** Отдавать один HTML и один APK, а не много файлов.
+- **#181** Цвет кожи и волос людей соответствует стране и городу поездки: 4 оттенка кожи и 4 цвета волос, свой процент в каждом районе; где люди разных рас живут вместе (США, Израиль), они вместе и в игре.
+- **#182** Волосы соответствуют коже (темнокожих блондинов не бывает и т. п.).
+- **#183** Одежда: свой процент в каждом районе, религиозные и нерелигиозные стили, зависит от погоды.
+- **#184** Различия внутри страны: в Израиле есть Бней-Брак, Тель-Авив и смешанные города (Реховот). Люди меняются по районам так же, как стиль улиц и домов.
+- **#185** Просмотреть оптимизации, предложенные другим ИИ для 3.1.0, и взять полезные.
+- **#186** На карте все крупные стоянки, супермаркеты, школы, садики, синагоги и другие религиозные заведения в имеющихся городах, где это возможно.
+- **#187** В Израиле принято ночью (с 17:00 до 9:00 или по другому правилу) парковаться на достаточно широких тротуарах — так и в игре.
+- **#188** Машина может заехать на тротуар.
+- **#189** Если там люди и машина их заденет — это авария: скорая, полиция и т. д.
+
+#### Как это устроено в 3.3.0 (где искать в коде)
+
+| Что | Где | Что важно не сломать |
+| --- | --- | --- |
+| Люди по районам | `ISRAEL32`, `MIX32`, `WEAR32`, `QUARTER32`, `people32`, `crowdTick32` | Проценты заданы вручную и приблизительны; правятся в таблицах. Тёмной коже — только тёмные волосы |
+| Места на карте | `PLACE32`, `placesDraw32`, `poiTick32`, `poiFetch32` | Только настоящие данные: встроенный каталог Бат-Яма и OpenStreetMap. Без интернета — встроенное и сохранённое. Выключатель `opts.places32` отключает только загрузку из интернета |
+| Ночная парковка | `NIGHT32`, `kerbNight32` | Только Израиль; от стены остаётся проход |
+| Тротуар | `curb20`, `offPave32`, `strollHit30` | Стены и деревья останавливают; касание человека — авария |
+| Тупики | `noWay32` | Машина не стоит вечно в конце дороги |
+| Скорость загрузки района | `plans32`, `streetAt` | Результат должен совпадать с прежним расчётом |
+
+## 9. Приложения
+
+### Приложение А. Просили у другого ИИ после 2.2.0, мне не присылали
+
+В вашем файле записана сборка 2.3.0, отличающаяся от моей, — значит, другой ИИ, по-видимому, сделал свою. Я начинал с вашей 2.2.0 и этих пунктов не получал, поэтому над ними не работал. Не проверял, делает ли игра что-то из этого сама.
+
+- **V03** Восстановить по вашему видео общий стиль города и конкретные объекты (Бальфур от улицы Иерусалим до Ротшильд и поворот), сначала машины: одежда, остановки, наклейки, реклама, ограды, деревья, парки, фонари, столбики, урны, лавки, вывески, переходы.
+- **V04** При отпущенном газе Tesla плавно останавливается; другие машины замедляются мягче, до наката около 20 км/ч, и сами не разгоняются.
+- **V06** Две постоянные кнопки сверху — 3 камеры и 4 вида транспорта, с переключением на ходу.
+- **V11** Бен-Гурион после правого поворота с Ицхак Саде: две полосы и узкий разделитель 0,7–1 м; после Нордау обычная двусторонняя дорога; круги сохранить, включая Йосефталь.
+- **V13** Пешеходы иногда переходят по диагонали, срезая путь через два перехода.
+
+(V01 и V02 — про обработку самого видео. V05, V07–V10 и V12 вы мне повторили: #6, #13, #11, #14, #15, #7.)
+
+### Приложение Б. Выполнение в 3.3.0 не подтверждено
+
+- **#134** Публикация «тестовая → главная» ни разу не запускалась на вашем настоящем репозитории.
+- **#160** Не сделано: на встроенных картах нет дорожек парков.
+- Замечания из разбора 3.1.0 в вашем файле, не вошедшие в ваши замечания для 3.2.0. Я их не перепроверял:
+  - **#145** Не гарантировано, что зелёный ждёт освобождения перекрёстка.
+  - **#146** Заторы разбиваются ослаблением проверок столкновений, поэтому машины могут проехать друг сквозь друга; 30 с не гарантированы.
+  - **#151** В одном месте дорога перед перекрёстком резко сужается (примерно с 14 до 5,6 м).
+  - **#152** Соответствие полос после перекрёстка не гарантировано.
+  - **#153, #154** Полная последовательность полос на съездах с Йосефталь до Дов Хоз не доказана.
+  - **#168** Надпись всё ещё может накрыть светофор или знак.
+  - **H06** Шесть сцен 6-го уровня («человек передумал» и «остановился посреди дороги», №12, 13, 17, 18, 25, 99) выключены из-за #66. Включать только по прямой просьбе.
+- Живые запросы мест к OpenStreetMap (#186) проверены только на тестовых данных.
+- Проценты кожи, волос и одежды (#181–#184) — приблизительные игровые настройки, не статистика.
+- 3.3.0 не проверялась на настоящем телевизоре и телефоне.
+- Исправлено в 3.3.0: I14 (жёлтая зона скорости больше не штрафуется); вне списка — машины в тупиках, пересчёт секунд в мили, надпись «101 ситуация».
+
+</script>
+</body></html>
